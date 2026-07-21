@@ -11,8 +11,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+// `uid` is a client-only, stable identity for each service row (generated
+// once when the row is added) so other steps — namely staff, which links to
+// services by reference — can survive the user reordering/removing rows
+// here. It never reaches the API: `stripServiceUid` (in the wizard) drops it
+// before building the `POST /businesses` payload.
+const serviceRowSchema = serviceSchema.extend({ uid: z.string() });
+
 const servicesStepSchema = z.object({
-  services: z.array(serviceSchema),
+  services: z.array(serviceRowSchema),
 });
 
 // `serviceSchema`'s `bufferMin` has a `.default()`, making it optional on
@@ -20,7 +27,10 @@ const servicesStepSchema = z.object({
 // output side. Use `z.input` for the form's field types and normalize to
 // the fully-required shape after submit.
 type ServicesFormInput = z.input<typeof servicesStepSchema>;
-export type ServicesStepValues = z.output<typeof servicesStepSchema>;
+export type ServiceRow = ServiceInput & { uid: string };
+export interface ServicesStepValues {
+  services: ServiceRow[];
+}
 
 export interface StepServicesProps {
   defaultValues?: Partial<ServicesStepValues>;
@@ -28,14 +38,23 @@ export interface StepServicesProps {
   onBack: () => void;
 }
 
-const EMPTY_SERVICE: ServiceInput = {
-  nameAz: "",
-  nameRu: "",
-  nameEn: "",
-  durationMin: 30,
-  priceAzn: 0,
-  bufferMin: 0,
-};
+function randomUid(): string {
+  return typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `svc-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function emptyServiceRow(): ServiceRow {
+  return {
+    uid: randomUid(),
+    nameAz: "",
+    nameRu: "",
+    nameEn: "",
+    durationMin: 30,
+    priceAzn: 0,
+    bufferMin: 0,
+  };
+}
 
 export function StepServices({ defaultValues, onNext, onBack }: StepServicesProps) {
   const t = useTranslations("business.register.services");
@@ -63,7 +82,8 @@ export function StepServices({ defaultValues, onNext, onBack }: StepServicesProp
       return;
     }
     setMinServicesError(false);
-    const services: ServiceInput[] = data.services.map((service) => ({
+    const services: ServiceRow[] = data.services.map((service) => ({
+      uid: service.uid,
       nameAz: service.nameAz,
       nameRu: service.nameRu,
       nameEn: service.nameEn,
@@ -182,7 +202,7 @@ export function StepServices({ defaultValues, onNext, onBack }: StepServicesProp
         );
       })}
 
-      <Button type="button" variant="outline" onClick={() => append(EMPTY_SERVICE)}>
+      <Button type="button" variant="outline" onClick={() => append(emptyServiceRow())}>
         {t("addService")}
       </Button>
 

@@ -254,6 +254,7 @@
         "servicesCount": "{count} service(s)",
         "staffCount": "{count} staff member(s)",
         "noStaff": "No staff added",
+        "noServicesAssigned": "No services assigned",
         "planLine": "{plan} — {price}"
       },
       "successToast": "Your business was registered successfully! The first 3 months are a free trial. Site address: {slug}",

@@ -254,6 +254,7 @@
         "servicesCount": "{count} услуг(и)",
         "staffCount": "{count} сотрудник(ов)",
         "noStaff": "Сотрудники не добавлены",
+        "noServicesAssigned": "Услуги не назначены",
         "planLine": "{plan} — {price}"
       },
       "successToast": "Ваш бизнес успешно зарегистрирован! Первые 3 месяца — бесплатный пробный период. Адрес сайта: {slug}",

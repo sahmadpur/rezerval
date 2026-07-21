@@ -125,11 +125,11 @@ export function StepPoliciesPlan({ defaultValues, onNext, onBack }: StepPolicies
                     value={plan.value}
                     checked={field.value === plan.value}
                     onChange={() => field.onChange(plan.value)}
-                    className="sr-only"
+                    className="peer sr-only"
                   />
                   <Card
                     className={cn(
-                      "cursor-pointer p-4 ring-1 ring-border transition-colors",
+                      "cursor-pointer p-4 ring-1 ring-border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background",
                       field.value === plan.value && "ring-2 ring-primary",
                     )}
                   >

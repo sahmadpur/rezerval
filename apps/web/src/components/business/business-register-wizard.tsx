@@ -10,7 +10,7 @@ import { StepBusinessLegal } from "@/components/business/step-business-legal";
 import type { PoliciesPlanStepValues } from "@/components/business/step-policies-plan";
 import { StepPoliciesPlan } from "@/components/business/step-policies-plan";
 import { StepReview } from "@/components/business/step-review";
-import type { ServicesStepValues } from "@/components/business/step-services";
+import type { ServiceRow, ServicesStepValues } from "@/components/business/step-services";
 import { StepServices } from "@/components/business/step-services";
 import type { StaffRow } from "@/components/business/step-staff";
 import { StepStaff } from "@/components/business/step-staff";
@@ -48,6 +48,46 @@ function workingHoursRowsToPayload(rows: WorkingHoursRow[]): BusinessRegistratio
     }));
 }
 
+/** Strips the client-only `uid` before the service rows go over the wire. */
+function toApiServices(services: ServiceRow[]): BusinessRegistrationRequest["services"] {
+  return services.map((service) => ({
+    nameAz: service.nameAz,
+    nameRu: service.nameRu,
+    nameEn: service.nameEn,
+    durationMin: service.durationMin,
+    priceAzn: service.priceAzn,
+    bufferMin: service.bufferMin,
+  }));
+}
+
+/**
+ * Maps each staff member's `serviceUids` to the *current* index of that
+ * service in `services`. A uid that no longer matches any current service
+ * (its row was removed on the services step) is silently dropped rather
+ * than carried over as a stale/out-of-range positional index.
+ */
+function toApiStaff(
+  staff: StaffRow[],
+  services: ServiceRow[],
+): NonNullable<BusinessRegistrationRequest["staff"]> {
+  const indexByUid = new Map(services.map((service, index) => [service.uid, index]));
+  return staff.map((member) => ({
+    name: member.name,
+    serviceIndexes: member.serviceUids
+      .map((uid) => indexByUid.get(uid))
+      .filter((index): index is number => index !== undefined),
+  }));
+}
+
+/** Drops any staff `serviceUids` that no longer reference a current service. */
+function reconcileStaffWithServices(staff: StaffRow[], services: ServiceRow[]): StaffRow[] {
+  const validUids = new Set(services.map((service) => service.uid));
+  return staff.map((member) => ({
+    ...member,
+    serviceUids: member.serviceUids.filter((uid) => validUids.has(uid)),
+  }));
+}
+
 export function BusinessRegisterWizard() {
   const t = useTranslations("business.register");
   const tCommon = useTranslations("common");
@@ -68,9 +108,9 @@ export function BusinessRegisterWizard() {
 
     const payload: BusinessRegistrationRequest = {
       ...state.businessLegal,
-      services: state.services,
+      services: toApiServices(state.services),
       workingHours: workingHoursRowsToPayload(state.workingHoursRows),
-      staff: state.staff,
+      staff: toApiStaff(state.staff, state.services),
       ...state.policiesPlan,
     };
 
@@ -121,9 +161,9 @@ export function BusinessRegisterWizard() {
     step === "review" && state.businessLegal && state.policiesPlan
       ? {
           ...state.businessLegal,
-          services: state.services,
+          services: toApiServices(state.services),
           workingHours: workingHoursRowsToPayload(state.workingHoursRows),
-          staff: state.staff,
+          staff: toApiStaff(state.staff, state.services),
           ...state.policiesPlan,
         }
       : null;
@@ -155,7 +195,14 @@ export function BusinessRegisterWizard() {
             <StepServices
               defaultValues={{ services: state.services }}
               onNext={(data) => {
-                setState((prev) => ({ ...prev, services: data.services }));
+                setState((prev) => ({
+                  ...prev,
+                  services: data.services,
+                  // Drop any staff → service links whose row was removed or
+                  // whose service was deleted here, so the staff step and
+                  // review screen never show/submit a stale reference.
+                  staff: reconcileStaffWithServices(prev.staff, data.services),
+                }));
                 setStep("workingHours");
               }}
               onBack={() => setStep("businessLegal")}
@@ -176,7 +223,7 @@ export function BusinessRegisterWizard() {
           {step === "staff" && (
             <StepStaff
               defaultValues={state.staff}
-              serviceNames={state.services.map((s) => s.nameAz)}
+              services={state.services}
               onNext={(data) => {
                 setState((prev) => ({ ...prev, staff: data.staff }));
                 setStep("policiesPlan");

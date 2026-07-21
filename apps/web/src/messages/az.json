@@ -254,6 +254,7 @@
         "servicesCount": "{count} xidmət",
         "staffCount": "{count} heyət üzvü",
         "noStaff": "Heyət əlavə olunmayıb",
+        "noServicesAssigned": "Xidmət təyin olunmayıb",
         "planLine": "{plan} — {price}"
       },
       "successToast": "Biznesiniz uğurla qeydə alındı! İlk 3 ay pulsuz sınaq müddətidir. Sayt ünvanı: {slug}",

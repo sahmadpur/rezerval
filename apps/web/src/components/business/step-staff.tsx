@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import type { ServiceRow } from "@/components/business/step-services";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -10,24 +11,28 @@ import { Label } from "@/components/ui/label";
 
 export interface StaffRow {
   name: string;
-  serviceIndexes: number[];
+  /** References `ServiceRow.uid`, not array position — service rows can be
+   * reordered/removed on the previous step, so a positional index would go
+   * stale. Uids that no longer match a current service are dropped when the
+   * wizard builds the final payload (see `toApiStaff` in the wizard). */
+  serviceUids: string[];
 }
 
 export interface StepStaffProps {
   defaultValues?: StaffRow[];
-  serviceNames: string[];
+  services: ServiceRow[];
   onNext: (data: { staff: StaffRow[] }) => void | Promise<void>;
   onBack: () => void;
 }
 
-export function StepStaff({ defaultValues, serviceNames, onNext, onBack }: StepStaffProps) {
+export function StepStaff({ defaultValues, services, onNext, onBack }: StepStaffProps) {
   const t = useTranslations("business.register.staff");
   const tWizard = useTranslations("business.register");
   const [rows, setRows] = useState<StaffRow[]>(defaultValues ?? []);
   const [error, setError] = useState<string | null>(null);
 
   function addRow() {
-    setRows((prev) => [...prev, { name: "", serviceIndexes: [] }]);
+    setRows((prev) => [...prev, { name: "", serviceUids: [] }]);
   }
 
   function removeRow(index: number) {
@@ -38,14 +43,14 @@ export function StepStaff({ defaultValues, serviceNames, onNext, onBack }: StepS
     setRows((prev) => prev.map((row, i) => (i === index ? { ...row, name } : row)));
   }
 
-  function toggleService(index: number, serviceIndex: number, checked: boolean) {
+  function toggleService(index: number, serviceUid: string, checked: boolean) {
     setRows((prev) =>
       prev.map((row, i) => {
         if (i !== index) return row;
-        const serviceIndexes = checked
-          ? [...row.serviceIndexes, serviceIndex]
-          : row.serviceIndexes.filter((si) => si !== serviceIndex);
-        return { ...row, serviceIndexes };
+        const serviceUids = checked
+          ? [...row.serviceUids, serviceUid]
+          : row.serviceUids.filter((uid) => uid !== serviceUid);
+        return { ...row, serviceUids };
       }),
     );
   }
@@ -78,19 +83,19 @@ export function StepStaff({ defaultValues, serviceNames, onNext, onBack }: StepS
             />
           </div>
 
-          {serviceNames.length > 0 && (
+          {services.length > 0 && (
             <div className="flex flex-col gap-1.5">
               <Label>{t("servicesLabel")}</Label>
               <div className="flex flex-col gap-1.5">
-                {serviceNames.map((name, serviceIndex) => (
-                  <label key={serviceIndex} className="flex items-center gap-2 text-sm">
+                {services.map((service) => (
+                  <label key={service.uid} className="flex items-center gap-2 text-sm">
                     <Checkbox
-                      checked={row.serviceIndexes.includes(serviceIndex)}
+                      checked={row.serviceUids.includes(service.uid)}
                       onCheckedChange={(checked) =>
-                        toggleService(index, serviceIndex, checked === true)
+                        toggleService(index, service.uid, checked === true)
                       }
                     />
-                    {name}
+                    {service.nameAz}
                   </label>
                 ))}
               </div>

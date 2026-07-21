@@ -96,11 +96,21 @@ export function StepReview({
             </Button>
           </div>
           {!data.staff?.length && <p className="text-sm text-muted-foreground">{t("noStaff")}</p>}
-          {data.staff?.map((member, index) => (
-            <p key={index} className="text-sm text-muted-foreground">
-              {member.name}
-            </p>
-          ))}
+          {data.staff?.map((member, index) => {
+            const memberServiceNames = member.serviceIndexes
+              .map((serviceIndex) => data.services[serviceIndex]?.nameAz)
+              .filter((name): name is string => Boolean(name));
+            return (
+              <div key={index} className="text-sm text-muted-foreground">
+                <p className="text-foreground">{member.name}</p>
+                <p>
+                  {memberServiceNames.length > 0
+                    ? memberServiceNames.join(", ")
+                    : t("noServicesAssigned")}
+                </p>
+              </div>
+            );
+          })}
         </CardContent>
       </Card>
 

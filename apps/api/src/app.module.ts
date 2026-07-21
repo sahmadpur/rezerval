@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuditModule } from './audit/audit.module';
+import { AuthModule } from './auth/auth.module';
 import { ConfigModule } from './core/config';
 import { PrismaModule } from './core/prisma.service';
 import { RedisModule } from './core/redis.module';
@@ -13,6 +14,7 @@ import { NotificationsModule } from './notifications/notifications.module';
     RedisModule,
     AuditModule,
     NotificationsModule,
+    AuthModule,
   ],
   controllers: [HealthController],
   providers: [],

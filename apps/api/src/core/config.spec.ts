@@ -51,4 +51,35 @@ describe('loadConfig', () => {
       /REDIS_URL/,
     );
   });
+
+  // Regression: `.env.example` documents `SMTP_PORT=` (an empty string, the
+  // literal value dotenv/docker-compose loads when the var is left blank).
+  // `z.coerce.number()` turns `''` into `0` *before* `.optional()` sees it,
+  // so without the empty-string-to-undefined preprocess this throws instead
+  // of falling back to the log-only mail transport.
+  it('treats an empty SMTP_PORT as unset instead of failing to parse', () => {
+    const config = loadConfig({ ...validEnv, SMTP_PORT: '' });
+    expect(config.SMTP_PORT).toBeUndefined();
+  });
+
+  it('treats a whitespace-only SMTP_PORT as unset instead of failing to parse', () => {
+    const config = loadConfig({ ...validEnv, SMTP_PORT: '   ' });
+    expect(config.SMTP_PORT).toBeUndefined();
+  });
+
+  it('parses a numeric SMTP_PORT', () => {
+    const config = loadConfig({ ...validEnv, SMTP_PORT: '587' });
+    expect(config.SMTP_PORT).toBe(587);
+  });
+
+  it('still rejects a non-positive SMTP_PORT', () => {
+    expect(() => loadConfig({ ...validEnv, SMTP_PORT: '-1' })).toThrow(
+      /SMTP_PORT/,
+    );
+  });
+
+  it('treats an empty API_PORT as unset and falls back to the default', () => {
+    const config = loadConfig({ ...validEnv, API_PORT: '' });
+    expect(config.API_PORT).toBe(3001);
+  });
 });

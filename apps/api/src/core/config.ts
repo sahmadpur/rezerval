@@ -2,6 +2,21 @@ import { Global, Module } from '@nestjs/common';
 import { z } from 'zod';
 
 /**
+ * Env vars arrive as strings (or are simply absent). An unset var and an
+ * empty/whitespace-only string should behave identically ("not provided"),
+ * but `z.coerce.number()` turns `''` into `0` before `.optional()`/`.default()`
+ * ever see it -- `Number('') === 0`, not `NaN`/`undefined`. This preprocesses
+ * blank strings to `undefined` first so optional/default numeric fields
+ * actually treat `FOO=` the same as `FOO` being unset.
+ */
+const optionalNumber = () =>
+  z.preprocess(
+    (value) =>
+      typeof value === 'string' && value.trim() === '' ? undefined : value,
+    z.coerce.number().int().positive().optional(),
+  );
+
+/**
  * Zod-validated environment schema for the API process. Validated once at
  * boot (see `bootstrap()` in `main.ts` and `ConfigModule` below) so that a
  * missing/invalid variable fails fast instead of surfacing as a confusing
@@ -14,13 +29,13 @@ import { z } from 'zod';
 export const envSchema = z.object({
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   REDIS_URL: z.string().min(1, 'REDIS_URL is required'),
-  API_PORT: z.coerce.number().int().positive().default(3001),
+  API_PORT: optionalNumber().default(3001),
   WEB_ORIGIN: z.string().min(1, 'WEB_ORIGIN is required'),
   API_ORIGIN: z.string().min(1, 'API_ORIGIN is required'),
 
   // SMTP (Nodemailer). Empty SMTP_HOST -> log-only transport.
   SMTP_HOST: z.string().optional().default(''),
-  SMTP_PORT: z.coerce.number().int().positive().optional(),
+  SMTP_PORT: optionalNumber(),
   SMTP_USER: z.string().optional().default(''),
   SMTP_PASS: z.string().optional().default(''),
   SMTP_FROM: z.string().optional().default(''),

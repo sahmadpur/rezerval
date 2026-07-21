@@ -59,6 +59,12 @@ export class MailerService {
         where: { id: notification.id },
         data: { status: NotificationStatus.FAILED },
       });
+      this.logger.error(
+        `Failed to deliver notification ${notification.id} (type=${type}, to=${to}): ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+        error instanceof Error ? error.stack : undefined,
+      );
       throw error;
     }
   }

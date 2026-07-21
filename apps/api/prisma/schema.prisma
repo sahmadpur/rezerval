@@ -148,7 +148,7 @@ model Session {
 
 model Business {
   id                      String           @id @default(cuid())
-  ownerId                 String
+  ownerId                 String           @unique
   owner                   User             @relation(fields: [ownerId], references: [id])
   slug                    String           @unique
   publicName              String

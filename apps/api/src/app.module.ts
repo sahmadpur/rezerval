@@ -6,6 +6,7 @@ import { PrismaModule } from './core/prisma.service';
 import { RedisModule } from './core/redis.module';
 import { HealthController } from './health/health.controller';
 import { NotificationsModule } from './notifications/notifications.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { NotificationsModule } from './notifications/notifications.module';
     AuditModule,
     NotificationsModule,
     AuthModule,
+    UsersModule,
   ],
   controllers: [HealthController],
   providers: [],

@@ -157,6 +157,49 @@ describe('OtpService', () => {
     expect(second).toBe(false);
   });
 
+  it('peek() validates the code but does not consume it, so verify() still works afterwards', async () => {
+    const email = uniqueEmail('peek-then-verify');
+    await service.request(email, OtpPurpose.REGISTER, TEST_IP);
+    const code = sentCode(mailerSend);
+
+    const peek1 = await service.peek(email, OtpPurpose.REGISTER, code);
+    expect(peek1).toBe(true);
+    const peek2 = await service.peek(email, OtpPurpose.REGISTER, code);
+    expect(peek2).toBe(true);
+
+    const verified = await service.verify(email, OtpPurpose.REGISTER, code);
+    expect(verified).toBe(true);
+
+    // Now that verify() consumed it, both peek() and verify() fail.
+    const peekAfterConsume = await service.peek(
+      email,
+      OtpPurpose.REGISTER,
+      code,
+    );
+    expect(peekAfterConsume).toBe(false);
+    const verifyAfterConsume = await service.verify(
+      email,
+      OtpPurpose.REGISTER,
+      code,
+    );
+    expect(verifyAfterConsume).toBe(false);
+  });
+
+  it('peek() with a wrong code still counts toward the 5-attempt limit', async () => {
+    const email = uniqueEmail('peek-attempts');
+    await service.request(email, OtpPurpose.REGISTER, TEST_IP);
+    const code = sentCode(mailerSend);
+
+    for (let i = 0; i < 5; i++) {
+      const result = await service.peek(email, OtpPurpose.REGISTER, 'wrong1');
+      expect(result).toBe(false);
+    }
+
+    // 6th attempt (with the correct code) is rejected purely on attempt count.
+    const sixthAttempt = await service.peek(email, OtpPurpose.REGISTER, code);
+    expect(sixthAttempt).toBe(false);
+  });
+
   it('invalidates prior unconsumed codes for the same email+purpose on a new request', async () => {
     const email = uniqueEmail('supersede');
     await service.request(email, OtpPurpose.LOGIN, TEST_IP);

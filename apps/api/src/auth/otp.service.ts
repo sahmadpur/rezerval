@@ -108,6 +108,31 @@ export class OtpService {
     purpose: OtpPurpose,
     code: string,
   ): Promise<boolean> {
+    return this.checkCode(email, purpose, code, { consume: true });
+  }
+
+  /**
+   * Same validity check as `verify()` (also attempt-counted: a wrong guess
+   * here still counts toward the 5-attempt limit), but does NOT mark the
+   * code consumed on success. Used by `/register/verify`, which lets the
+   * client confirm a code is correct before submitting the rest of the
+   * registration form; the code is only actually consumed later, by the
+   * `verify()` call inside `/register/complete`.
+   */
+  async peek(
+    email: string,
+    purpose: OtpPurpose,
+    code: string,
+  ): Promise<boolean> {
+    return this.checkCode(email, purpose, code, { consume: false });
+  }
+
+  private async checkCode(
+    email: string,
+    purpose: OtpPurpose,
+    code: string,
+    options: { consume: boolean },
+  ): Promise<boolean> {
     const otp = await this.prisma.otpCode.findFirst({
       where: { email, purpose, consumedAt: null },
       orderBy: { createdAt: 'desc' },
@@ -132,10 +157,12 @@ export class OtpService {
       return false;
     }
 
-    await this.prisma.otpCode.update({
-      where: { id: otp.id },
-      data: { consumedAt: new Date() },
-    });
+    if (options.consume) {
+      await this.prisma.otpCode.update({
+        where: { id: otp.id },
+        data: { consumedAt: new Date() },
+      });
+    }
 
     return true;
   }

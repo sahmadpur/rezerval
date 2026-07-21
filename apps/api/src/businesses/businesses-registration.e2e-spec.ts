@@ -355,6 +355,56 @@ describe('Businesses registration + owner settings (e2e)', () => {
     expect((res.body as ApiErrorBody).statusCode).toBe(409);
   });
 
+  it('maps a raced registration -- DB-level Business.ownerId unique violation, past the findFirst pre-check -- to 409, not a 500', async () => {
+    const { agent, email } = await newAuthenticatedAgent('owner-race');
+    const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+
+    // Simulates the race window the pre-check can't close: a conflicting
+    // Business row already exists for this owner (as if a concurrent
+    // request won), but `findFirst` is stubbed to miss it once, forcing
+    // `register()` down to the real DB-constraint P2002 catch this test
+    // exists to prove (Task 2.1 review fix: `Business.ownerId` is now
+    // `@unique`).
+    const racingBusiness = await prisma.business.create({
+      data: {
+        ownerId: user.id,
+        slug: `race-winner-${Date.now()}`,
+        publicName: 'Race Winner',
+        legalName: 'Race Winner MMC',
+        voen: '1234567890',
+        legalForm: 'MMC',
+        category: 'BARBER',
+        contactFullName: 'Race Contact',
+        phone: '+994501234567',
+        email: 'race@example.com',
+        city: 'Baku',
+        street: 'Race street 1',
+      },
+    });
+    const findFirstSpy = jest
+      .spyOn(prisma.business, 'findFirst')
+      .mockResolvedValueOnce(null);
+
+    try {
+      const res = await agent
+        .post('/api/v1/businesses')
+        .send(
+          validBusinessPayload({ publicName: uniquePublicName('Race Loser') }),
+        )
+        .expect(409);
+      expect((res.body as ApiErrorBody).statusCode).toBe(409);
+    } finally {
+      findFirstSpy.mockRestore();
+    }
+
+    // The "loser" left nothing behind -- only the pre-existing business remains.
+    const businesses = await prisma.business.findMany({
+      where: { ownerId: user.id },
+    });
+    expect(businesses).toHaveLength(1);
+    expect(businesses[0].id).toBe(racingBusiness.id);
+  });
+
   it('requires authentication to register a business (401 without a session)', async () => {
     await request(httpServer())
       .post('/api/v1/businesses')

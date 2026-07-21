@@ -21,7 +21,6 @@ type BusinessProfileResponseBody = {
 describe('Public businesses directory + profile (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
-  let ownerId: string;
   let counter = 0;
 
   beforeAll(async () => {
@@ -38,19 +37,12 @@ describe('Public businesses directory + profile (e2e)', () => {
     await app.init();
 
     prisma = moduleRef.get(PrismaService);
-
-    const owner = await prisma.user.create({
-      data: {
-        email: `owner-${Date.now()}@${TEST_EMAIL_DOMAIN}`,
-        fullName: 'Directory Test Owner',
-        roles: ['BUSINESS_OWNER'],
-      },
-    });
-    ownerId = owner.id;
   });
 
   afterAll(async () => {
-    await prisma.business.deleteMany({ where: { ownerId } });
+    await prisma.business.deleteMany({
+      where: { owner: { email: { contains: TEST_EMAIL_DOMAIN } } },
+    });
     await prisma.user.deleteMany({
       where: { email: { contains: TEST_EMAIL_DOMAIN } },
     });
@@ -66,13 +58,27 @@ describe('Public businesses directory + profile (e2e)', () => {
     return `${label}-${Date.now()}-${counter}`;
   }
 
-  /** Directly seeds a Business row (+ optionally one Service) via Prisma, bypassing the registration flow. */
+  /**
+   * Directly seeds a Business row (+ optionally one Service) via Prisma,
+   * bypassing the registration flow. Each call creates its own owner user --
+   * `Business.ownerId` is `@unique` (Task 2.1 review fix: one business per
+   * owner enforced at the DB level), so distinct seeded businesses can't
+   * share an owner the way earlier versions of this helper did.
+   */
   async function seedBusiness(
     overrides: Partial<Business> & { slug: string },
   ): Promise<Business> {
+    const owner = await prisma.user.create({
+      data: {
+        email: `owner-${overrides.slug}-${Date.now()}-${Math.random().toString(36).slice(2)}@${TEST_EMAIL_DOMAIN}`,
+        fullName: 'Directory Test Owner',
+        roles: ['BUSINESS_OWNER'],
+      },
+    });
+
     return prisma.business.create({
       data: {
-        ownerId,
+        ownerId: owner.id,
         publicName: overrides.publicName ?? `Business ${overrides.slug}`,
         legalName: 'Seeded MMC',
         voen: '1234567890',

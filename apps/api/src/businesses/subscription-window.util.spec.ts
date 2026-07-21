@@ -35,4 +35,13 @@ describe('computeSubscriptionWindow', () => {
       '2026-02-28T06:00:00.000Z',
     );
   });
+
+  it('clamps trialEndsAt to the last day of a shorter month (Jan 31 + 3 months -> Apr 30)', () => {
+    // 2026-01-31T06:00:00Z = 2026-01-31T10:00:00+04:00 (Asia/Baku)
+    const now = new Date('2026-01-31T06:00:00.000Z');
+    const result = computeSubscriptionWindow(now);
+
+    // April 2026 has 30 days -> trialEndsAt clamps to Apr 30, 10:00 Baku = 06:00Z
+    expect(result.trialEndsAt.toISOString()).toBe('2026-04-30T06:00:00.000Z');
+  });
 });

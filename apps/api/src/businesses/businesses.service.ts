@@ -3,6 +3,7 @@ import {
   ConflictException,
   Inject,
   Injectable,
+  InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
@@ -129,17 +130,66 @@ export interface BusinessProfileDto {
   acceptingBookings: boolean;
 }
 
-/** Finds a free slug: `base`, then `base-2`, `base-3`, ... on collision. */
-async function uniqueSlug(tx: TxClient, base: string): Promise<string> {
-  let candidate = base;
-  let suffix = 2;
+const MAX_SLUG_ATTEMPTS = 5;
 
-  // lookup depends on the previous candidate having collided.
-  while (await tx.business.findUnique({ where: { slug: candidate } })) {
-    candidate = `${base}-${suffix}`;
+/**
+ * True if `error` is a Prisma unique-constraint violation (P2002) on
+ * `field`. `error.meta.target` is the list of column names the violated
+ * constraint covers -- for the single-column `@unique`s this module deals
+ * with (`Business.slug`, `Business.ownerId`), that's always a 1-element
+ * array, but checking `includes` rather than equality is cheap insurance.
+ */
+function isUniqueConstraintOn(error: unknown, field: string): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === 'P2002' &&
+    Array.isArray(error.meta?.target) &&
+    (error.meta.target as string[]).includes(field)
+  );
+}
+
+/**
+ * Creates the Business row with a collision-safe slug: `base`, then
+ * `base-2`, `base-3`, ... A `findUnique` pre-check keeps the common case to
+ * one query per attempt, but it is *not* the source of truth -- two
+ * concurrent registrations can both pass the pre-check for the same
+ * candidate before either has inserted (TOCTOU). The `slug` column's DB-level
+ * unique constraint is the real guard: a losing `create` gets a P2002 on
+ * `slug`, which is caught here and retried with the next suffix, bounded to
+ * `MAX_SLUG_ATTEMPTS` so a pathological run of collisions can't spin
+ * forever.
+ */
+export async function createBusinessWithUniqueSlug(
+  tx: TxClient,
+  baseSlug: string,
+  data: Omit<Prisma.BusinessUncheckedCreateInput, 'slug'>,
+): Promise<Business> {
+  let suffix = 1;
+  for (let attempt = 1; attempt <= MAX_SLUG_ATTEMPTS; attempt += 1) {
+    const candidate = suffix === 1 ? baseSlug : `${baseSlug}-${suffix}`;
+    const taken = await tx.business.findUnique({
+      where: { slug: candidate },
+      select: { id: true },
+    });
+    if (!taken) {
+      try {
+        return await tx.business.create({ data: { ...data, slug: candidate } });
+      } catch (error) {
+        if (!isUniqueConstraintOn(error, 'slug')) {
+          throw error;
+        }
+        // TOCTOU: another request grabbed this exact slug between the
+        // findUnique check above and this create -- fall through and retry
+        // with the next suffix.
+      }
+    }
     suffix += 1;
   }
-  return candidate;
+  throw new InternalServerErrorException({
+    statusCode: 500,
+    error: 'Internal Server Error',
+    message: 'Could not allocate a unique slug after multiple attempts',
+  });
 }
 
 function toOwnerServiceDto(service: {
@@ -208,13 +258,11 @@ export class BusinessesService {
     const { trialEndsAt, currentPeriodEnd, billingAnchorDay } =
       computeSubscriptionWindow(now);
 
-    const business = await this.prisma.$transaction(async (tx) => {
-      const slug = await uniqueSlug(tx, baseSlug);
-
-      const created = await tx.business.create({
-        data: {
+    let business: Business;
+    try {
+      business = await this.prisma.$transaction(async (tx) => {
+        const created = await createBusinessWithUniqueSlug(tx, baseSlug, {
           ownerId: userId,
-          slug,
           publicName: dto.publicName,
           legalName: dto.legalName,
           voen: dto.voen,
@@ -234,100 +282,30 @@ export class BusinessesService {
           requireCustomerFin: dto.requireCustomerFin,
           autoConfirmBookings: dto.autoConfirmBookings,
           cancellationPolicyHours: dto.cancellationPolicyHours,
-        },
-      });
-
-      const createdServices = [];
-      for (const service of dto.services) {
-        // services must exist before staff can reference them by index.
-        const createdService = await tx.service.create({
-          data: {
-            businessId: created.id,
-            nameAz: service.nameAz,
-            nameRu: service.nameRu,
-            nameEn: service.nameEn,
-            durationMin: service.durationMin,
-            priceAzn: service.priceAzn,
-            bufferMin: service.bufferMin,
-          },
         });
-        createdServices.push(createdService);
-      }
 
-      if (dto.staff) {
-        // Validate every serviceIndex is in range *before* writing any staff
-        // row -- an out-of-range index must roll back the whole transaction
-        // (Business + Services already written above included), not just
-        // skip the bad reference.
-        for (const staffInput of dto.staff) {
-          for (const index of staffInput.serviceIndexes) {
-            if (index < 0 || index >= createdServices.length) {
-              throw new BadRequestException({
-                statusCode: 400,
-                error: 'Bad Request',
-                message: `staff serviceIndexes out of range: ${index}`,
-                details: [
-                  {
-                    path: 'staff.serviceIndexes',
-                    message: `index ${index} has no matching service`,
-                  },
-                ],
-              });
-            }
-          }
-        }
-
-        for (const staffInput of dto.staff) {
-          // inside a single interactive transaction.
-          const staffMember = await tx.staffMember.create({
-            data: { businessId: created.id, name: staffInput.name },
-          });
-          for (const index of staffInput.serviceIndexes) {
-            await tx.staffService.create({
-              data: {
-                staffId: staffMember.id,
-                serviceId: createdServices[index].id,
-              },
-            });
-          }
-        }
-      }
-
-      for (const hours of dto.workingHours) {
-        await tx.workingHours.create({
-          data: {
-            businessId: created.id,
-            staffId: null,
-            weekday: hours.weekday,
-            startMin: hours.startMin,
-            endMin: hours.endMin,
-            breakStartMin: hours.breakStartMin,
-            breakEndMin: hours.breakEndMin,
-          },
-        });
-      }
-
-      await tx.subscription.create({
-        data: {
-          businessId: created.id,
-          plan: dto.plan,
-          status: 'TRIAL',
+        return this.finishRegisterTransaction(tx, created, userId, dto, {
           trialEndsAt,
-          billingAnchorDay,
           currentPeriodEnd,
-        },
+          billingAnchorDay,
+        });
       });
-
-      const owner = await tx.user.findUniqueOrThrow({ where: { id: userId } });
-      if (!owner.roles.includes('BUSINESS_OWNER')) {
-        await tx.user.update({
-          where: { id: userId },
-          data: { roles: { push: 'BUSINESS_OWNER' } },
+    } catch (error) {
+      // The pre-check above (`alreadyOwns`) handles the common case, but
+      // can't close the race: two concurrent requests for the same
+      // never-yet-owning user can both pass it before either has inserted.
+      // `Business.ownerId` is `@unique` at the DB level (Task 2.1 review
+      // fix) -- the loser's create rejects with P2002 on `ownerId`, which
+      // we surface as the same 409 the pre-check would have given it.
+      if (isUniqueConstraintOn(error, 'ownerId')) {
+        throw new ConflictException({
+          statusCode: 409,
+          error: 'Conflict',
+          message: 'This user already owns a business',
         });
       }
-
-      return created;
-    });
+      throw error;
+    }
 
     await this.audit.log({
       actorId: userId,
@@ -339,6 +317,116 @@ export class BusinessesService {
     });
 
     return { business: { id: business.id, slug: business.slug } };
+  }
+
+  /**
+   * The rest of the registration transaction, after the Business row itself
+   * has been created: Services, Staff/StaffService, WorkingHours,
+   * Subscription, and the `BUSINESS_OWNER` role grant. Split out from
+   * `register()` only to keep that method's try/catch (for the `ownerId`
+   * race) readable.
+   */
+  private async finishRegisterTransaction(
+    tx: TxClient,
+    created: Business,
+    userId: string,
+    dto: BusinessRegistrationRequest,
+    window: {
+      trialEndsAt: Date;
+      currentPeriodEnd: Date;
+      billingAnchorDay: number;
+    },
+  ): Promise<Business> {
+    const createdServices = [];
+    for (const service of dto.services) {
+      // services must exist before staff can reference them by index.
+      const createdService = await tx.service.create({
+        data: {
+          businessId: created.id,
+          nameAz: service.nameAz,
+          nameRu: service.nameRu,
+          nameEn: service.nameEn,
+          durationMin: service.durationMin,
+          priceAzn: service.priceAzn,
+          bufferMin: service.bufferMin,
+        },
+      });
+      createdServices.push(createdService);
+    }
+
+    if (dto.staff) {
+      // Validate every serviceIndex is in range *before* writing any staff
+      // row -- an out-of-range index must roll back the whole transaction
+      // (Business + Services already written above included), not just
+      // skip the bad reference.
+      for (const staffInput of dto.staff) {
+        for (const index of staffInput.serviceIndexes) {
+          if (index < 0 || index >= createdServices.length) {
+            throw new BadRequestException({
+              statusCode: 400,
+              error: 'Bad Request',
+              message: `staff serviceIndexes out of range: ${index}`,
+              details: [
+                {
+                  path: 'staff.serviceIndexes',
+                  message: `index ${index} has no matching service`,
+                },
+              ],
+            });
+          }
+        }
+      }
+
+      for (const staffInput of dto.staff) {
+        // inside a single interactive transaction.
+        const staffMember = await tx.staffMember.create({
+          data: { businessId: created.id, name: staffInput.name },
+        });
+        for (const index of staffInput.serviceIndexes) {
+          await tx.staffService.create({
+            data: {
+              staffId: staffMember.id,
+              serviceId: createdServices[index].id,
+            },
+          });
+        }
+      }
+    }
+
+    for (const hours of dto.workingHours) {
+      await tx.workingHours.create({
+        data: {
+          businessId: created.id,
+          staffId: null,
+          weekday: hours.weekday,
+          startMin: hours.startMin,
+          endMin: hours.endMin,
+          breakStartMin: hours.breakStartMin,
+          breakEndMin: hours.breakEndMin,
+        },
+      });
+    }
+
+    await tx.subscription.create({
+      data: {
+        businessId: created.id,
+        plan: dto.plan,
+        status: 'TRIAL',
+        trialEndsAt: window.trialEndsAt,
+        billingAnchorDay: window.billingAnchorDay,
+        currentPeriodEnd: window.currentPeriodEnd,
+      },
+    });
+
+    const owner = await tx.user.findUniqueOrThrow({ where: { id: userId } });
+    if (!owner.roles.includes('BUSINESS_OWNER')) {
+      await tx.user.update({
+        where: { id: userId },
+        data: { roles: { push: 'BUSINESS_OWNER' } },
+      });
+    }
+
+    return created;
   }
 
   /** `GET /businesses/mine` -- full own business incl. relations. */

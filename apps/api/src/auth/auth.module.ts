@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AuditModule } from '../audit/audit.module';
 import { PrismaModule } from '../core/prisma.service';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { AdminAuthController } from './admin-auth.controller';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { GoogleController } from './google.controller';
@@ -22,7 +23,7 @@ import { SessionService } from './session.service';
  */
 @Module({
   imports: [PrismaModule, NotificationsModule, AuditModule],
-  controllers: [AuthController, GoogleController],
+  controllers: [AuthController, GoogleController, AdminAuthController],
   providers: [
     OtpService,
     SessionService,

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AdminModule } from './admin/admin.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { ConfigModule } from './core/config';
@@ -17,6 +18,7 @@ import { UsersModule } from './users/users.module';
     NotificationsModule,
     AuthModule,
     UsersModule,
+    AdminModule,
   ],
   controllers: [HealthController],
   providers: [],

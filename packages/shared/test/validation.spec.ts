@@ -4,6 +4,7 @@ import {
   finSchema,
   otpCodeSchema,
   phoneAzSchema,
+  registerCompleteSchema,
   voenSchema,
   workingHoursSchema,
 } from "../src/validation";
@@ -133,6 +134,36 @@ describe("bookingCreateSchema", () => {
         fin: "invalid",
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("registerCompleteSchema dateOfBirth format", () => {
+  const basePayload = {
+    email: "customer@example.com",
+    code: "123456",
+    password: "password123",
+    fullName: "Test User",
+    phone: "+994501234567",
+    preferredLanguage: "az" as const,
+  };
+
+  it("accepts a plain ISO date (YYYY-MM-DD)", () => {
+    expect(
+      registerCompleteSchema.safeParse({ ...basePayload, dateOfBirth: "1990-01-01" }).success,
+    ).toBe(true);
+  });
+
+  it("rejects a full ISO datetime (regression: must stay z.string().date(), not .datetime())", () => {
+    expect(
+      registerCompleteSchema.safeParse({
+        ...basePayload,
+        dateOfBirth: "1990-01-01T00:00:00Z",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("accepts a payload with dateOfBirth omitted (optional)", () => {
+    expect(registerCompleteSchema.safeParse(basePayload).success).toBe(true);
   });
 });
 

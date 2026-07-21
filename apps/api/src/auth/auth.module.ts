@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AuditModule } from '../audit/audit.module';
 import { PrismaModule } from '../core/prisma.service';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { AdminAuthController } from './admin-auth.controller';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { RolesGuard } from './guards/roles.guard';
@@ -20,7 +21,7 @@ import { SessionService } from './session.service';
  */
 @Module({
   imports: [PrismaModule, NotificationsModule, AuditModule],
-  controllers: [AuthController],
+  controllers: [AuthController, AdminAuthController],
   providers: [
     OtpService,
     SessionService,

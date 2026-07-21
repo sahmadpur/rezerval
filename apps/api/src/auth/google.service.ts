@@ -79,15 +79,17 @@ export class GoogleService {
     return state;
   }
 
-  /** Redeems a state token: `true` iff it existed (and hadn't already been consumed). */
+  /**
+   * Redeems a state token: `true` iff it existed (and hadn't already been
+   * consumed). Uses `GETDEL` (atomic get+delete in one round-trip) rather
+   * than a separate `GET` then `DEL` -- two round-trips would let two
+   * concurrent callbacks with the same state both observe it present before
+   * either deletes it, both returning `true` and violating single-use.
+   */
   async consumeState(state: string): Promise<boolean> {
     const key = `${STATE_KEY_PREFIX}${state}`;
-    const existed = await this.redis.get(key);
-    if (!existed) {
-      return false;
-    }
-    await this.redis.del(key);
-    return true;
+    const existed = await this.redis.getdel(key);
+    return existed !== null;
   }
 
   /** Builds the Google consent-screen URL for `GET /auth/google`. */

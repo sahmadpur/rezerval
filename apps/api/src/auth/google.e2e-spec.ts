@@ -71,6 +71,15 @@ describe('Google OAuth (e2e)', () => {
   });
 
   afterAll(async () => {
+    // AuditLog.actorId isn't a Prisma relation (plain nullable String), so
+    // it isn't cascade-deleted with the user -- collect the ids first.
+    const testUsers = await prisma.user.findMany({
+      where: { email: { contains: TEST_EMAIL_DOMAIN } },
+      select: { id: true },
+    });
+    await prisma.auditLog.deleteMany({
+      where: { actorId: { in: testUsers.map((u) => u.id) } },
+    });
     await prisma.session.deleteMany({
       where: { user: { email: { contains: TEST_EMAIL_DOMAIN } } },
     });
@@ -144,6 +153,12 @@ describe('Google OAuth (e2e)', () => {
       expect(stored!.profileComplete).toBe(false);
       expect(stored!.fullName).toBe('New Google User');
       expect(stored!.preferredLanguage).toBe('az');
+
+      const audit = await prisma.auditLog.findMany({
+        where: { actorId: stored!.id },
+      });
+      expect(audit).toHaveLength(1);
+      expect(audit[0].action).toBe('auth.google.register');
     });
 
     it('existing email account (no googleId yet): links googleId, logs in, redirects to dashboard once profileComplete', async () => {
@@ -177,6 +192,13 @@ describe('Google OAuth (e2e)', () => {
       expect(updated!.googleId).toBe(googleId);
       // Linking an existing account must not create a second row.
       expect(await prisma.user.count({ where: { email } })).toBe(1);
+
+      // Linking an existing account is a login, not a registration.
+      const audit = await prisma.auditLog.findMany({
+        where: { actorId: existing.id },
+      });
+      expect(audit).toHaveLength(1);
+      expect(audit[0].action).toBe('auth.google.login');
     });
 
     it('existing googleId match: logs straight in without creating or re-linking anything', async () => {
@@ -300,6 +322,24 @@ describe('Google OAuth (e2e)', () => {
 
       await callback('fake-code', state).expect(302);
       await callback('fake-code', state).expect(403);
+    });
+
+    it('missing code: rejects (403) WITHOUT burning the state -- a follow-up request with the same state and a real code still succeeds', async () => {
+      const email = uniqueEmail('missing-code');
+      const state = await fetchState();
+
+      await request(httpServer())
+        .get('/api/v1/auth/google/callback')
+        .query({ state }) // no `code`
+        .expect(403);
+
+      stubExchange({
+        googleId: `g-missing-code-${Date.now()}`,
+        email,
+        emailVerified: true,
+        name: 'Missing Code Retry User',
+      });
+      await callback('fake-code', state).expect(302);
     });
   });
 

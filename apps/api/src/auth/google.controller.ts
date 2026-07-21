@@ -36,6 +36,14 @@ function invalidStateError(): ForbiddenException {
   });
 }
 
+function missingCodeError(): ForbiddenException {
+  return new ForbiddenException({
+    statusCode: 403,
+    error: 'Forbidden',
+    message: 'Missing code',
+  });
+}
+
 /**
  * Google OAuth login/registration (Task 1.7) plus the post-signup
  * `POST /auth/complete-profile` step. Thin HTTP adapter over `GoogleService`
@@ -68,10 +76,13 @@ export class GoogleController {
     @Req() req: Request,
     @Res() res: Response,
   ): Promise<void> {
-    if (!state || !(await this.google.consumeState(state))) {
-      throw invalidStateError();
-    }
+    // Validate the cheap, local thing (code presence) before spending the
+    // single-use state token -- a malformed request shouldn't burn a state
+    // that a legitimate retry could still use.
     if (!code) {
+      throw missingCodeError();
+    }
+    if (!state || !(await this.google.consumeState(state))) {
       throw invalidStateError();
     }
 

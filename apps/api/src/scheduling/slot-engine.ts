@@ -115,6 +115,11 @@ function slotsForCandidate(
         start += GRID_STEP_MIN
       ) {
         const startsAt = minutesToDate(base, start);
+        // Buffer contract: Slot.endsAt = start + duration + buffer (buffer
+        // INCLUDED). This matches how stored bookings' endsAt already folds
+        // in the buffer (see overlap check below and SlotQuery.existingBookings
+        // doc) — callers persisting a booking from this slot must NOT re-add
+        // bufferMin on top of `endsAt`.
         const endsAt = minutesToDate(base, start + totalMin);
 
         if (startsAt <= q.now) continue;
@@ -139,6 +144,9 @@ export function pickLeastLoaded(
   staffIds: string[],
   existing: { staffId: string | null }[],
 ): string {
+  if (staffIds.length === 0) {
+    throw new Error('pickLeastLoaded: staffIds must not be empty');
+  }
   const counts = new Map<string, number>();
   for (const id of staffIds) counts.set(id, 0);
   for (const booking of existing) {

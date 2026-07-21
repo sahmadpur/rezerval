@@ -134,6 +134,82 @@ describe('computeSlots - breaks', () => {
       ).toBe(false);
     }
   });
+
+  it('returns [] when the break spans the entire working interval', () => {
+    const q = baseQuery({
+      staffCandidates: [
+        {
+          staffId: null,
+          hours: [
+            hoursRow({
+              startMin: 9 * 60,
+              endMin: 10 * 60,
+              breakStartMin: 9 * 60,
+              breakEndMin: 10 * 60,
+            }),
+          ],
+        },
+      ],
+    });
+    expect(computeSlots(q)).toEqual([]);
+  });
+
+  it('produces no spurious zero-length interval when the break starts exactly at open', () => {
+    const q = baseQuery({
+      staffCandidates: [
+        {
+          staffId: null,
+          hours: [
+            hoursRow({
+              startMin: 9 * 60,
+              endMin: 10 * 60,
+              breakStartMin: 9 * 60, // break starts exactly at open
+              breakEndMin: 9 * 60 + 30,
+            }),
+          ],
+        },
+      ],
+    });
+    const slots = computeSlots(q);
+    const starts = slots.map((s) => s.startsAt.getTime());
+    // only the post-break portion [9:30,10:00) should produce slots
+    expect(starts).toEqual([30, 45].map((m) => bakuTime(9 * 60 + m).getTime()));
+  });
+
+  it('produces no spurious zero-length interval when the break ends exactly at close', () => {
+    const q = baseQuery({
+      staffCandidates: [
+        {
+          staffId: null,
+          hours: [
+            hoursRow({
+              startMin: 9 * 60,
+              endMin: 10 * 60,
+              breakStartMin: 9 * 60 + 30,
+              breakEndMin: 10 * 60, // break ends exactly at close
+            }),
+          ],
+        },
+      ],
+    });
+    const slots = computeSlots(q);
+    const starts = slots.map((s) => s.startsAt.getTime());
+    // only the pre-break portion [9:00,9:30) should produce slots
+    expect(starts).toEqual([0, 15].map((m) => bakuTime(9 * 60 + m).getTime()));
+  });
+
+  it('returns [] when durationMin + bufferMin is longer than the working interval', () => {
+    const q = baseQuery({
+      service: { durationMin: 45, bufferMin: 20 }, // total 65 min > 60-min interval
+      staffCandidates: [
+        {
+          staffId: null,
+          hours: [hoursRow({ startMin: 9 * 60, endMin: 10 * 60 })],
+        },
+      ],
+    });
+    expect(computeSlots(q)).toEqual([]);
+  });
 });
 
 describe('computeSlots - overlap with existing bookings', () => {
@@ -319,25 +395,34 @@ describe('pickLeastLoaded', () => {
     );
     expect(result).toEqual('a');
   });
+
+  it('throws a clear error when staffIds is empty', () => {
+    expect(() => pickLeastLoaded([], [])).toThrow(
+      'pickLeastLoaded: staffIds must not be empty',
+    );
+  });
 });
 
 describe('computeSlots - property: no returned slot overlaps an existing booking of the same staff', () => {
   it('holds for randomized hours, bookings, and staff', () => {
     fc.assert(
       fc.property(
-        fc.integer({ min: 0, max: 20 * 60 }), // startMin
-        fc.integer({ min: 0, max: 20 * 60 }), // extra length
+        fc.integer({ min: 0, max: 1439 }), // pointA (day is capped at 1440 min)
+        fc.integer({ min: 0, max: 1439 }), // pointB
         fc.integer({ min: 5, max: 60 }), // durationMin
         fc.integer({ min: 0, max: 30 }), // bufferMin
         fc.array(
           fc.record({
-            offset: fc.integer({ min: 0, max: 24 * 60 }),
+            offset: fc.integer({ min: 0, max: 1440 }),
             length: fc.integer({ min: 5, max: 120 }),
           }),
-          { maxLength: 5 },
+          { minLength: 1, maxLength: 5 },
         ),
-        (startMin, extra, durationMin, bufferMin, bookingDefs) => {
-          const endMin = startMin + extra + 1; // ensure endMin > startMin
+        (pointA, pointB, durationMin, bufferMin, bookingDefs) => {
+          const startMin = Math.min(pointA, pointB);
+          const rawEndMin = Math.max(pointA, pointB);
+          // ensure endMin > startMin, capped at 1440 (a full day)
+          const endMin = rawEndMin > startMin ? rawEndMin : startMin + 1;
           const staffId = 'staff-prop';
           const existingBookings = bookingDefs.map((b) => ({
             staffId,

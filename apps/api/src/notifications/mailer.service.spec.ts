@@ -18,6 +18,7 @@ const baseConfig: EnvConfig = {
   SMTP_USER: '',
   SMTP_PASS: '',
   SMTP_FROM: '',
+  VAT_PERCENT: 0,
 };
 
 describe('MailerService (log-only transport, SMTP_HOST empty)', () => {

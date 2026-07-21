@@ -16,6 +16,15 @@ const optionalNumber = () =>
     z.coerce.number().int().positive().optional(),
   );
 
+/** Same blank-string-to-undefined treatment as {@link optionalNumber}, but
+ * allows zero (for env vars like `VAT_PERCENT` whose default is 0). */
+const optionalNonNegativeNumber = () =>
+  z.preprocess(
+    (value) =>
+      typeof value === 'string' && value.trim() === '' ? undefined : value,
+    z.coerce.number().int().nonnegative().optional(),
+  );
+
 /**
  * Zod-validated environment schema for the API process. Validated once at
  * boot (see `bootstrap()` in `main.ts` and `ConfigModule` below) so that a
@@ -39,6 +48,10 @@ export const envSchema = z.object({
   SMTP_USER: z.string().optional().default(''),
   SMTP_PASS: z.string().optional().default(''),
   SMTP_FROM: z.string().optional().default(''),
+
+  // VAT rate applied to invoices, as a whole-number percent (e.g. 18 for
+  // 18%). Defaults to 0 -- RezervAl does not charge VAT unless configured.
+  VAT_PERCENT: optionalNonNegativeNumber().default(0),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

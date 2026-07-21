@@ -21,6 +21,7 @@ const baseConfig: EnvConfig = {
   GOOGLE_CLIENT_ID: '',
   GOOGLE_CLIENT_SECRET: '',
   VAT_PERCENT: 0,
+  STORAGE_DIR: './storage',
 };
 
 describe('MailerService (log-only transport, SMTP_HOST empty)', () => {

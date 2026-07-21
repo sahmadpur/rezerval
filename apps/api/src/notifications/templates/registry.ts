@@ -1,4 +1,5 @@
 import type { Locale } from '@prisma/client';
+import { invoiceIssuedTemplate } from './invoice-issued';
 import { otpCodeTemplate } from './otp-code';
 import type {
   LocalizedTemplate,
@@ -14,6 +15,7 @@ import type {
 
 const templates: Record<string, LocalizedTemplate<any>> = {
   otp_code: otpCodeTemplate,
+  invoice_issued: invoiceIssuedTemplate,
 };
 
 /**

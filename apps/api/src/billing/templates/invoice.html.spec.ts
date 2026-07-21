@@ -3,6 +3,7 @@ import { BRAND_DOMAIN, BRAND_NAME } from '@rezerval/shared';
 import { billingDateForMonth } from '../billing-math';
 import {
   buildInvoiceHtml,
+  escapeHtml,
   formatDdMmYyyyBaku,
   type InvoiceHtmlData,
 } from './invoice.html';
@@ -85,6 +86,49 @@ describe('buildInvoiceHtml', () => {
     expect(
       buildInvoiceHtml({ ...baseData, status: 'PAID' }, Locale.en),
     ).toContain('Paid');
+  });
+
+  describe('HTML injection from tenant-controlled free text', () => {
+    it('escapeHtml escapes all five HTML-significant characters', () => {
+      expect(escapeHtml(`<script>alert('x')</script> & "quoted"`)).toBe(
+        '&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt; &amp; &quot;quoted&quot;',
+      );
+    });
+
+    it('escapes a <script> tag injected via businessLegalName', () => {
+      const malicious = '<script>alert(1)</script>';
+      const html = buildInvoiceHtml(
+        { ...baseData, businessLegalName: malicious },
+        Locale.az,
+      );
+      expect(html).not.toContain('<script');
+      expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+    });
+
+    it('escapes a <script> tag injected via businessVoen (defense in depth)', () => {
+      const malicious = '<script>alert(1)</script>';
+      const html = buildInvoiceHtml(
+        { ...baseData, businessVoen: malicious },
+        Locale.az,
+      );
+      expect(html).not.toContain('<script');
+      expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+    });
+
+    it('escapes an inline event-handler injection attempt (no raw tag/quote breakout)', () => {
+      const malicious = `"><img src=x onerror=alert(1)>`;
+      const html = buildInvoiceHtml(
+        { ...baseData, businessLegalName: malicious },
+        Locale.az,
+      );
+      // The dangerous parts are the unescaped `"`, `<`, `>` that would let
+      // this break out of the `<td>...</td>` text node and become a real
+      // `<img>` tag -- once those are escaped, "onerror=alert(1)" surviving
+      // as inert text content is harmless (it's never parsed as markup).
+      expect(html).not.toContain('<img');
+      expect(html).not.toContain('"><img');
+      expect(html).toContain('&quot;&gt;&lt;img src=x onerror=alert(1)&gt;');
+    });
   });
 
   describe('FREE_PERIOD trial note', () => {

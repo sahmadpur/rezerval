@@ -40,6 +40,26 @@ function pad2(n: number): string {
   return String(n).padStart(2, '0');
 }
 
+/**
+ * Escapes the five HTML-significant characters. This module's output is fed
+ * to a headless Chromium page (`page.setContent`) that's shared
+ * process-wide across *every* tenant's invoice render (see
+ * `InvoicePdfService`) -- any free-text, tenant-controlled field
+ * (business legal name, VÖEN, ...) MUST go through this before
+ * interpolation, or one business's own invoice content becomes an HTML/JS
+ * injection into the shared renderer. System-generated values (invoice
+ * number, dates, Decimal amounts, enum-driven locale labels) never need
+ * this -- they don't originate from tenant-supplied free text.
+ */
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 /** `dd.MM.yyyy` in Asia/Baku -- the platform-wide date display format. */
 export function formatDdMmYyyyBaku(date: Date): string {
   const { y, m, d } = bakuDateOf(date);
@@ -175,8 +195,8 @@ export function buildInvoiceHtml(
     <table>
       <tr><td>${l.invoiceNumber}</td><td>${data.invoiceNumber}</td></tr>
       <tr><td>${l.issuedAt}</td><td>${formatDdMmYyyyBaku(data.issuedAt)}</td></tr>
-      <tr><td>${l.business}</td><td>${data.businessLegalName}</td></tr>
-      <tr><td>${l.voen}</td><td>${data.businessVoen}</td></tr>
+      <tr><td>${l.business}</td><td>${escapeHtml(data.businessLegalName)}</td></tr>
+      <tr><td>${l.voen}</td><td>${escapeHtml(data.businessVoen)}</td></tr>
       <tr><td>${l.period}</td><td>${periodText}</td></tr>
       <tr><td>${l.plan}</td><td>${data.plan}</td></tr>
       <tr><td>${l.amount}</td><td>${data.amountAzn} AZN</td></tr>

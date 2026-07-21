@@ -127,7 +127,13 @@ export class InvoicePdfService implements OnModuleDestroy {
 
   private async renderPdfBuffer(html: string): Promise<Buffer> {
     const browser = await this.getBrowser();
-    const page = await browser.newPage();
+    // Belt-and-braces alongside `escapeHtml` in the template module: the
+    // invoice template never needs JS, and this Chromium instance is
+    // reused process-wide across every tenant's render, so disabling
+    // script execution here means even an escaping bug in the template
+    // couldn't turn into cross-tenant script execution -- only markup
+    // injection (which `escapeHtml` already prevents at the source).
+    const page = await browser.newPage({ javaScriptEnabled: false });
     try {
       await page.setContent(html, { waitUntil: 'load' });
       return await page.pdf({ format: 'A4', printBackground: true });

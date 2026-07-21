@@ -419,6 +419,27 @@ describe('Billing invoices + subscription (e2e)', () => {
       },
     );
 
+    it('returns 403 for a session with no owned business', async () => {
+      counter += 1;
+      const tag = `${TEST_PREFIX}-noowner-sub-${Date.now()}-${counter}`;
+      const user = await prisma.user.create({
+        data: {
+          email: `${tag}@rezerval.az`,
+          fullName: 'No Business User',
+          roles: ['CUSTOMER'],
+        },
+      });
+      const { token } = await sessionService.issue(user.id, false);
+
+      const res = await request(httpServer())
+        .get('/api/v1/billing/subscription')
+        .set('Cookie', cookieFor(token))
+        .expect(403);
+      expect((res.body as ApiErrorBody).statusCode).toBe(403);
+
+      await prisma.user.delete({ where: { id: user.id } });
+    });
+
     it('returns 401 with no session', async () => {
       await request(httpServer())
         .get('/api/v1/billing/subscription')

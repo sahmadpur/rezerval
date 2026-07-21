@@ -82,4 +82,25 @@ describe('loadConfig', () => {
     const config = loadConfig({ ...validEnv, API_PORT: '' });
     expect(config.API_PORT).toBe(3001);
   });
+
+  it('defaults VAT_PERCENT to 0 when unset', () => {
+    const config = loadConfig(validEnv);
+    expect(config.VAT_PERCENT).toBe(0);
+  });
+
+  it('treats an empty VAT_PERCENT as unset and falls back to the default', () => {
+    const config = loadConfig({ ...validEnv, VAT_PERCENT: '' });
+    expect(config.VAT_PERCENT).toBe(0);
+  });
+
+  it('reads a configured VAT_PERCENT', () => {
+    const config = loadConfig({ ...validEnv, VAT_PERCENT: '18' });
+    expect(config.VAT_PERCENT).toBe(18);
+  });
+
+  it('rejects a negative VAT_PERCENT', () => {
+    expect(() => loadConfig({ ...validEnv, VAT_PERCENT: '-1' })).toThrow(
+      /VAT_PERCENT/,
+    );
+  });
 });

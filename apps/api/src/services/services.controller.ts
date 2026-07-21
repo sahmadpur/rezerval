@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { SessionGuard } from '../auth/guards/session.guard';
+import { clientIp } from '../auth/util/client-ip';
 import { ZodValidationPipe } from '../core/zod-validation.pipe';
 import { OwnerGuard } from '../businesses/guards/owner.guard';
 import { serviceCreateSchema, serviceUpdateSchema } from './services.schemas';
@@ -21,11 +22,6 @@ import type {
 } from './services.schemas';
 import type { ServiceDeleteResultDto, ServiceDto } from './services.service';
 import { ServicesService } from './services.service';
-
-/** `req.ip` is `''`/`undefined` only in contrived test setups; never real traffic. */
-function clientIp(req: Request): string {
-  return req.ip ?? '';
-}
 
 @Controller('services')
 @UseGuards(SessionGuard, OwnerGuard)

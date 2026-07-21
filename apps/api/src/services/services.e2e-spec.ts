@@ -280,6 +280,51 @@ describe('Services CRUD (e2e)', () => {
     expect(row!.isActive).toBe(false);
   });
 
+  it('soft-deletes when the only booking is CANCELLED (ANY booking, not just active ones, forces soft-delete)', async () => {
+    const { agent, businessId } = await ownerWithBusiness(
+      'soft-delete-cancelled',
+      {
+        services: [
+          {
+            nameAz: 'Saç kəsimi',
+            durationMin: 30,
+            priceAzn: 15,
+            bufferMin: 0,
+          },
+          { nameAz: 'Saqqal', durationMin: 20, priceAzn: 10, bufferMin: 0 },
+        ],
+      },
+    );
+    const services = await prisma.service.findMany({ where: { businessId } });
+    const target = services.find((s) => s.nameAz === 'Saqqal')!;
+
+    // Its only booking is cancelled -- still counts as "has bookings" for
+    // the soft/hard-delete decision: booking history (incl. cancellations)
+    // must keep pointing at a real Service row, so this is a deliberate
+    // "ANY bookings, regardless of status" choice, not a bug.
+    await prisma.booking.create({
+      data: {
+        businessId,
+        serviceId: target.id,
+        startsAt: new Date('2026-08-01T08:00:00.000Z'),
+        endsAt: new Date('2026-08-01T08:30:00.000Z'),
+        priceAzn: 10,
+        status: 'CANCELLED_BY_CUSTOMER',
+      },
+    });
+
+    const res = await agent.delete(`/api/v1/services/${target.id}`).expect(200);
+    expect(res.body).toMatchObject({
+      id: target.id,
+      deleted: false,
+      isActive: false,
+    });
+
+    const row = await prisma.service.findUnique({ where: { id: target.id } });
+    expect(row).not.toBeNull();
+    expect(row!.isActive).toBe(false);
+  });
+
   it('refuses to delete the last active service of the business (409)', async () => {
     const { agent, businessId } = await ownerWithBusiness('last-service', {
       services: [

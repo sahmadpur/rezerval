@@ -66,6 +66,20 @@ export class WorkingHoursService {
         });
       }
 
+      // `PUT /working-hours` is a *true* full-state replace: the settings
+      // UI resends the whole payload every save, so any staffId with a
+      // prior override that is omitted here must have that override
+      // deleted -- it falls back to businessHours, not stale rows from a
+      // previous PUT. This covers `staffOverrides: []` too (deletes every
+      // staff-level row for the business).
+      const uniqueStaffIds = [...new Set(staffIds)];
+      await tx.workingHours.deleteMany({
+        where: {
+          businessId,
+          staffId: { not: null, notIn: uniqueStaffIds },
+        },
+      });
+
       // A `staffId` repeated across multiple `staffOverrides` entries: the
       // last entry for that id wins (`deleteMany` before each `createMany`
       // clears whatever the previous entry in this same request wrote).

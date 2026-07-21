@@ -58,3 +58,40 @@ No new unit-test files: existing precedent (`businesses/` module) only adds stan
 2. **`serviceUpdateSchema` is `.strict()`** (rejects unknown fields, e.g. `isActive`) to mirror the `businessSettingsUpdateSchema` precedent in `businesses.schemas.ts`. `staffUpdateSchema` is *not* `.strict()` (no analogous "restricted field" concern there — only `name`/`serviceIds` exist on staff). Worth a second look if consistency across both is preferred.
 3. **`OwnerGuard` duplication**: it's provided fresh in 3 modules now (`BusinessesModule`, `ServicesModule`, `StaffModule`). Stateless so functionally fine, but if a 4th consumer shows up, exporting it from `BusinessesModule` once would be cleaner — left alone here to avoid touching an already-merged task's file.
 4. No "last active staff member" guard exists (only services has one, per the brief's literal wording) — flag if that was actually intended for staff too.
+
+## Review fix: true full-state replace for `PUT /working-hours`
+
+**Reviewer finding**: the initial implementation only replaced `businessHours` and each `staffId` *present* in `staffOverrides`. A `staffId` with a prior override that was *omitted* from a later PUT kept its stale rows forever — not a real full-state replace, which the settings UI (assembling the whole payload every save) requires.
+
+**Fix** (`apps/api/src/services/working-hours.service.ts`, inside the existing `$transaction`): after replacing `businessHours` and before the per-override loop, added
+
+```ts
+const uniqueStaffIds = [...new Set(staffIds)];
+await tx.workingHours.deleteMany({
+  where: {
+    businessId,
+    staffId: { not: null, notIn: uniqueStaffIds },
+  },
+});
+```
+
+This deletes every staff-level row for the business whose `staffId` isn't present anywhere in this request's `staffOverrides` — including the `staffOverrides: []` case (`notIn: []` matches everything, so all staff-level rows for the business are cleared). The subsequent per-override `deleteMany`+`createMany` loop is unchanged and still handles the `{staffId, hours: []}` case identically (clears that staff's rows, writes nothing back).
+
+**Minor cleanup**: `services.controller.ts`, `working-hours.controller.ts`, `staff.controller.ts` now import the shared `clientIp()` helper from `apps/api/src/auth/util/client-ip.ts` (added to the codebase after this task's initial pass) instead of each redeclaring its own local copy. Note: `businesses.controller.ts` (Task 2.1, already merged) still has its own local `clientIp()` — left untouched, not this task's file.
+
+**New e2e tests**:
+- `apps/api/src/services/working-hours.e2e-spec.ts`:
+  - `'true full-state replace: a staffId with a prior override that is omitted from a later PUT has its rows deleted (falls back to business hours)'` — PUT with an override for staff A, then PUT that omits A entirely → A's rows gone, business rows match the second payload exactly.
+  - `` `'staffOverrides: []' clears every staff-level override for the business, leaving only businessHours'` `` — two staff members with overrides, then `staffOverrides: []` → both cleared, businessHours untouched.
+  - Existing `'replaces per-staff override hours atomically, independent of businessHours'` test (per-entry replace, `staffId` present in both PUTs) re-verified green after the fix — unchanged behavior.
+- `apps/api/src/services/services.e2e-spec.ts`:
+  - `'soft-deletes when the only booking is CANCELLED (ANY booking, not just active ones, forces soft-delete)'` — documents that the soft/hard-delete decision counts *any* `Booking` row regardless of `status`, including `CANCELLED_BY_CUSTOMER`, since booking history must keep pointing at a real `Service` row.
+
+**Final verification** (worktree `worktree-agent-a8dd438d3f624dbfb`, against shared dev Postgres/Redis):
+- `eslint` (scoped to changed files) — 0 errors after `--fix` (prettier-only).
+- `npx tsc --noEmit` — clean.
+- Unit tests: **13 suites / 112 tests passed** (unchanged — fix + new tests are e2e-only).
+- E2E tests: **9 suites / 91 tests passed** (88 → 91: +3 new tests — 2 in working-hours, 1 in services).
+- No stray rows left under the 3 test email domains after the run.
+
+Commit: `fix(api): working-hours PUT clears omitted staff overrides`

@@ -276,6 +276,115 @@ describe('Working hours replace (e2e)', () => {
     expect(businessRows).toHaveLength(1);
   });
 
+  it('true full-state replace: a staffId with a prior override that is omitted from a later PUT has its rows deleted (falls back to business hours)', async () => {
+    const { agent, businessId, serviceId } = await ownerWithBusiness(
+      'omit-staff-override',
+    );
+    const staffRes = await agent
+      .post('/api/v1/staff')
+      .send({ name: 'Elvin', serviceIds: [serviceId] })
+      .expect(201);
+    const staffId = (staffRes.body as { id: string }).id;
+
+    await agent
+      .put('/api/v1/working-hours')
+      .send({
+        businessHours: [{ weekday: 0, startMin: 540, endMin: 1080 }],
+        staffOverrides: [
+          { staffId, hours: [{ weekday: 0, startMin: 600, endMin: 900 }] },
+        ],
+      })
+      .expect(200);
+
+    let staffRows = await prisma.workingHours.findMany({ where: { staffId } });
+    expect(staffRows).toHaveLength(1);
+
+    // Second PUT's payload omits `staffId` entirely (not `{staffId, hours:
+    // []}` -- genuinely absent, as the settings UI would send after a user
+    // removes that staff member's custom hours). The prior override rows
+    // for `staffId` must be gone, and the new businessHours must be
+    // exactly what was sent.
+    await agent
+      .put('/api/v1/working-hours')
+      .send({
+        businessHours: [{ weekday: 1, startMin: 480, endMin: 1020 }],
+        staffOverrides: [],
+      })
+      .expect(200);
+
+    staffRows = await prisma.workingHours.findMany({ where: { staffId } });
+    expect(staffRows).toHaveLength(0);
+
+    const businessRows = await prisma.workingHours.findMany({
+      where: { businessId, staffId: null },
+    });
+    expect(businessRows).toHaveLength(1);
+    expect(businessRows[0]).toMatchObject({
+      weekday: 1,
+      startMin: 480,
+      endMin: 1020,
+    });
+  });
+
+  it('`staffOverrides: []` clears every staff-level override for the business, leaving only businessHours', async () => {
+    const { agent, businessId, serviceId } = await ownerWithBusiness(
+      'clear-all-overrides',
+    );
+    const staffARes = await agent
+      .post('/api/v1/staff')
+      .send({ name: 'Staff A', serviceIds: [serviceId] })
+      .expect(201);
+    const staffAId = (staffARes.body as { id: string }).id;
+    const staffBRes = await agent
+      .post('/api/v1/staff')
+      .send({ name: 'Staff B', serviceIds: [serviceId] })
+      .expect(201);
+    const staffBId = (staffBRes.body as { id: string }).id;
+
+    await agent
+      .put('/api/v1/working-hours')
+      .send({
+        businessHours: [{ weekday: 0, startMin: 540, endMin: 1080 }],
+        staffOverrides: [
+          {
+            staffId: staffAId,
+            hours: [{ weekday: 0, startMin: 600, endMin: 900 }],
+          },
+          {
+            staffId: staffBId,
+            hours: [{ weekday: 1, startMin: 600, endMin: 900 }],
+          },
+        ],
+      })
+      .expect(200);
+
+    expect(
+      await prisma.workingHours.findMany({ where: { staffId: staffAId } }),
+    ).toHaveLength(1);
+    expect(
+      await prisma.workingHours.findMany({ where: { staffId: staffBId } }),
+    ).toHaveLength(1);
+
+    await agent
+      .put('/api/v1/working-hours')
+      .send({
+        businessHours: [{ weekday: 0, startMin: 540, endMin: 1080 }],
+        staffOverrides: [],
+      })
+      .expect(200);
+
+    expect(
+      await prisma.workingHours.findMany({ where: { staffId: staffAId } }),
+    ).toHaveLength(0);
+    expect(
+      await prisma.workingHours.findMany({ where: { staffId: staffBId } }),
+    ).toHaveLength(0);
+    const businessRows = await prisma.workingHours.findMany({
+      where: { businessId, staffId: null },
+    });
+    expect(businessRows).toHaveLength(1);
+  });
+
   it('rejects a row with a break outside the working window (400) and leaves prior hours unchanged', async () => {
     const { agent, businessId } = await ownerWithBusiness('invalid-break');
 

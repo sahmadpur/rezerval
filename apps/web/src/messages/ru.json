@@ -1,0 +1,141 @@
+{
+  "common": {
+    "loading": "Загрузка…",
+    "cancel": "Отмена",
+    "continue": "Продолжить",
+    "back": "Назад",
+    "submit": "Отправить",
+    "or": "или",
+    "requiredField": "Это поле обязательно",
+    "genericError": "Произошла ошибка. Попробуйте ещё раз.",
+    "optional": "необязательно",
+    "invalidEmail": "Введите корректный email.",
+    "invalidPhone": "Номер телефона должен начинаться с +994 и содержать 9 цифр.",
+    "invalidCode": "Код должен состоять из 6 цифр.",
+    "passwordTooShort": "Пароль должен содержать не менее 8 символов."
+  },
+  "locales": {
+    "az": "Азербайджанский",
+    "ru": "Русский",
+    "en": "Английский"
+  },
+  "header": {
+    "home": "Главная",
+    "login": "Войти",
+    "register": "Регистрация",
+    "dashboard": "Кабинет",
+    "switchLanguage": "Сменить язык"
+  },
+  "landing": {
+    "title": "Бронирование стало проще с {brand}",
+    "subtitle": "Онлайн-система записи для бизнеса. Быстрая регистрация для клиентов.",
+    "cta": "Начать сейчас"
+  },
+  "auth": {
+    "register": {
+      "title": "Регистрация",
+      "stepEmailTitle": "Введите ваш email",
+      "stepEmailDescription": "Код подтверждения будет отправлен на этот адрес.",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.az",
+      "sendCode": "Отправить код",
+      "stepCodeTitle": "Введите код подтверждения",
+      "stepCodeDescription": "Введите 6-значный код, отправленный на {email}.",
+      "codeLabel": "Код подтверждения",
+      "codePlaceholder": "123456",
+      "verifyCode": "Подтвердить код",
+      "resendCode": "Отправить код повторно",
+      "stepProfileTitle": "Заполните профиль",
+      "stepProfileDescription": "Последний шаг для создания аккаунта.",
+      "fullNameLabel": "Имя и фамилия",
+      "fullNamePlaceholder": "Али Велиев",
+      "phoneLabel": "Номер телефона",
+      "phonePlaceholder": "501234567",
+      "passwordLabel": "Пароль",
+      "passwordPlaceholder": "Не менее 8 символов",
+      "preferredLanguageLabel": "Предпочитаемый язык",
+      "dateOfBirthLabel": "Дата рождения",
+      "genderLabel": "Пол",
+      "genderMale": "Мужской",
+      "genderFemale": "Женский",
+      "genderOther": "Другое",
+      "genderUnspecified": "Не указывать",
+      "createAccount": "Создать аккаунт",
+      "haveAccount": "Уже есть аккаунт?",
+      "loginLink": "Войти",
+      "success": "Ваш аккаунт успешно создан."
+    },
+    "login": {
+      "title": "Войти",
+      "description": "Выберите способ входа в аккаунт.",
+      "tabPassword": "По паролю",
+      "tabOtp": "По коду из email",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.az",
+      "passwordLabel": "Пароль",
+      "passwordPlaceholder": "Введите ваш пароль",
+      "rememberMe": "Запомнить меня",
+      "forgotPassword": "Забыли пароль?",
+      "submit": "Войти",
+      "sendOtp": "Отправить код",
+      "otpSentDescription": "Введите 6-значный код, отправленный на {email}.",
+      "codeLabel": "Код подтверждения",
+      "verifyOtp": "Войти",
+      "orDivider": "или",
+      "googleLogin": "Войти через Google",
+      "noAccount": "Нет аккаунта?",
+      "registerLink": "Зарегистрироваться",
+      "adminOtpTitle": "Код безопасности",
+      "adminOtpDescription": "Введите код, отправленный на {email} для вашего аккаунта администратора.",
+      "adminOtpSubmit": "Подтвердить"
+    },
+    "resetPassword": {
+      "title": "Восстановление пароля",
+      "stepEmailDescription": "Введите email для восстановления пароля.",
+      "emailLabel": "Email",
+      "sendCode": "Отправить код",
+      "stepResetTitle": "Установите новый пароль",
+      "stepResetDescription": "Введите код, отправленный на {email}, и новый пароль.",
+      "codeLabel": "Код подтверждения",
+      "newPasswordLabel": "Новый пароль",
+      "submit": "Обновить пароль",
+      "success": "Пароль успешно обновлён. Теперь вы можете войти.",
+      "backToLogin": "Вернуться ко входу"
+    },
+    "completeProfile": {
+      "title": "Заполните профиль",
+      "description": "Заполните дополнительные данные, чтобы продолжить.",
+      "phoneLabel": "Номер телефона",
+      "preferredLanguageLabel": "Предпочитаемый язык",
+      "fullNameLabel": "Имя и фамилия",
+      "dateOfBirthLabel": "Дата рождения",
+      "genderLabel": "Пол",
+      "submit": "Сохранить"
+    },
+    "errors": {
+      "invalidCredentials": "Неверный email или пароль.",
+      "emailNotVerified": "Email не подтверждён.",
+      "otpInvalid": "Код неверен или истёк.",
+      "tooManyRequests": "Слишком много попыток. Повторите попытку позже."
+    }
+  },
+  "dashboard": {
+    "title": "Панель управления",
+    "welcome": "Добро пожаловать, {name}",
+    "logout": "Выйти",
+    "customerSection": {
+      "title": "Клиент",
+      "description": "Здесь появятся ваши бронирования и предстоящие визиты."
+    },
+    "businessSection": {
+      "title": "Бизнес",
+      "description": "Панель управления бизнесом будет добавлена позже."
+    },
+    "adminSection": {
+      "title": "Администрирование",
+      "description": "Инструменты управления платформой будут добавлены позже."
+    },
+    "completeProfileBanner": "Для продолжения необходимо заполнить профиль.",
+    "completeProfileCta": "Заполнить профиль"
+  }
+}

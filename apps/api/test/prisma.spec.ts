@@ -86,8 +86,16 @@ describe('Booking overlap exclusion constraint', () => {
     const overlappingStart = new Date('2026-08-03T09:15:00.000Z');
     const overlappingEnd = new Date('2026-08-03T09:45:00.000Z');
 
-    await expect(
-      prisma.booking.create({
+    // Assert the rejection is specifically the `booking_no_overlap` exclusion
+    // constraint (Postgres SQLSTATE 23P01), not some unrelated failure (typo'd
+    // field, stale client, FK violation, etc). Prisma 6 surfaces exclusion
+    // constraint violations as a PrismaClientUnknownRequestError whose
+    // `.message` embeds the raw Postgres error (code + constraint name) —
+    // `.code` / `.meta` are not populated for this error class, so we assert
+    // on the message text.
+    let caught: unknown;
+    try {
+      await prisma.booking.create({
         data: {
           businessId,
           serviceId,
@@ -97,8 +105,15 @@ describe('Booking overlap exclusion constraint', () => {
           status: 'CONFIRMED',
           priceAzn: 10,
         },
-      }),
-    ).rejects.toThrow();
+      });
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(caught).toBeInstanceOf(Error);
+    const message = (caught as Error).message;
+    expect(message).toContain('23P01');
+    expect(message).toContain('booking_no_overlap');
   });
 
   it('allows a second CONFIRMED booking for the same staff when ranges do not overlap', async () => {

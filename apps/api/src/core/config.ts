@@ -39,6 +39,12 @@ export const envSchema = z.object({
   SMTP_USER: z.string().optional().default(''),
   SMTP_PASS: z.string().optional().default(''),
   SMTP_FROM: z.string().optional().default(''),
+
+  // Google OAuth (Task 1.7). Empty -> `GET /auth/google` still builds a
+  // (non-functional) consent URL; only real credentials let the token
+  // exchange against Google succeed.
+  GOOGLE_CLIENT_ID: z.string().optional().default(''),
+  GOOGLE_CLIENT_SECRET: z.string().optional().default(''),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

@@ -18,6 +18,8 @@ const baseConfig: EnvConfig = {
   SMTP_USER: '',
   SMTP_PASS: '',
   SMTP_FROM: '',
+  GOOGLE_CLIENT_ID: '',
+  GOOGLE_CLIENT_SECRET: '',
 };
 
 describe('MailerService (log-only transport, SMTP_HOST empty)', () => {

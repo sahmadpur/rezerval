@@ -137,5 +137,130 @@
     },
     "completeProfileBanner": "We need a bit more information to complete your profile.",
     "completeProfileCta": "Complete profile"
+  },
+  "businessSettings": {
+    "title": "Business settings",
+    "tabs": {
+      "profile": "Profile",
+      "services": "Services",
+      "staff": "Staff",
+      "hours": "Hours",
+      "policies": "Policies"
+    },
+    "profile": {
+      "title": "Business profile",
+      "description": "Manage the core information customers see.",
+      "publicNameLabel": "Public name",
+      "contactFullNameLabel": "Contact full name",
+      "phoneLabel": "Phone number",
+      "emailLabel": "Email",
+      "cityLabel": "City",
+      "streetLabel": "Street address",
+      "descriptionsTitle": "Description (by language)",
+      "descriptionAzLabel": "Description (Azerbaijani)",
+      "descriptionRuLabel": "Description (Russian)",
+      "descriptionEnLabel": "Description (English)",
+      "save": "Save",
+      "savedToast": "Profile updated."
+    },
+    "services": {
+      "title": "Services",
+      "description": "Manage the services your business offers.",
+      "addService": "Add service",
+      "empty": "No services yet.",
+      "editService": "Edit service",
+      "newService": "New service",
+      "durationValue": "{minutes} min",
+      "priceValue": "{price} AZN",
+      "bufferValue": "+{minutes} min buffer",
+      "inactiveBadge": "Inactive",
+      "reactivate": "Reactivate",
+      "delete": "Delete",
+      "edit": "Edit",
+      "deleteConfirmTitle": "Delete this service?",
+      "deleteConfirmDescription": "This action cannot be undone.",
+      "deleteConfirm": "Delete",
+      "deleteCancel": "Cancel",
+      "lastActiveError": "At least one active service is required. Deactivate it instead of deleting.",
+      "savedToast": "Service saved.",
+      "deletedToast": "Service deleted.",
+      "reactivatedToast": "Service reactivated.",
+      "form": {
+        "nameAzLabel": "Name (Azerbaijani)",
+        "nameRuLabel": "Name (Russian)",
+        "nameEnLabel": "Name (English)",
+        "durationLabel": "Duration (minutes)",
+        "priceLabel": "Price (AZN)",
+        "bufferLabel": "Buffer (minutes)",
+        "save": "Save",
+        "cancel": "Cancel"
+      }
+    },
+    "staff": {
+      "title": "Staff",
+      "description": "Manage your staff and the services they perform.",
+      "addStaff": "Add staff",
+      "empty": "No staff yet.",
+      "editStaff": "Edit staff",
+      "newStaff": "New staff",
+      "servicesLabel": "Services",
+      "noServices": "No services selected",
+      "inactiveBadge": "Inactive",
+      "reactivate": "Reactivate",
+      "delete": "Delete",
+      "edit": "Edit",
+      "deleteConfirmTitle": "Delete this staff member?",
+      "deleteConfirmDescription": "This action cannot be undone.",
+      "deleteConfirm": "Delete",
+      "deleteCancel": "Cancel",
+      "savedToast": "Staff member saved.",
+      "deletedToast": "Staff member deleted.",
+      "form": {
+        "nameLabel": "Full name",
+        "save": "Save",
+        "cancel": "Cancel"
+      }
+    },
+    "hours": {
+      "title": "Working hours",
+      "description": "Manage overall business hours and per-staff custom schedules.",
+      "businessHoursTitle": "Business hours",
+      "staffOverridesTitle": "Staff custom schedule",
+      "selectStaffLabel": "Select staff",
+      "customScheduleLabel": "Custom schedule",
+      "startLabel": "Start",
+      "endLabel": "End",
+      "breakStartLabel": "Break start",
+      "breakEndLabel": "Break end",
+      "addBreak": "Add break",
+      "removeBreak": "Remove break",
+      "save": "Save working hours",
+      "savedToast": "Working hours saved.",
+      "closed": "Closed",
+      "weekdayFull": {
+        "0": "Sunday",
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday"
+      }
+    },
+    "policies": {
+      "title": "Policies",
+      "description": "Configure cancellation and booking policies.",
+      "cancellationHoursLabel": "Cancellation window (hours)",
+      "autoConfirmLabel": "Auto-confirm bookings",
+      "autoConfirmDescription": "When off, you must confirm every booking manually.",
+      "requireFinLabel": "Require customer FIN",
+      "requireFinDescription": "Requires the customer's FIN code when booking.",
+      "save": "Save",
+      "savedToast": "Policies updated."
+    },
+    "errors": {
+      "loadFailed": "Could not load business data.",
+      "saveFailed": "Could not save. Please try again."
+    }
   }
 }

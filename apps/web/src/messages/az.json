@@ -137,5 +137,130 @@
     },
     "completeProfileBanner": "Profilinizi tamamlamaq üçün əlavə məlumat lazımdır.",
     "completeProfileCta": "Profili tamamla"
+  },
+  "businessSettings": {
+    "title": "Biznes parametrləri",
+    "tabs": {
+      "profile": "Profil",
+      "services": "Xidmətlər",
+      "staff": "Heyət",
+      "hours": "İş saatları",
+      "policies": "Qaydalar"
+    },
+    "profile": {
+      "title": "Biznes profili",
+      "description": "Müştərilərə görünən əsas məlumatları idarə edin.",
+      "publicNameLabel": "Açıq ad",
+      "contactFullNameLabel": "Əlaqə şəxsinin adı",
+      "phoneLabel": "Telefon nömrəsi",
+      "emailLabel": "E-poçt",
+      "cityLabel": "Şəhər",
+      "streetLabel": "Ünvan",
+      "descriptionsTitle": "Təsvir (dillər üzrə)",
+      "descriptionAzLabel": "Təsvir (Azərbaycan)",
+      "descriptionRuLabel": "Təsvir (Rus)",
+      "descriptionEnLabel": "Təsvir (İngilis)",
+      "save": "Yadda saxla",
+      "savedToast": "Profil yeniləndi."
+    },
+    "services": {
+      "title": "Xidmətlər",
+      "description": "Biznesinizin təklif etdiyi xidmətləri idarə edin.",
+      "addService": "Xidmət əlavə et",
+      "empty": "Hələ xidmət əlavə edilməyib.",
+      "editService": "Xidməti redaktə et",
+      "newService": "Yeni xidmət",
+      "durationValue": "{minutes} dəq",
+      "priceValue": "{price} AZN",
+      "bufferValue": "+{minutes} dəq fasilə",
+      "inactiveBadge": "Deaktiv",
+      "reactivate": "Aktivləşdir",
+      "delete": "Sil",
+      "edit": "Redaktə et",
+      "deleteConfirmTitle": "Xidməti silmək istəyirsiniz?",
+      "deleteConfirmDescription": "Bu əməliyyat geri qaytarıla bilməz.",
+      "deleteConfirm": "Sil",
+      "deleteCancel": "Ləğv et",
+      "lastActiveError": "Ən azı bir aktiv xidmət olmalıdır. Silmək əvəzinə deaktiv edin.",
+      "savedToast": "Xidmət yadda saxlanıldı.",
+      "deletedToast": "Xidmət silindi.",
+      "reactivatedToast": "Xidmət aktivləşdirildi.",
+      "form": {
+        "nameAzLabel": "Ad (Azərbaycan)",
+        "nameRuLabel": "Ad (Rus)",
+        "nameEnLabel": "Ad (İngilis)",
+        "durationLabel": "Müddət (dəqiqə)",
+        "priceLabel": "Qiymət (AZN)",
+        "bufferLabel": "Fasilə (dəqiqə)",
+        "save": "Yadda saxla",
+        "cancel": "Ləğv et"
+      }
+    },
+    "staff": {
+      "title": "Heyət",
+      "description": "İşçilərinizi və göstərdikləri xidmətləri idarə edin.",
+      "addStaff": "İşçi əlavə et",
+      "empty": "Hələ işçi əlavə edilməyib.",
+      "editStaff": "İşçini redaktə et",
+      "newStaff": "Yeni işçi",
+      "servicesLabel": "Xidmətlər",
+      "noServices": "Xidmət seçilməyib",
+      "inactiveBadge": "Deaktiv",
+      "reactivate": "Aktivləşdir",
+      "delete": "Sil",
+      "edit": "Redaktə et",
+      "deleteConfirmTitle": "İşçini silmək istəyirsiniz?",
+      "deleteConfirmDescription": "Bu əməliyyat geri qaytarıla bilməz.",
+      "deleteConfirm": "Sil",
+      "deleteCancel": "Ləğv et",
+      "savedToast": "İşçi yadda saxlanıldı.",
+      "deletedToast": "İşçi silindi.",
+      "form": {
+        "nameLabel": "Ad və soyad",
+        "save": "Yadda saxla",
+        "cancel": "Ləğv et"
+      }
+    },
+    "hours": {
+      "title": "İş saatları",
+      "description": "Həftəlik iş saatlarını və işçilər üçün fərdi cədvəlləri idarə edin.",
+      "businessHoursTitle": "Ümumi iş saatları",
+      "staffOverridesTitle": "İşçi üçün fərdi cədvəl",
+      "selectStaffLabel": "İşçi seçin",
+      "customScheduleLabel": "Fərdi cədvəl",
+      "startLabel": "Başlanğıc",
+      "endLabel": "Son",
+      "breakStartLabel": "Fasilənin başlanğıcı",
+      "breakEndLabel": "Fasilənin sonu",
+      "addBreak": "Fasilə əlavə et",
+      "removeBreak": "Fasiləni sil",
+      "save": "İş saatlarını yadda saxla",
+      "savedToast": "İş saatları yadda saxlanıldı.",
+      "closed": "Bağlıdır",
+      "weekdayFull": {
+        "0": "Bazar",
+        "1": "Bazar ertəsi",
+        "2": "Çərşənbə axşamı",
+        "3": "Çərşənbə",
+        "4": "Cümə axşamı",
+        "5": "Cümə",
+        "6": "Şənbə"
+      }
+    },
+    "policies": {
+      "title": "Qaydalar",
+      "description": "Ləğv etmə və rezervasiya qaydalarını tənzimləyin.",
+      "cancellationHoursLabel": "Ləğv etmə müddəti (saat)",
+      "autoConfirmLabel": "Rezervasiyaları avtomatik təsdiqlə",
+      "autoConfirmDescription": "Deaktiv olduqda hər rezervasiyanı əl ilə təsdiqləməli olacaqsınız.",
+      "requireFinLabel": "Müştəridən FİN tələb et",
+      "requireFinDescription": "Rezervasiya zamanı müştərinin FİN kodunu tələb edir.",
+      "save": "Yadda saxla",
+      "savedToast": "Qaydalar yeniləndi."
+    },
+    "errors": {
+      "loadFailed": "Biznes məlumatları yüklənə bilmədi.",
+      "saveFailed": "Yadda saxlanıla bilmədi. Zəhmət olmasa yenidən cəhd edin."
+    }
   }
 }

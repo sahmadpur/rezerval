@@ -57,6 +57,14 @@ export const envSchema = z.object({
   // VAT rate applied to invoices, as a whole-number percent (e.g. 18 for
   // 18%). Defaults to 0 -- RezervAl does not charge VAT unless configured.
   VAT_PERCENT: optionalNonNegativeNumber().default(0),
+
+  // AzBank payment gateway credential (Task 4.3). Empty/unset ->
+  // `PlaceholderAzBankProvider` throws `PaymentProviderNotConfiguredError`
+  // on every call, and `POST /billing/invoices/:id/pay` answers `503
+  // PAYMENT_NOT_AVAILABLE`. There is no real AzBank integration yet -- see
+  // the header comment on `placeholder-azbank.provider.ts` for what this
+  // key will need to become once one exists.
+  AZBANK_API_KEY: z.string().optional().default(''),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

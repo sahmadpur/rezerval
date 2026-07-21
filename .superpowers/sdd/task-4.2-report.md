@@ -105,3 +105,57 @@
   (3 new fields on `SubscriptionDto`), so should merge cleanly alongside
   the payments/admin-billing/web parallel worktrees; flagging in case of a
   `packages/shared/src/api-types.ts` merge conflict at integration time.
+
+## Review fix: escape user content in invoice template, disable JS in PDF render
+
+**Commit:** `1b3634a` — `fix(api): escape user content in invoice template, disable js in pdf render`
+
+**Finding (reviewer, Important):** `templates/invoice.html.ts` interpolated
+`businessLegalName` (tenant free-text) directly into HTML fed to the shared
+process-wide Chromium instance via `page.setContent()` — a business owner
+could inject markup/script that executes in the browser instance shared
+across every tenant's invoice render (HTML/script injection + cross-tenant
+DoS surface).
+
+**Fix:**
+- Added `escapeHtml(value: string)` to `invoice.html.ts` (escapes `&`, `<`,
+  `>`, `"`, `'`) and applied it to every tenant-controlled free-text field
+  interpolated into the template: `businessLegalName` and `businessVoen`
+  (VÖEN escaped too, as defense in depth, even though it's format-validated
+  10 digits upstream). Audited every other interpolation in
+  `buildInvoiceHtml`/`trialNoteText` — invoice number, dates, Decimal
+  amount strings, and locale/status labels are all system-generated or
+  enum-driven, never tenant free text, so they're left raw (as instructed).
+  `InvoiceHtmlData` currently has no `publicName` field, so there was
+  nothing to change there; noting for whoever extends this template later
+  that any new tenant-free-text field must go through `escapeHtml` too.
+- **JS disabled in the PDF render**: `InvoicePdfService.renderPdfBuffer`
+  now calls `browser.newPage({ javaScriptEnabled: false })` instead of
+  `browser.newPage()`. The invoice template needs no script execution, and
+  since the browser instance is reused process-wide across all tenants'
+  renders, this means even a future escaping regression in the template
+  could only produce inert broken/escaped markup, never execute script in
+  the shared renderer.
+- **Tests added** (`invoice.html.spec.ts`): `escapeHtml` unit test for all
+  five escaped characters; `<script>alert(1)</script>` injected via
+  `businessLegalName` comes out fully escaped (`html` contains no raw
+  `<script`); same for `businessVoen`; a `"><img src=x onerror=alert(1)>`
+  breakout attempt via `businessLegalName` is neutralized (no raw `<img`,
+  no raw `">` tag-breakout sequence — the escaped text containing the
+  literal string "onerror=alert(1)" as inert content is expected and
+  harmless, since it's never parsed as an attribute).
+- **Added the missing e2e case**: `GET /billing/subscription` with a
+  session owning no business now has an explicit 403 test (mirrors the
+  existing `GET /billing/invoices` no-owned-business case), in
+  `invoices.e2e-spec.ts`.
+
+**Test output after the fix:**
+- Unit (`npx jest --runInBand`): **124/124 passed** (14 suites; +4 new
+  escaping tests vs. the original 120).
+- E2E (`npx jest --config ./test/jest-e2e.json --runInBand`): **57/57
+  passed** (5 suites; +1 new subscription-403 test vs. the original 56).
+- No leftover test rows in the shared dev DB; `storage/` cleaned up after
+  each verification run (gitignored regardless).
+- `eslint --fix` run on all four touched files; only the same pre-existing,
+  repo-wide `@rezerval/shared`-type-resolution lint noise remains (verified
+  earlier in this report to also affect untouched files — out of scope).

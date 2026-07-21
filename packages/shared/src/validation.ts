@@ -58,7 +58,7 @@ export const registerCompleteSchema = z.object({
   fullName: z.string().min(1, "Full name is required"),
   phone: phoneAzSchema,
   preferredLanguage: localeSchema,
-  dateOfBirth: z.string().datetime().optional(),
+  dateOfBirth: z.string().date().optional(),
   gender: z.string().optional(),
 });
 

@@ -146,7 +146,9 @@ export class AdminUsersService {
 
     const isDisablingNow = dto.isDisabled === true && !existing.isDisabled;
 
-    const user = await this.prisma.user.update({
+    // The update itself is lazy (a `PrismaPromise`, not executed yet) --
+    // building it here lets both branches below share the exact same query.
+    const updateUser = this.prisma.user.update({
       where: { id },
       data: {
         fullName: dto.fullName,
@@ -157,10 +159,26 @@ export class AdminUsersService {
       },
     });
 
+    let user: User;
     if (isDisablingNow) {
-      await this.sessions.revokeAllForUser(id);
+      // Must be atomic with the update: a crash between "user disabled" and
+      // "sessions revoked" would leave a disabled user with live sessions.
+      // This is the same delete `SessionService.revokeAllForUser(id)` runs
+      // (`session.deleteMany({ where: { userId } })`) -- inlined here
+      // because a batch `$transaction` needs both queries as plain
+      // `PrismaPromise`s, and `SessionService` doesn't expose one.
+      const [updatedUser] = await this.prisma.$transaction([
+        updateUser,
+        this.prisma.session.deleteMany({ where: { userId: id } }),
+      ]);
+      user = updatedUser;
+    } else {
+      user = await updateUser;
     }
 
+    // Best-effort, and deliberately outside the transaction: the disable +
+    // session revocation above is the state that must be atomic; the audit
+    // trail is a record of what happened, written only after it did.
     await this.audit.log({
       actorId,
       action: isDisablingNow ? 'admin.user.disable' : 'admin.user.update',

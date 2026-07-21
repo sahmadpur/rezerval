@@ -130,3 +130,36 @@ Branch: `worktree-agent-adebb501a52aed1f9`
   `apps/api/src/admin/admin-users.e2e-spec.ts`
 - Modified (add-lines only): `apps/api/src/auth/auth.module.ts`,
   `apps/api/src/app.module.ts`
+
+## Post-review fix: `fix(api): make user-disable atomic with session revocation`
+
+Reviewer flagged one Important issue, both addressed:
+
+1. **Atomicity** (`apps/api/src/admin/admin-users.service.ts`, `updateUser`): the
+   `isDisabled: true` path previously ran `prisma.user.update` then
+   `sessions.revokeAllForUser` as two independent awaited calls -- a crash between
+   them would leave a disabled user with live sessions. Fixed by building the
+   update as a lazy `PrismaPromise` and, on the disabling branch, running it
+   together with `prisma.session.deleteMany({ where: { userId } })` inside a
+   single batch `this.prisma.$transaction([...])` (same delete
+   `SessionService.revokeAllForUser` performs internally -- inlined here with a
+   comment explaining why, since `SessionService` has no transaction-aware
+   variant to hand in). `audit.log()` still runs after the transaction commits
+   (best-effort, explicitly commented as intentionally outside it).
+2. **Duplicated `clientIp()`**: extracted into new
+   `apps/api/src/auth/util/client-ip.ts`, imported by both
+   `admin-auth.controller.ts` and `admin-users.controller.ts`. (Confirmed
+   `auth.controller.ts`, Task 1.6's file, had no existing shared util -- its own
+   private copy was left untouched since it's outside this task's file
+   ownership and the reviewer only called out the two files this task added.)
+3. **New e2e test**: `PATCH /admin/users/:id` on a non-existent id -> 404
+   (`admin-users.e2e-spec.ts`, "returns 404 for a non-existent user"). The
+   existing disable test (sessions gone + user disabled) was already present
+   and stayed green throughout.
+
+Verification after the fix: `npx jest --runInBand` -> 55/55 unit tests;
+`npx jest --config ./test/jest-e2e.json --runInBand` -> **29/29 e2e tests** (up
+from 28, the new 404 test). `tsc --noEmit` and `eslint "src/**/*.ts"` both clean.
+DB re-checked clean (0 leftover e2e-test users/sessions, seeded admin intact).
+
+Commit: `fix(api): make user-disable atomic with session revocation`

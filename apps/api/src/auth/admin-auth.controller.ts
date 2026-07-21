@@ -21,15 +21,12 @@ import { adminOtpLoginSchema } from './admin-auth.schemas';
 import { OtpService } from './otp.service';
 import { SessionService } from './session.service';
 import { toSessionUser } from './session-user.mapper';
+import { clientIp } from './util/client-ip';
 import { normalizeEmail } from './util/normalize-email';
 import { SESSION_COOKIE_NAME, sessionCookieOptions } from './session-cookie';
 
 /** Must match the prefix `AuthService.login()` writes for a pending admin 2FA. */
 const ADMIN_2FA_PENDING_PREFIX = 'admin2fa:pending:';
-
-function clientIp(req: Request): string {
-  return req.ip ?? '';
-}
 
 function invalidOtpError(): UnauthorizedException {
   return new UnauthorizedException({

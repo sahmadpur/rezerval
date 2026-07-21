@@ -21,6 +21,7 @@ import {
   SESSION_COOKIE_NAME,
   sessionCookieOptions,
 } from '../auth/session-cookie';
+import { clientIp } from '../auth/util/client-ip';
 import { ZodValidationPipe } from '../core/zod-validation.pipe';
 import { AdminUsersService } from './admin-users.service';
 import type {
@@ -34,11 +35,6 @@ import {
   updateAdminUserSchema,
 } from './admin-users.schemas';
 import { DenyImpersonatedGuard } from './guards/deny-impersonated.guard';
-
-/** `req.ip` is `''`/`undefined` only in contrived test setups; never real traffic. */
-function clientIp(req: Request): string {
-  return req.ip ?? '';
-}
 
 /**
  * All routes but `impersonate/exit` require `SessionGuard` (a valid

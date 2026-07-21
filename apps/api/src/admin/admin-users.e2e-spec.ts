@@ -308,6 +308,15 @@ describe('Admin users + impersonation (e2e)', () => {
     expect(auditRows.length).toBeGreaterThanOrEqual(1);
   });
 
+  it('PATCH /admin/users/:id returns 404 for a non-existent user', async () => {
+    const agent = await adminAgent();
+    const res = await agent
+      .patch('/api/v1/admin/users/does-not-exist')
+      .send({ fullName: 'Ghost' })
+      .expect(404);
+    expect((res.body as ApiErrorBody).statusCode).toBe(404);
+  });
+
   it('disabling a user (PATCH isDisabled: true) kills their active session and audits admin.user.disable', async () => {
     const agent = await adminAgent();
     const email = uniqueEmail('disable');

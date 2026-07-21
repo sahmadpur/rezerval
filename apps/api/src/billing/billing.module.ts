@@ -1,7 +1,12 @@
 import { Injectable, Logger, Module, OnModuleInit } from '@nestjs/common';
 import { BullModule, InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
+import { AuthModule } from '../auth/auth.module';
 import { PrismaModule } from '../core/prisma.service';
+import { NotificationsModule } from '../notifications/notifications.module';
+import { InvoicePdfService } from './invoice-pdf.service';
+import { InvoicesController } from './invoices.controller';
+import { InvoicingServiceWithDelivery } from './invoicing-delivery.service';
 import {
   BILLING_QUEUE,
   InvoicingProcessor,
@@ -40,8 +45,26 @@ class BillingScheduler implements OnModuleInit {
 }
 
 @Module({
-  imports: [PrismaModule, BullModule.registerQueue({ name: BILLING_QUEUE })],
-  providers: [InvoicingService, InvoicingProcessor, BillingScheduler],
-  exports: [InvoicingService],
+  imports: [
+    PrismaModule,
+    NotificationsModule,
+    AuthModule,
+    BullModule.registerQueue({ name: BILLING_QUEUE }),
+  ],
+  controllers: [InvoicesController],
+  providers: [
+    // `InvoicingService` (Task 4.1) declares `onInvoiceCreated` as a no-op
+    // integration point; `InvoicingServiceWithDelivery` (Task 4.2) is the
+    // real implementation (render PDF + email the owner). Binding it under
+    // the base class's own DI token means `InvoicingProcessor` (and
+    // anything else injecting `InvoicingService`) transparently gets the
+    // delivery-enabled version -- see invoicing-delivery.service.ts's doc
+    // comment for why this is a subclass rather than an edit to 4.1's file.
+    { provide: InvoicingService, useClass: InvoicingServiceWithDelivery },
+    InvoicePdfService,
+    InvoicingProcessor,
+    BillingScheduler,
+  ],
+  exports: [InvoicingService, InvoicePdfService],
 })
 export class BillingModule {}

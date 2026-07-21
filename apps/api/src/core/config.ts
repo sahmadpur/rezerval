@@ -57,6 +57,12 @@ export const envSchema = z.object({
   // VAT rate applied to invoices, as a whole-number percent (e.g. 18 for
   // 18%). Defaults to 0 -- RezervAl does not charge VAT unless configured.
   VAT_PERCENT: optionalNonNegativeNumber().default(0),
+
+  // Base directory (relative to the API process's cwd, or absolute) that
+  // generated files (currently: invoice PDFs, under `<STORAGE_DIR>/invoices/`)
+  // are written under. Defaults to `./storage` so a bare checkout works with
+  // no configuration.
+  STORAGE_DIR: z.string().optional().default('./storage'),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

@@ -32,3 +32,6 @@ pnpm-debug.log*
 
 # coverage
 coverage/
+
+# generated files (invoice PDFs, etc. -- see apps/api STORAGE_DIR)
+storage/

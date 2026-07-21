@@ -128,4 +128,14 @@ export interface SubscriptionDto {
   status: SubscriptionStatus;
   discountPercent: number;
   currentPeriodEndIso: string;
+  /**
+   * Trial banner fields (Task 4.2), populated only while `status === "TRIAL"`
+   * -- `null` otherwise (subscription is active/grace/locked, or the trial
+   * has technically elapsed but the next billing run hasn't caught up yet).
+   */
+  freeMonthsLeft: number | null;
+  /** `dd.MM.yyyy`, Asia/Baku. */
+  firstPaymentDate: string | null;
+  /** e.g. `"30.00 AZN"`. */
+  firstPaymentAmount: string | null;
 }

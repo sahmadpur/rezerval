@@ -196,6 +196,126 @@ describe('Auth (e2e)', () => {
     expect(stored!.profileComplete).toBe(true);
   });
 
+  it('register/complete consumes the code: replaying the same email+code after success is rejected (400, not a fresh 200/409)', async () => {
+    const email = uniqueEmail('register-consume');
+    const server = httpServer();
+
+    await request(server)
+      .post('/api/v1/auth/register/start')
+      .send({ email })
+      .expect(204);
+    const code = lastSentCode(mailerSend);
+
+    await request(server)
+      .post('/api/v1/auth/register/complete')
+      .send({
+        email,
+        code,
+        password: DEFAULT_PASSWORD,
+        fullName: 'Consume Test User',
+        phone: '+994501234567',
+        preferredLanguage: 'az',
+      })
+      .expect(200);
+
+    // The user now exists, but replaying the same (already-consumed) code
+    // must still 400 as an invalid code -- not fall through to a 409, and
+    // definitely not silently succeed again.
+    const replay = await request(server)
+      .post('/api/v1/auth/register/complete')
+      .send({
+        email,
+        code,
+        password: DEFAULT_PASSWORD,
+        fullName: 'Consume Test User',
+        phone: '+994501234567',
+        preferredLanguage: 'az',
+      })
+      .expect(400);
+    expect((replay.body as ApiErrorBody).statusCode).toBe(400);
+  });
+
+  it('does not leak account existence via register/complete: existing email + WRONG code -> 400 (same shape as a nonexistent email + wrong code)', async () => {
+    const existingEmail = uniqueEmail('enum-existing');
+    const nonexistentEmail = uniqueEmail('enum-nonexistent');
+    await registerUser(existingEmail);
+    const server = httpServer();
+
+    // Fresh OTP request for the already-registered email (register/start
+    // always sends one, regardless of whether the account exists).
+    await request(server)
+      .post('/api/v1/auth/register/start')
+      .send({ email: existingEmail })
+      .expect(204);
+
+    const existingRes = await request(server)
+      .post('/api/v1/auth/register/complete')
+      .send({
+        email: existingEmail,
+        code: '000000', // garbage -- not the code that was actually sent
+        password: DEFAULT_PASSWORD,
+        fullName: 'Attacker Probe',
+        phone: '+994501234567',
+        preferredLanguage: 'az',
+      })
+      .expect(400);
+
+    const nonexistentRes = await request(server)
+      .post('/api/v1/auth/register/complete')
+      .send({
+        email: nonexistentEmail,
+        code: '000000',
+        password: DEFAULT_PASSWORD,
+        fullName: 'Attacker Probe',
+        phone: '+994501234567',
+        preferredLanguage: 'az',
+      })
+      .expect(400);
+
+    // Same status AND same body for both -- an attacker learns nothing
+    // about whether `existingEmail` is registered from this response.
+    expect((existingRes.body as ApiErrorBody).statusCode).toBe(400);
+    expect(existingRes.body).toEqual(nonexistentRes.body);
+  });
+
+  it('register/complete with an existing email + the CORRECT code returns 409 (inbox access already proven)', async () => {
+    const email = uniqueEmail('enum-conflict');
+    await registerUser(email);
+    const server = httpServer();
+
+    // A fresh, valid REGISTER code for the already-registered email.
+    await request(server)
+      .post('/api/v1/auth/register/start')
+      .send({ email })
+      .expect(204);
+    const code = lastSentCode(mailerSend);
+
+    const res = await request(server)
+      .post('/api/v1/auth/register/complete')
+      .send({
+        email,
+        code,
+        password: DEFAULT_PASSWORD,
+        fullName: 'Legit Retry',
+        phone: '+994501234567',
+        preferredLanguage: 'az',
+      })
+      .expect(409);
+    expect((res.body as ApiErrorBody).statusCode).toBe(409);
+
+    // The code must NOT have been consumed by the 409 path -- peek() gates
+    // before the existing-user check, verify() (consume) only runs after
+    // it, so a legitimate user who mistyped and hit an existing account
+    // still has their code available for, e.g., retrying with a different
+    // email flow. (Not re-used by this app today, but proves no code was
+    // silently burned on a 409.)
+    const stillValid = await request(server)
+      .post('/api/v1/auth/register/verify')
+      .send({ email, code })
+      .expect(200);
+    expect(stillValid.body).toEqual({ verified: true });
+  });
+
   it('login sets an httpOnly session cookie and GET /me returns the user', async () => {
     const email = uniqueEmail('login-me');
     await registerUser(email);

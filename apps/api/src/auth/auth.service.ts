@@ -98,8 +98,29 @@ export class AuthService {
   ): Promise<IssuedSession> {
     const email = normalizeEmail(dto.email);
 
+    // Code validity is checked BEFORE the existing-user lookup, and with an
+    // identical error (400, same body) regardless of whether the email is
+    // registered. Otherwise an attacker could POST any target email + a
+    // garbage code and use 409-vs-400 as an unthrottled account-enumeration
+    // oracle (the existing-user check has no rate limit of its own; only
+    // OTP verification does). `peek()` (attempt-counted, non-consuming) is
+    // used for this initial gate so a legitimate user retrying against an
+    // already-taken email doesn't burn their one valid code before ever
+    // reaching the 409.
+    const codeIsValid = await this.otp.peek(
+      email,
+      OtpPurpose.REGISTER,
+      dto.code,
+    );
+    if (!codeIsValid) {
+      throw invalidCodeError();
+    }
+
     const existing = await this.prisma.user.findUnique({ where: { email } });
     if (existing) {
+      // Only reachable with a correct code, i.e. proven inbox access -- at
+      // that point confirming "already registered" isn't an enumeration
+      // leak (the caller could just try to log in instead).
       throw new ConflictException({
         statusCode: 409,
         error: 'Conflict',
@@ -107,6 +128,9 @@ export class AuthService {
       });
     }
 
+    // Re-check (this time consuming) immediately before creating the user.
+    // Same code, so this should always succeed given `peek()` just passed;
+    // this is what actually burns the code lock-out attempt count.
     const consumed = await this.otp.verify(
       email,
       OtpPurpose.REGISTER,

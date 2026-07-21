@@ -4,6 +4,8 @@ import { PrismaModule } from '../core/prisma.service';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { GoogleController } from './google.controller';
+import { GoogleService } from './google.service';
 import { RolesGuard } from './guards/roles.guard';
 import { SessionGuard } from './guards/session.guard';
 import { OtpService } from './otp.service';
@@ -20,11 +22,12 @@ import { SessionService } from './session.service';
  */
 @Module({
   imports: [PrismaModule, NotificationsModule, AuditModule],
-  controllers: [AuthController],
+  controllers: [AuthController, GoogleController],
   providers: [
     OtpService,
     SessionService,
     AuthService,
+    GoogleService,
     SessionGuard,
     RolesGuard,
   ],

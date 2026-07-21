@@ -1,9 +1,11 @@
 import { z } from 'zod';
 import {
   emailSchema,
+  localeSchema,
   loginPasswordSchema,
   otpCodeSchema,
   passwordSchema,
+  phoneAzSchema,
   registerCompleteSchema,
   registerStartSchema,
   registerVerifySchema,
@@ -49,3 +51,13 @@ export const passwordResetCompleteSchema = z.object({
 export type PasswordResetCompleteRequest = z.infer<
   typeof passwordResetCompleteSchema
 >;
+
+/** `POST /auth/complete-profile` (Task 1.7, Google OAuth follow-up form). */
+export const completeProfileSchema = z.object({
+  phone: phoneAzSchema,
+  preferredLanguage: localeSchema,
+  fullName: z.string().min(1).optional(),
+  dateOfBirth: z.string().date().optional(),
+  gender: z.string().optional(),
+});
+export type CompleteProfileRequest = z.infer<typeof completeProfileSchema>;

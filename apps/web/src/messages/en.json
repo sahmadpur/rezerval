@@ -1,0 +1,141 @@
+{
+  "common": {
+    "loading": "Loading…",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "back": "Back",
+    "submit": "Submit",
+    "or": "or",
+    "requiredField": "This field is required",
+    "genericError": "Something went wrong. Please try again.",
+    "optional": "optional",
+    "invalidEmail": "Enter a valid email address.",
+    "invalidPhone": "Phone number must start with +994 and contain 9 digits.",
+    "invalidCode": "The code must be 6 digits.",
+    "passwordTooShort": "Password must be at least 8 characters."
+  },
+  "locales": {
+    "az": "Azerbaijani",
+    "ru": "Russian",
+    "en": "English"
+  },
+  "header": {
+    "home": "Home",
+    "login": "Log in",
+    "register": "Sign up",
+    "dashboard": "Dashboard",
+    "switchLanguage": "Change language"
+  },
+  "landing": {
+    "title": "Booking made easy with {brand}",
+    "subtitle": "An online scheduling system for businesses. Fast sign-up for customers.",
+    "cta": "Get started"
+  },
+  "auth": {
+    "register": {
+      "title": "Create an account",
+      "stepEmailTitle": "Enter your email",
+      "stepEmailDescription": "A verification code will be sent to this address.",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.az",
+      "sendCode": "Send code",
+      "stepCodeTitle": "Enter the verification code",
+      "stepCodeDescription": "Enter the 6-digit code sent to {email}.",
+      "codeLabel": "Verification code",
+      "codePlaceholder": "123456",
+      "verifyCode": "Verify code",
+      "resendCode": "Resend code",
+      "stepProfileTitle": "Complete your profile",
+      "stepProfileDescription": "Last step to create your account.",
+      "fullNameLabel": "Full name",
+      "fullNamePlaceholder": "Ali Valiyev",
+      "phoneLabel": "Phone number",
+      "phonePlaceholder": "501234567",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "At least 8 characters",
+      "preferredLanguageLabel": "Preferred language",
+      "dateOfBirthLabel": "Date of birth",
+      "genderLabel": "Gender",
+      "genderMale": "Male",
+      "genderFemale": "Female",
+      "genderOther": "Other",
+      "genderUnspecified": "Prefer not to say",
+      "createAccount": "Create account",
+      "haveAccount": "Already have an account?",
+      "loginLink": "Log in",
+      "success": "Your account was created successfully."
+    },
+    "login": {
+      "title": "Log in",
+      "description": "Choose how you'd like to sign in.",
+      "tabPassword": "Password",
+      "tabOtp": "Email code",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.az",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "rememberMe": "Remember me",
+      "forgotPassword": "Forgot password?",
+      "submit": "Log in",
+      "sendOtp": "Send code",
+      "otpSentDescription": "Enter the 6-digit code sent to {email}.",
+      "codeLabel": "Verification code",
+      "verifyOtp": "Log in",
+      "orDivider": "or",
+      "googleLogin": "Continue with Google",
+      "noAccount": "Don't have an account?",
+      "registerLink": "Sign up",
+      "adminOtpTitle": "Security code",
+      "adminOtpDescription": "Enter the code sent to {email} for your administrator account.",
+      "adminOtpSubmit": "Verify"
+    },
+    "resetPassword": {
+      "title": "Reset password",
+      "stepEmailDescription": "Enter your email to reset your password.",
+      "emailLabel": "Email",
+      "sendCode": "Send code",
+      "stepResetTitle": "Set a new password",
+      "stepResetDescription": "Enter the code sent to {email} and your new password.",
+      "codeLabel": "Verification code",
+      "newPasswordLabel": "New password",
+      "submit": "Update password",
+      "success": "Your password was updated successfully. You can now log in.",
+      "backToLogin": "Back to login"
+    },
+    "completeProfile": {
+      "title": "Complete your profile",
+      "description": "Fill in a few more details to continue.",
+      "phoneLabel": "Phone number",
+      "preferredLanguageLabel": "Preferred language",
+      "fullNameLabel": "Full name",
+      "dateOfBirthLabel": "Date of birth",
+      "genderLabel": "Gender",
+      "submit": "Save"
+    },
+    "errors": {
+      "invalidCredentials": "Invalid email or password.",
+      "emailNotVerified": "Email address is not verified.",
+      "otpInvalid": "The code is invalid or has expired.",
+      "tooManyRequests": "Too many attempts. Please try again later."
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome, {name}",
+    "logout": "Log out",
+    "customerSection": {
+      "title": "Customer",
+      "description": "Your bookings and upcoming appointments will appear here."
+    },
+    "businessSection": {
+      "title": "Business",
+      "description": "The business management panel will be added later."
+    },
+    "adminSection": {
+      "title": "Administration",
+      "description": "Platform management tools will be added later."
+    },
+    "completeProfileBanner": "We need a bit more information to complete your profile.",
+    "completeProfileCta": "Complete profile"
+  }
+}

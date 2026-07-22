@@ -21,6 +21,8 @@ export function formatAzn(amount: number): string {
 /** `dd.MM.yyyy HH:mm` in Asia/Baku -- used by the admin audit log table. */
 export function formatDdMmYyyyHm(iso: string): string {
   return format(toZonedTime(iso, BAKU_TZ), "dd.MM.yyyy HH:mm");
+}
+
 /**
  * `HH:mm` in Asia/Baku -- the booking flow's slot/time display format
  * (Global Constraints: all customer-facing times are Baku wall-clock time).

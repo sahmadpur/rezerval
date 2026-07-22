@@ -17,3 +17,8 @@ export function formatDdMmYyyy(iso: string): string {
 export function formatAzn(amount: number): string {
   return `${amount.toFixed(2)} AZN`;
 }
+
+/** `dd.MM.yyyy HH:mm` in Asia/Baku -- used by the admin audit log table. */
+export function formatDdMmYyyyHm(iso: string): string {
+  return format(toZonedTime(iso, BAKU_TZ), "dd.MM.yyyy HH:mm");
+}

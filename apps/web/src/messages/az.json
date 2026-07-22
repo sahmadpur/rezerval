@@ -503,6 +503,83 @@
         "successToast": "Biznes uğurla yaradıldı.",
         "conflictError": "Bu istifadəçinin artıq biznesi var."
       }
+    },
+    "nav": {
+      "dashboard": "Panel",
+      "users": "İstifadəçilər",
+      "billing": "Ödənişlər",
+      "audit": "Audit jurnalı"
+    },
+    "businessStatus": {
+      "ACTIVE": "Aktiv",
+      "READ_ONLY": "Yalnız oxuma",
+      "DISABLED": "Deaktiv"
+    },
+    "dashboard": {
+      "pageTitle": "Admin paneli",
+      "prevMonth": "Əvvəlki ay",
+      "nextMonth": "Növbəti ay",
+      "mrrTitle": "MRR",
+      "churnTitle": "İtki (churn)",
+      "businessesByStatusTitle": "Statusa görə bizneslər",
+      "businessesByPlanTitle": "Plana görə bizneslər",
+      "invoiceBreakdownTitle": "Bu ayın hesab-fakturaları"
+    },
+    "users": {
+      "pageTitle": "İstifadəçilər",
+      "searchPlaceholder": "E-poçt və ya ad üzrə axtar",
+      "roleFilterLabel": "Rol",
+      "roleFilterAll": "Bütün rollar",
+      "roleCUSTOMER": "Müştəri",
+      "roleBUSINESS_OWNER": "Biznes sahibi",
+      "roleADMIN": "Admin",
+      "searchSubmit": "Axtar",
+      "columnEmail": "E-poçt",
+      "columnFullName": "Ad Soyad",
+      "columnRoles": "Rollar",
+      "columnStatus": "Status",
+      "columnCreatedAt": "Yaradılıb",
+      "columnActions": "Əməliyyatlar",
+      "statusActive": "Aktiv",
+      "statusDisabled": "Deaktiv",
+      "disable": "Deaktiv et",
+      "enable": "Aktiv et",
+      "disableSuccessToast": "İstifadəçi deaktiv edildi.",
+      "enableSuccessToast": "İstifadəçi aktiv edildi.",
+      "empty": "İstifadəçi tapılmadı.",
+      "prevPage": "Əvvəlki",
+      "nextPage": "Növbəti",
+      "pageIndicator": "Səhifə {page}",
+      "createDialog": {
+        "trigger": "Yeni istifadəçi",
+        "title": "İstifadəçi yarat",
+        "description": "İstifadəçini birbaşa yaradır. Admin hesabı yaratmağın yeganə yoludur.",
+        "emailLabel": "E-poçt",
+        "fullNameLabel": "Ad Soyad",
+        "rolesLabel": "Rollar",
+        "passwordLabel": "Şifrə",
+        "passwordHint": "İstəyə bağlı — yalnız OTP ilə giriş üçün boş buraxın.",
+        "phoneLabel": "Telefon",
+        "adminWarning": "Xəbərdarlıq: bu tam admin girişi verir.",
+        "successToast": "İstifadəçi yaradıldı.",
+        "submit": "Yarat"
+      }
+    },
+    "audit": {
+      "pageTitle": "Audit jurnalı",
+      "actionFilterPlaceholder": "Əməliyyat prefiksinə görə süzgəc",
+      "actorFilterPlaceholder": "İcraçıya görə süzgəc",
+      "filterSubmit": "Süzgəc",
+      "columnCreatedAt": "Tarix",
+      "columnActor": "İcraçı",
+      "columnAction": "Əməliyyat",
+      "columnTarget": "Hədəf",
+      "columnIp": "IP",
+      "systemActor": "Sistem",
+      "empty": "Audit qeydi tapılmadı.",
+      "prevPage": "Əvvəlki",
+      "nextPage": "Növbəti",
+      "pageIndicator": "Səhifə {page}"
     }
   },
   "appointments": {

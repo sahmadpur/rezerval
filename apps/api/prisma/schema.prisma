@@ -268,6 +268,11 @@ model Subscription {
   discountPercent  Int                @default(0)
   currentPeriodEnd DateTime
   createdAt        DateTime           @default(now())
+  // Added for Task 5.3's admin stats: churn (subscriptions that "entered
+  // LOCKED" within a given month) has no dedicated status-history table,
+  // so it's approximated as `status = LOCKED AND updatedAt IN [monthStart,
+  // monthEnd)` -- this column is what makes that possible.
+  updatedAt        DateTime           @updatedAt
   invoices         Invoice[]
 }
 

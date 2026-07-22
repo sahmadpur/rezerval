@@ -263,6 +263,69 @@
       "successToast": "Your business was registered successfully! The first 3 months are a free trial. Site address: {slug}",
       "alreadyOwnBusiness": "You already have a registered business.",
       "goToDashboard": "Go to dashboard"
+    },
+    "calendar": {
+      "title": "Calendar",
+      "dayView": "Day",
+      "weekView": "Week",
+      "today": "Today",
+      "prev": "Previous",
+      "next": "Next",
+      "showCancelled": "Show cancelled",
+      "loadError": "Couldn't load bookings.",
+      "actionError": "The action failed. Please try again.",
+      "status": {
+        "PENDING": "Pending",
+        "CONFIRMED": "Confirmed",
+        "COMPLETED": "Completed",
+        "NO_SHOW": "No-show",
+        "CANCELLED_BY_CUSTOMER": "Cancelled by customer",
+        "CANCELLED_BY_BUSINESS": "Cancelled by business"
+      },
+      "actionSheet": {
+        "title": "Booking details",
+        "serviceLabel": "Service",
+        "customerLabel": "Customer",
+        "phoneLabel": "Phone",
+        "timeLabel": "Time",
+        "priceLabel": "Price",
+        "staffLabel": "Staff",
+        "confirm": "Confirm",
+        "cancel": "Cancel",
+        "complete": "Complete",
+        "noShow": "No-show",
+        "reschedule": "Reschedule",
+        "rescheduleHint": "Drag the card to a new slot to reschedule.",
+        "close": "Close",
+        "confirmedToast": "Booking confirmed.",
+        "cancelledToast": "Booking cancelled.",
+        "completedToast": "Booking completed.",
+        "noShowToast": "Marked as no-show."
+      },
+      "rescheduleConfirm": {
+        "title": "Reschedule this booking?",
+        "description": "Move {service} to {time}?",
+        "confirm": "Reschedule",
+        "cancel": "Cancel",
+        "successToast": "Booking rescheduled.",
+        "conflictError": "That slot is no longer available."
+      },
+      "walkIn": {
+        "title": "Add walk-in customer",
+        "serviceLabel": "Service",
+        "staffLabel": "Staff",
+        "anyStaffOption": "Any staff",
+        "timeLabel": "Time",
+        "nameLabel": "Name",
+        "namePlaceholder": "Customer's name",
+        "phoneLabel": "Phone number",
+        "submit": "Add",
+        "cancel": "Cancel",
+        "successToast": "Customer added.",
+        "conflictError": "That slot is no longer available.",
+        "selectServicePlaceholder": "Select a service",
+        "noServicesError": "Add a service in Settings first."
+      }
     }
   },
   "businessSettings": {

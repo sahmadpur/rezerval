@@ -263,6 +263,69 @@
       "successToast": "Biznesiniz uğurla qeydə alındı! İlk 3 ay pulsuz sınaq müddətidir. Sayt ünvanı: {slug}",
       "alreadyOwnBusiness": "Siz artıq bir biznes qeydə almısınız.",
       "goToDashboard": "Panelə keç"
+    },
+    "calendar": {
+      "title": "Təqvim",
+      "dayView": "Gün",
+      "weekView": "Həftə",
+      "today": "Bu gün",
+      "prev": "Əvvəlki",
+      "next": "Növbəti",
+      "showCancelled": "Ləğv edilənləri göstər",
+      "loadError": "Rezervasiyalar yüklənə bilmədi.",
+      "actionError": "Əməliyyat uğursuz oldu. Yenidən cəhd edin.",
+      "status": {
+        "PENDING": "Gözləyir",
+        "CONFIRMED": "Təsdiqlənib",
+        "COMPLETED": "Tamamlanıb",
+        "NO_SHOW": "Gəlmədi",
+        "CANCELLED_BY_CUSTOMER": "Müştəri ləğv edib",
+        "CANCELLED_BY_BUSINESS": "Biznes ləğv edib"
+      },
+      "actionSheet": {
+        "title": "Rezervasiya təfərrüatları",
+        "serviceLabel": "Xidmət",
+        "customerLabel": "Müştəri",
+        "phoneLabel": "Telefon",
+        "timeLabel": "Vaxt",
+        "priceLabel": "Qiymət",
+        "staffLabel": "İşçi",
+        "confirm": "Təsdiqlə",
+        "cancel": "Ləğv et",
+        "complete": "Tamamla",
+        "noShow": "Gəlmədi",
+        "reschedule": "Vaxtı dəyiş",
+        "rescheduleHint": "Yeni vaxt üçün kartı sürükləyib buraxın.",
+        "close": "Bağla",
+        "confirmedToast": "Rezervasiya təsdiqləndi.",
+        "cancelledToast": "Rezervasiya ləğv edildi.",
+        "completedToast": "Rezervasiya tamamlandı.",
+        "noShowToast": "Müştəri gəlmədi kimi qeyd olundu."
+      },
+      "rescheduleConfirm": {
+        "title": "Rezervasiyanı köçür?",
+        "description": "{service} xidməti {time} vaxtına köçürülsün?",
+        "confirm": "Köçür",
+        "cancel": "Ləğv et",
+        "successToast": "Rezervasiya köçürüldü.",
+        "conflictError": "Bu vaxt artıq tutulub."
+      },
+      "walkIn": {
+        "title": "Gəlmə müştəri əlavə et",
+        "serviceLabel": "Xidmət",
+        "staffLabel": "İşçi",
+        "anyStaffOption": "İstənilən işçi",
+        "timeLabel": "Vaxt",
+        "nameLabel": "Ad",
+        "namePlaceholder": "Müştərinin adı",
+        "phoneLabel": "Telefon nömrəsi",
+        "submit": "Əlavə et",
+        "cancel": "Ləğv et",
+        "successToast": "Müştəri əlavə edildi.",
+        "conflictError": "Bu vaxt artıq tutulub.",
+        "selectServicePlaceholder": "Xidmət seçin",
+        "noServicesError": "Əvvəlcə parametrlərdə xidmət əlavə edin."
+      }
     }
   },
   "businessSettings": {

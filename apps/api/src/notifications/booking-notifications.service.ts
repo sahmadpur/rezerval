@@ -119,6 +119,15 @@ export class BookingNotificationsService implements BookingNotifications {
     await this.scheduleReminder(booking);
   }
 
+  /**
+   * Failure-isolated the same way `sendOnce` is: a transient Redis/BullMQ
+   * error here must never propagate out of `onCreated`/`onStatusChange`
+   * into `BookingsService` and fail the booking mutation that triggered
+   * it -- the confirmation email (already sent above) and the booking
+   * itself must stand regardless of whether the reminder got scheduled.
+   * Logged, not rethrown; worst case is a booking with no reminder job,
+   * not a booking flow that 500s on a Redis hiccup.
+   */
   private async scheduleReminder(booking: BookingWithContext): Promise<void> {
     const remindAt = new Date(
       booking.startsAt.getTime() - TWENTY_FOUR_HOURS_MS,
@@ -128,15 +137,38 @@ export class BookingNotificationsService implements BookingNotifications {
       // Booking starts less than 24h from now -- nothing to schedule.
       return;
     }
-    await this.remindersQueue.add(
-      REMINDER_JOB_NAME,
-      { bookingId: booking.id },
-      { jobId: reminderJobId(booking.id), delay },
-    );
+    try {
+      await this.remindersQueue.add(
+        REMINDER_JOB_NAME,
+        { bookingId: booking.id },
+        { jobId: reminderJobId(booking.id), delay },
+      );
+    } catch (error) {
+      this.logger.error(
+        `Failed to schedule reminder for booking ${booking.id}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+        error instanceof Error ? error.stack : undefined,
+      );
+    }
   }
 
+  /** Same failure-isolation as `scheduleReminder`: a cancellation must
+   * still record its status change and notify the other party even if
+   * Redis is unreachable when we try to remove the now-stale reminder
+   * job -- worst case is an orphaned job the processor's own CONFIRMED
+   * re-check (`ReminderProcessor.process`) will no-op on at fire time. */
   private async removeReminderJob(bookingId: string): Promise<void> {
-    await this.remindersQueue.remove(reminderJobId(bookingId));
+    try {
+      await this.remindersQueue.remove(reminderJobId(bookingId));
+    } catch (error) {
+      this.logger.error(
+        `Failed to remove reminder job for booking ${bookingId}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+        error instanceof Error ? error.stack : undefined,
+      );
+    }
   }
 
   // --- Pending: owner confirmation request ---------------------------------

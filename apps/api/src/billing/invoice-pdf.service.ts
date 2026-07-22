@@ -1,9 +1,9 @@
 import { promises as fs } from 'fs';
 import * as path from 'path';
-import { Inject, Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { type Browser, chromium } from 'playwright';
 import { APP_CONFIG, type EnvConfig } from '../core/config';
+import { HtmlToPdfService } from '../core/html-to-pdf.service';
 import { PrismaService } from '../core/prisma.service';
 import { trialMonthNumber } from './billing-math';
 import {
@@ -14,33 +14,20 @@ import {
 
 /**
  * Renders one invoice's localized HTML (owner's `preferredLanguage`) to a
- * PDF via a headless Chromium page, saves it under
+ * PDF via the shared `HtmlToPdfService` (Task 5.2 extracted the actual
+ * Chromium browser lifecycle out of this class into
+ * `core/html-to-pdf.service.ts` so invoice PDFs and premium reports share
+ * one process-wide browser instance), saves it under
  * `<STORAGE_DIR>/invoices/<businessId>/<number>.pdf`, and persists the
  * resulting path on the `Invoice` row.
- *
- * The Chromium instance is expensive to start (~100s of ms) -- it's
- * launched lazily on first use and reused for every subsequent `render()`
- * call in this process, then closed on module teardown. Each render gets
- * its own page (Chromium pages are cheap and isolated; the browser itself
- * is the reused resource).
  */
 @Injectable()
-export class InvoicePdfService implements OnModuleDestroy {
-  private readonly logger = new Logger(InvoicePdfService.name);
-  private browser: Browser | null = null;
-  private browserLaunch: Promise<Browser> | null = null;
-
+export class InvoicePdfService {
   constructor(
     private readonly prisma: PrismaService,
     @Inject(APP_CONFIG) private readonly config: EnvConfig,
+    private readonly htmlToPdf: HtmlToPdfService,
   ) {}
-
-  async onModuleDestroy(): Promise<void> {
-    if (this.browser) {
-      await this.browser.close();
-      this.browser = null;
-    }
-  }
 
   /** Renders `invoiceId`'s PDF and returns the (repo-root-relative, by
    * default) path it was written to. Persists that path on the Invoice row. */
@@ -84,7 +71,7 @@ export class InvoicePdfService implements OnModuleDestroy {
     };
 
     const html = buildInvoiceHtml(data, locale);
-    const pdfBuffer = await this.renderPdfBuffer(html);
+    const pdfBuffer = await this.htmlToPdf.renderPdfBuffer(html);
 
     const filePath = this.invoicePath(business.id, invoice.number);
     await fs.mkdir(path.dirname(filePath), { recursive: true });
@@ -123,46 +110,5 @@ export class InvoicePdfService implements OnModuleDestroy {
   private invoicePath(businessId: string, invoiceNumber: string): string {
     const base = this.config.STORAGE_DIR || './storage';
     return path.join(base, 'invoices', businessId, `${invoiceNumber}.pdf`);
-  }
-
-  private async renderPdfBuffer(html: string): Promise<Buffer> {
-    const browser = await this.getBrowser();
-    // Belt-and-braces alongside `escapeHtml` in the template module: the
-    // invoice template never needs JS, and this Chromium instance is
-    // reused process-wide across every tenant's render, so disabling
-    // script execution here means even an escaping bug in the template
-    // couldn't turn into cross-tenant script execution -- only markup
-    // injection (which `escapeHtml` already prevents at the source).
-    const page = await browser.newPage({ javaScriptEnabled: false });
-    try {
-      await page.setContent(html, { waitUntil: 'load' });
-      return await page.pdf({ format: 'A4', printBackground: true });
-    } finally {
-      await page.close();
-    }
-  }
-
-  private async getBrowser(): Promise<Browser> {
-    if (this.browser) return this.browser;
-    if (!this.browserLaunch) {
-      this.browserLaunch = chromium
-        .launch()
-        .then((browser) => {
-          this.browser = browser;
-          return browser;
-        })
-        .catch((error: unknown) => {
-          // Let the next call retry a fresh launch instead of caching a
-          // rejected promise forever.
-          this.browserLaunch = null;
-          this.logger.error(
-            `Failed to launch Chromium for invoice PDF rendering: ${
-              error instanceof Error ? error.message : String(error)
-            }`,
-          );
-          throw error;
-        });
-    }
-    return this.browserLaunch;
   }
 }

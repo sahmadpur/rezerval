@@ -35,3 +35,6 @@ coverage/
 
 # generated files (invoice PDFs, etc. -- see apps/api STORAGE_DIR)
 storage/
+
+# browser MCP session artifacts
+.playwright-mcp/

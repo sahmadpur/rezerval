@@ -14,6 +14,19 @@ export const API_ORIGIN =
 
 export const API_BASE_URL = `${API_ORIGIN}/api/v1`;
 
+/**
+ * Origin the Next.js SERVER uses to reach the API. Inside docker compose the
+ * public origin (`localhost:3001`) points at the web container itself, so
+ * server-side fetches must go through the compose-internal hostname instead
+ * (`API_INTERNAL_ORIGIN=http://api:3001`). Falls back to the public origin
+ * for host-side `pnpm dev`, where localhost is correct for both.
+ * Read lazily at request time — not baked into the build.
+ */
+function internalApiBaseUrl(): string {
+  const origin = process.env.API_INTERNAL_ORIGIN ?? API_ORIGIN;
+  return `${origin}/api/v1`;
+}
+
 export interface ApiErrorBody {
   statusCode: number;
   error: string;
@@ -91,7 +104,7 @@ export async function apiFetchServer<T>(
     .map((c) => `${c.name}=${c.value}`)
     .join("; ");
 
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await fetch(`${internalApiBaseUrl()}${path}`, {
     ...init,
     cache: "no-store",
     headers: {

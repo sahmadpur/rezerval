@@ -120,3 +120,11 @@ published to `localhost:5432`/`localhost:6379` as before), and `apps/api` /
 - Seeding is never automatic -- only `prisma migrate deploy` runs on
   container start. Run `docker compose exec api npx prisma db seed`
   explicitly when you want demo data.
+
+
+## Make a User - Admin
+- Change the admin account's email:
+`docker compose exec db psql -U postgres -d rezerval -c "UPDATE \"User\" SET email='new@email.com' WHERE email='old@email.com' RETURNING id, email, roles;"`
+
+- Make an existing user an admin (grant ADMIN role by email):
+`docker compose exec db psql -U postgres -d rezerval -c "UPDATE \"User\" SET roles = array_append(roles, 'ADMIN'::\"Role\") WHERE email='user@email.com' AND NOT ('ADMIN' = ANY(roles)) RETURNING id, email, roles;"`

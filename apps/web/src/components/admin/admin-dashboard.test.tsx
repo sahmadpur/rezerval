@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import messages from "@/messages/az.json";
 
 import { AdminDashboard } from "./admin-dashboard";
-import type { AdminStatsDto } from "./types";
+import type { AdminAuditListItem, AdminStatsDto } from "./types";
 
 // Every numeric field below is deliberately distinct (1..11) so each can be
 // asserted with a plain, unambiguous `getByText`.
@@ -18,10 +18,36 @@ const fixture: AdminStatsDto = {
   churn: 3,
 };
 
-function renderDashboard(stats: AdminStatsDto = fixture) {
+const activityFixture: AdminAuditListItem[] = [
+  {
+    id: "audit_1",
+    createdAt: "2026-07-21T10:30:00.000Z",
+    actorId: "user_9",
+    actorEmail: "admin@rezerval.az",
+    action: "user.disable",
+    targetType: "User",
+    targetId: "user_2",
+    ip: "10.0.0.1",
+  },
+  {
+    id: "audit_2",
+    createdAt: "2026-07-21T09:00:00.000Z",
+    actorId: null,
+    actorEmail: null,
+    action: "invoice.overdue",
+    targetType: "Invoice",
+    targetId: "inv_1",
+    ip: null,
+  },
+];
+
+function renderDashboard(
+  stats: AdminStatsDto = fixture,
+  recentActivity: AdminAuditListItem[] = activityFixture,
+) {
   render(
     <NextIntlClientProvider locale="az" messages={messages}>
-      <AdminDashboard initialStats={stats} />
+      <AdminDashboard initialStats={stats} recentActivity={recentActivity} />
     </NextIntlClientProvider>,
   );
 }
@@ -45,7 +71,7 @@ describe("AdminDashboard", () => {
     expect(screen.getByText("6")).toBeInTheDocument(); // PREMIUM
   });
 
-  it("renders the invoice status breakdown mini-table", () => {
+  it("renders the invoice status breakdown", () => {
     renderDashboard();
 
     expect(screen.getByText("8")).toBeInTheDocument(); // PAID
@@ -62,5 +88,22 @@ describe("AdminDashboard", () => {
     });
 
     expect(screen.getByText("0")).toBeInTheDocument();
+  });
+
+  it("renders the recent activity feed with actor, action, and system fallback", () => {
+    renderDashboard();
+
+    expect(screen.getByText(messages.admin.dashboard.recentActivityTitle)).toBeInTheDocument();
+    expect(screen.getByText("admin@rezerval.az")).toBeInTheDocument();
+    expect(screen.getByText("user.disable")).toBeInTheDocument();
+    // Entry without an actor falls back to the localized "System" label.
+    expect(screen.getByText(messages.admin.audit.systemActor)).toBeInTheDocument();
+    expect(screen.getByText("invoice.overdue")).toBeInTheDocument();
+  });
+
+  it("renders the empty state when there is no recent activity", () => {
+    renderDashboard(fixture, []);
+
+    expect(screen.getByText(messages.admin.dashboard.recentActivityEmpty)).toBeInTheDocument();
   });
 });

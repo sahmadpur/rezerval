@@ -7,7 +7,6 @@ import { useState } from "react";
 import { LoginAdminOtpStep } from "@/components/auth/login-admin-otp-step";
 import { LoginOtpTab } from "@/components/auth/login-otp-tab";
 import { LoginPasswordTab } from "@/components/auth/login-password-tab";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ApiError, apiFetch } from "@/lib/api";
@@ -92,7 +91,11 @@ export function LoginForm() {
     try {
       await apiFetch<{ user: SessionUser }>("/auth/login/otp/complete", {
         method: "POST",
-        body: JSON.stringify({ email: otpEmail, code: data.code, rememberMe: data.rememberMe }),
+        body: JSON.stringify({
+          email: otpEmail,
+          code: data.code,
+          rememberMe: data.rememberMe,
+        }),
       });
       router.push("/dashboard");
     } catch (err) {
@@ -103,42 +106,40 @@ export function LoginForm() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-4 py-10">
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("title")}</CardTitle>
-          <CardDescription>{t("description")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {error && <p className="mb-3 text-sm text-destructive">{error}</p>}
-          {mode.kind === "adminOtp" ? (
-            <LoginAdminOtpStep
-              email={mode.email}
-              onSubmit={handleAdminOtpSubmit}
-              submitting={submitting}
-            />
-          ) : (
-            <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
-              <TabsList className="mb-4 grid w-full grid-cols-2">
-                <TabsTrigger value="password">{t("tabPassword")}</TabsTrigger>
-                <TabsTrigger value="otp">{t("tabOtp")}</TabsTrigger>
-              </TabsList>
-              <TabsContent value="password">
-                <LoginPasswordTab onSubmit={handlePasswordSubmit} submitting={submitting} />
-              </TabsContent>
-              <TabsContent value="otp">
-                <LoginOtpTab
-                  phase={otpPhase}
-                  email={otpEmail}
-                  onRequestCode={handleOtpRequestCode}
-                  onVerifyCode={handleOtpVerifyCode}
-                  submitting={submitting}
-                />
-              </TabsContent>
-            </Tabs>
-          )}
-        </CardContent>
-      </Card>
+    <div className="flex w-full flex-col gap-8">
+      <div className="space-y-1.5">
+        <h1 className="font-heading text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <p className="text-sm text-muted-foreground">{t("description")}</p>
+      </div>
+      <div>
+        {error && <p className="mb-3 text-sm text-destructive">{error}</p>}
+        {mode.kind === "adminOtp" ? (
+          <LoginAdminOtpStep
+            email={mode.email}
+            onSubmit={handleAdminOtpSubmit}
+            submitting={submitting}
+          />
+        ) : (
+          <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
+            <TabsList className="mb-4 grid w-full grid-cols-2">
+              <TabsTrigger value="password">{t("tabPassword")}</TabsTrigger>
+              <TabsTrigger value="otp">{t("tabOtp")}</TabsTrigger>
+            </TabsList>
+            <TabsContent value="password">
+              <LoginPasswordTab onSubmit={handlePasswordSubmit} submitting={submitting} />
+            </TabsContent>
+            <TabsContent value="otp">
+              <LoginOtpTab
+                phase={otpPhase}
+                email={otpEmail}
+                onRequestCode={handleOtpRequestCode}
+                onVerifyCode={handleOtpVerifyCode}
+                submitting={submitting}
+              />
+            </TabsContent>
+          </Tabs>
+        )}
+      </div>
       <p className="text-center text-sm text-muted-foreground">
         {t("noAccount")}{" "}
         <Link href="/register" className="font-medium text-foreground hover:underline">

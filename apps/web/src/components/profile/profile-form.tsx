@@ -98,7 +98,9 @@ export function ProfileForm({ email, defaultFullName, defaultLanguage }: Profile
         toast.success(t("savedToast"));
         if (data.preferredLanguage !== locale) {
           document.cookie = `${NEXT_LOCALE_COOKIE}=${data.preferredLanguage}; path=/; max-age=${ONE_YEAR_SECONDS}`;
-          router.replace(pathname, { locale: data.preferredLanguage as AppLocale });
+          router.replace(pathname, {
+            locale: data.preferredLanguage as AppLocale,
+          });
         }
       })
       .catch((err) => {
@@ -109,88 +111,97 @@ export function ProfileForm({ email, defaultFullName, defaultLanguage }: Profile
   const submit = handleSubmit(handleFormSubmit);
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="profile-email">{t("emailLabel")}</Label>
-        <Input id="profile-email" value={email} disabled readOnly />
+    <form onSubmit={submit} noValidate className="flex flex-col gap-6">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="profile-email">{t("emailLabel")}</Label>
+          <Input id="profile-email" value={email} disabled readOnly />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="profile-fullName">{t("fullNameLabel")}</Label>
+          <Input id="profile-fullName" autoComplete="name" {...register("fullName")} />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="profile-phone">{t("phoneLabel")}</Label>
+          <Controller
+            control={control}
+            name="phone"
+            render={({ field }) => (
+              <PhoneInput
+                id="profile-phone"
+                aria-invalid={!!errors.phone}
+                value={field.value}
+                onValueChange={field.onChange}
+              />
+            )}
+          />
+          {errors.phone && <p className="text-sm text-destructive">{tCommon("invalidPhone")}</p>}
+          <p className="text-xs text-muted-foreground">{t("phoneHint")}</p>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="profile-preferredLanguage">{t("preferredLanguageLabel")}</Label>
+          <Controller
+            control={control}
+            name="preferredLanguage"
+            render={({ field }) => (
+              <Select value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger id="profile-preferredLanguage" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="az">{tLocales("az")}</SelectItem>
+                  <SelectItem value="ru">{tLocales("ru")}</SelectItem>
+                  <SelectItem value="en">{tLocales("en")}</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="profile-dateOfBirth">{t("dateOfBirthLabel")}</Label>
+          <Input id="profile-dateOfBirth" type="date" {...register("dateOfBirth")} />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="profile-gender">{t("genderLabel")}</Label>
+          <Controller
+            control={control}
+            name="gender"
+            render={({ field }) => (
+              <Select
+                value={field.value || "__unset__"}
+                onValueChange={(v) => field.onChange(v === "__unset__" ? "" : v)}
+              >
+                <SelectTrigger id="profile-gender" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__unset__">{t("genderUnspecified")}</SelectItem>
+                  <SelectItem value="male">{t("genderMale")}</SelectItem>
+                  <SelectItem value="female">{t("genderFemale")}</SelectItem>
+                  <SelectItem value="other">{t("genderOther")}</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          />
+        </div>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="profile-fullName">{t("fullNameLabel")}</Label>
-        <Input id="profile-fullName" autoComplete="name" {...register("fullName")} />
+      <div className="flex flex-wrap items-center gap-4">
+        <Button type="submit" disabled={isSubmitting}>
+          {t("save")}
+        </Button>
+        <Link
+          href="/reset-password"
+          className="text-sm font-medium text-muted-foreground hover:text-foreground hover:underline"
+        >
+          {t("changePasswordCta")}
+        </Link>
       </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="profile-phone">{t("phoneLabel")}</Label>
-        <Controller
-          control={control}
-          name="phone"
-          render={({ field }) => (
-            <PhoneInput
-              id="profile-phone"
-              aria-invalid={!!errors.phone}
-              value={field.value}
-              onValueChange={field.onChange}
-            />
-          )}
-        />
-        {errors.phone && <p className="text-sm text-destructive">{tCommon("invalidPhone")}</p>}
-        <p className="text-xs text-muted-foreground">{t("phoneHint")}</p>
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="profile-preferredLanguage">{t("preferredLanguageLabel")}</Label>
-        <Controller
-          control={control}
-          name="preferredLanguage"
-          render={({ field }) => (
-            <Select value={field.value} onValueChange={field.onChange}>
-              <SelectTrigger id="profile-preferredLanguage" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="az">{tLocales("az")}</SelectItem>
-                <SelectItem value="ru">{tLocales("ru")}</SelectItem>
-                <SelectItem value="en">{tLocales("en")}</SelectItem>
-              </SelectContent>
-            </Select>
-          )}
-        />
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="profile-dateOfBirth">{t("dateOfBirthLabel")}</Label>
-        <Input id="profile-dateOfBirth" type="date" {...register("dateOfBirth")} />
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="profile-gender">{t("genderLabel")}</Label>
-        <Controller
-          control={control}
-          name="gender"
-          render={({ field }) => (
-            <Select value={field.value || "__unset__"} onValueChange={(v) => field.onChange(v === "__unset__" ? "" : v)}>
-              <SelectTrigger id="profile-gender" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="__unset__">{t("genderUnspecified")}</SelectItem>
-                <SelectItem value="male">{t("genderMale")}</SelectItem>
-                <SelectItem value="female">{t("genderFemale")}</SelectItem>
-                <SelectItem value="other">{t("genderOther")}</SelectItem>
-              </SelectContent>
-            </Select>
-          )}
-        />
-      </div>
-
-      <Button type="submit" disabled={isSubmitting} className="mt-2 self-start">
-        {t("save")}
-      </Button>
-
-      <Link href="/reset-password" className="text-sm font-medium text-foreground hover:underline">
-        {t("changePasswordCta")}
-      </Link>
     </form>
   );
 }

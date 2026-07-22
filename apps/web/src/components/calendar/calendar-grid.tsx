@@ -6,8 +6,45 @@ import { bookingRowSpan, rowCount } from "./grid";
 import { assignLanes } from "./layout";
 import { isoToBakuMinutes, minutesToLabel, ROW_MINUTES } from "./time";
 import type { CalendarBooking, CalendarCellTarget, CalendarColumn } from "./types";
+import { useNowBaku } from "./use-now";
 
 const ROW_HEIGHT_PX = 18;
+
+/**
+ * The saffron current-time line (§3): a 1.5px rule with a pulsing left dot,
+ * spanning every column whose `dateKey` is today (all columns in day view,
+ * today's single column in week view). Placed as a grid item on the row the
+ * current minute falls in, then nudged by the sub-row fraction, so it stays
+ * aligned with the ruler without measuring the auto-height header row.
+ */
+function NowLine({ columns, bounds }: { columns: CalendarColumn[]; bounds: DayBounds }) {
+  const now = useNowBaku();
+  if (!now) return null;
+  if (now.minutes < bounds.startMin || now.minutes >= bounds.endMin) return null;
+
+  const todayIndexes = columns
+    .map((column, index) => (column.dateKey === now.dateKey ? index : -1))
+    .filter((index) => index >= 0);
+  if (todayIndexes.length === 0) return null;
+
+  const rowIndex = Math.floor((now.minutes - bounds.startMin) / ROW_MINUTES);
+  const fraction = ((now.minutes - bounds.startMin) % ROW_MINUTES) / ROW_MINUTES;
+
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none relative z-[15] self-start"
+      style={{
+        gridColumn: `${Math.min(...todayIndexes) + 2} / ${Math.max(...todayIndexes) + 3}`,
+        gridRow: rowIndex + 2,
+        transform: `translateY(${(fraction * ROW_HEIGHT_PX).toFixed(2)}px)`,
+      }}
+    >
+      <div className="h-[1.5px] w-full bg-saffron" />
+      <span className="absolute top-1/2 -left-[3px] size-1.5 -translate-y-1/2 animate-saffron-pulse rounded-full bg-saffron" />
+    </div>
+  );
+}
 
 export interface CalendarGridProps {
   columns: CalendarColumn[];
@@ -75,7 +112,7 @@ export function CalendarGrid({
       {rowMinutes.map((minutes, rowIndex) => (
         <div
           key={`time-${minutes}`}
-          className="border-r border-border pr-1.5 text-right text-[10px] text-muted-foreground"
+          className="tnum border-r border-border pr-1.5 text-right text-[10px] font-medium text-muted-foreground"
           style={{ gridColumn: 1, gridRow: rowIndex + 2 }}
         >
           {minutes % 60 === 0 ? minutesToLabel(minutes) : ""}
@@ -139,6 +176,9 @@ export function CalendarGrid({
           );
         });
       })}
+
+      {/* Saffron current-time line (§3) */}
+      <NowLine columns={columns} bounds={bounds} />
     </div>
   );
 }

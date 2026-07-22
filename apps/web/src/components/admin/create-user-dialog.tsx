@@ -134,7 +134,7 @@ export function CreateUserDialog({ onCreated }: CreateUserDialogProps) {
               ))}
             </div>
             {roles.includes("ADMIN") && (
-              <p className="text-sm text-amber-600 dark:text-amber-400">{t("adminWarning")}</p>
+              <p className="text-sm font-medium text-status-pending">{t("adminWarning")}</p>
             )}
           </div>
 

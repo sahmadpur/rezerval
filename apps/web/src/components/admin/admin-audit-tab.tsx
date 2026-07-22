@@ -56,21 +56,25 @@ export function AdminAuditTab({ initialAudit }: AdminAuditTabProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold tracking-tight">{t("pageTitle")}</h1>
+      <h1 className="font-heading text-2xl font-semibold tracking-tight">{t("pageTitle")}</h1>
 
-      <form onSubmit={handleFilter} className="flex flex-wrap items-center gap-2">
+      {/* Compact filter toolbar */}
+      <form
+        onSubmit={handleFilter}
+        className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-2 shadow-xs"
+      >
         <Input
           value={action}
           onChange={(e) => setAction(e.target.value)}
           placeholder={t("actionFilterPlaceholder")}
-          className="w-56"
+          className="h-8 w-56"
           aria-label={t("actionFilterPlaceholder")}
         />
         <Input
           value={actor}
           onChange={(e) => setActor(e.target.value)}
           placeholder={t("actorFilterPlaceholder")}
-          className="w-56"
+          className="h-8 w-56"
           aria-label={t("actorFilterPlaceholder")}
         />
         <Button type="submit" size="sm" variant="outline" disabled={loading}>
@@ -81,34 +85,44 @@ export function AdminAuditTab({ initialAudit }: AdminAuditTabProps) {
       {data.items.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("columnCreatedAt")}</TableHead>
-              <TableHead>{t("columnActor")}</TableHead>
-              <TableHead>{t("columnAction")}</TableHead>
-              <TableHead>{t("columnTarget")}</TableHead>
-              <TableHead>{t("columnIp")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.items.map((row) => (
-              <TableRow key={row.id}>
-                <TableCell>{formatDdMmYyyyHm(row.createdAt)}</TableCell>
-                <TableCell>{row.actorEmail ?? row.actorId ?? t("systemActor")}</TableCell>
-                <TableCell>{row.action}</TableCell>
-                <TableCell>
-                  {row.targetType ? `${row.targetType}:${row.targetId ?? ""}` : "—"}
-                </TableCell>
-                <TableCell>{row.ip ?? "—"}</TableCell>
+        <div className="rounded-lg border bg-card shadow-xs">
+          <Table>
+            <TableHeader className="sticky top-0 z-10 bg-card">
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="tnum px-3">{t("columnCreatedAt")}</TableHead>
+                <TableHead className="px-3">{t("columnActor")}</TableHead>
+                <TableHead className="px-3">{t("columnAction")}</TableHead>
+                <TableHead className="px-3">{t("columnTarget")}</TableHead>
+                <TableHead className="px-3 text-right">{t("columnIp")}</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {data.items.map((row) => (
+                <TableRow key={row.id} className="h-11">
+                  <TableCell className="tnum px-3 text-muted-foreground">
+                    {formatDdMmYyyyHm(row.createdAt)}
+                  </TableCell>
+                  <TableCell className="px-3 font-medium">
+                    {row.actorEmail ?? row.actorId ?? t("systemActor")}
+                  </TableCell>
+                  <TableCell className="px-3 font-mono text-xs">{row.action}</TableCell>
+                  <TableCell className="max-w-56 truncate px-3 text-muted-foreground">
+                    {row.targetType ? `${row.targetType}:${row.targetId ?? ""}` : "—"}
+                  </TableCell>
+                  <TableCell className="tnum px-3 text-right text-muted-foreground">
+                    {row.ip ?? "—"}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       )}
 
       <div className="flex items-center justify-between gap-3">
-        <span className="text-sm text-muted-foreground">{t("pageIndicator", { page: data.page })}</span>
+        <span className="tnum text-sm text-muted-foreground">
+          {t("pageIndicator", { page: data.page })}
+        </span>
         <div className="flex gap-2">
           <Button
             size="sm"

@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-inter-tight);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -39,6 +39,10 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-saffron: var(--accent-saffron);
+  --color-status-pending: var(--status-pending);
+  --color-status-confirmed: var(--status-confirmed);
+  --color-status-completed: var(--status-completed);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -46,75 +50,115 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --animate-saffron-pulse: saffron-pulse 2.5s ease-in-out infinite;
+
+  @keyframes saffron-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
 }
 
+/*
+ * "Caspian" — ink-blue graphite neutrals, decisive cobalt for action, and a
+ * single reserved saffron signal for the next actionable moment in time.
+ * Light anchors: paper #F7F8FA, ink #10141B, cobalt #2E52E6, saffron #D98E1F.
+ * Dark ("Caspian night"): #0C0F15 / #12161F, lifted cobalt #6E8CFF, #E9A94A.
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: oklch(0.979 0.003 264.5);
+  --foreground: oklch(0.19 0.016 261.6);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.19 0.016 261.6);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --popover-foreground: oklch(0.19 0.016 261.6);
+  --primary: oklch(0.513 0.226 266.9);
+  --primary-foreground: oklch(0.979 0.003 264.5);
+  --secondary: oklch(0.955 0.006 264.5);
+  --secondary-foreground: oklch(0.19 0.016 261.6);
+  --muted: oklch(0.955 0.006 264.5);
+  --muted-foreground: oklch(0.501 0.024 261.7);
+  --accent: oklch(0.955 0.006 264.5);
+  --accent-foreground: oklch(0.19 0.016 261.6);
+  --destructive: oklch(0.581 0.191 25.4);
+  --border: oklch(0.921 0.009 264.5);
+  --input: oklch(0.921 0.009 264.5);
+  --ring: oklch(0.513 0.226 266.9 / 40%);
+  --accent-saffron: oklch(0.707 0.145 69.9);
+  --status-pending: oklch(0.64 0.131 75.7);
+  --status-confirmed: oklch(0.56 0.134 152.5);
+  --status-completed: oklch(0.531 0.068 267.7);
+  --chart-1: oklch(0.513 0.226 266.9);
+  --chart-2: oklch(0.707 0.145 69.9);
+  --chart-3: oklch(0.501 0.024 261.7);
+  --chart-4: oklch(0.694 0.135 269.9);
+  --chart-5: oklch(0.327 0.053 270.1);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.19 0.016 261.6);
+  --sidebar-primary: oklch(0.513 0.226 266.9);
+  --sidebar-primary-foreground: oklch(0.979 0.003 264.5);
+  --sidebar-accent: oklch(0.955 0.006 264.5);
+  --sidebar-accent-foreground: oklch(0.19 0.016 261.6);
+  --sidebar-border: oklch(0.921 0.009 264.5);
+  --sidebar-ring: oklch(0.513 0.226 266.9 / 40%);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: oklch(0.168 0.014 264.1);
+  --foreground: oklch(0.952 0.007 268.5);
+  --card: oklch(0.2 0.019 266);
+  --card-foreground: oklch(0.952 0.007 268.5);
+  --popover: oklch(0.2 0.019 266);
+  --popover-foreground: oklch(0.952 0.007 268.5);
+  --primary: oklch(0.672 0.173 270.2);
+  --primary-foreground: oklch(0.168 0.014 264.1);
+  --secondary: oklch(0.243 0.019 262.1);
+  --secondary-foreground: oklch(0.952 0.007 268.5);
+  --muted: oklch(0.243 0.019 262.1);
+  --muted-foreground: oklch(0.703 0.021 260.2);
+  --accent: oklch(0.243 0.019 262.1);
+  --accent-foreground: oklch(0.952 0.007 268.5);
+  --destructive: oklch(0.654 0.176 23.3);
+  --border: oklch(0.288 0.026 262.7);
+  --input: oklch(0.288 0.026 262.7);
+  --ring: oklch(0.672 0.173 270.2 / 50%);
+  --accent-saffron: oklch(0.778 0.133 74.1);
+  --status-pending: oklch(0.766 0.137 80.1);
+  --status-confirmed: oklch(0.735 0.136 159.3);
+  --status-completed: oklch(0.688 0.059 268);
+  --chart-1: oklch(0.672 0.173 270.2);
+  --chart-2: oklch(0.778 0.133 74.1);
+  --chart-3: oklch(0.703 0.021 260.2);
+  --chart-4: oklch(0.54 0.155 268.8);
+  --chart-5: oklch(0.858 0.035 269.3);
+  --sidebar: oklch(0.193 0.025 269.8);
+  --sidebar-foreground: oklch(0.952 0.007 268.5);
+  --sidebar-primary: oklch(0.672 0.173 270.2);
+  --sidebar-primary-foreground: oklch(0.168 0.014 264.1);
+  --sidebar-accent: oklch(0.243 0.019 262.1);
+  --sidebar-accent-foreground: oklch(0.952 0.007 268.5);
+  --sidebar-border: oklch(0.288 0.026 262.7);
+  --sidebar-ring: oklch(0.672 0.173 270.2 / 50%);
+}
+
+/* Time & money are typographic objects: tabular figures everywhere. */
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Legacy alias from the Nar & Ink pass (serif oldstyle ledger figures).
+ * Now resolves to the display face with tabular figures; pages still using
+ * it get restyled in later Caspian stages.
+ */
+@utility font-ledger {
+  font-family: var(--font-heading);
+  font-variant-numeric: tabular-nums;
 }
 
 @layer base {
@@ -126,5 +170,23 @@
   }
   html {
     @apply font-sans;
+  }
+  h1,
+  h2 {
+    @apply font-heading;
+    letter-spacing: -0.02em;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      /* Staggered load reveals use animation-delay + backwards fill; without
+       * zeroing the delay too, content would sit invisible for the delay. */
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

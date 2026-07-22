@@ -85,6 +85,10 @@ services:
       args:
         NEXT_PUBLIC_API_ORIGIN: ${NEXT_PUBLIC_API_ORIGIN:-http://localhost:3001}
     restart: unless-stopped
+    environment:
+      # SSR fetches must reach the api container by service name; the public
+      # origin (localhost:3001) resolves to the web container itself.
+      API_INTERNAL_ORIGIN: http://api:3001
     depends_on:
       api:
         condition: service_healthy

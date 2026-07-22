@@ -15,6 +15,11 @@ export function formatDdMmYyyyHHmm(iso: string): string {
   return format(toZonedTime(iso, BAKU_TZ), "dd.MM.yyyy HH:mm");
 }
 
+/** `dd.MM.yyyy` in Asia/Baku -- date line of the appointment card's ledger stub. */
+export function formatDdMmYyyy(iso: string): string {
+  return format(toZonedTime(iso, BAKU_TZ), "dd.MM.yyyy");
+}
+
 /** `dd.MM` -- compact day label for the reschedule date strip. */
 export function formatDdMm(iso: string): string {
   return format(toZonedTime(iso, BAKU_TZ), "dd.MM");

@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/table";
 import { ApiError, apiFetch } from "@/lib/api";
 import { formatDdMmYyyy } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 import { CreateUserDialog } from "./create-user-dialog";
 import type { AdminUserDto, AdminUserListResponse } from "./types";
@@ -94,19 +95,20 @@ export function AdminUsersTab({ initialUsers }: AdminUsersTabProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold tracking-tight">{t("pageTitle")}</h1>
+      <h1 className="font-heading text-2xl font-semibold tracking-tight">{t("pageTitle")}</h1>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Compact filter toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-2 shadow-xs">
         <form onSubmit={handleSearch} className="flex flex-wrap items-center gap-2">
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("searchPlaceholder")}
-            className="w-56"
+            className="h-8 w-56"
             aria-label={t("searchPlaceholder")}
           />
           <Select value={role || "__all__"} onValueChange={handleRoleChange}>
-            <SelectTrigger className="w-44">
+            <SelectTrigger className="h-8 w-44">
               <SelectValue placeholder={t("roleFilterLabel")} />
             </SelectTrigger>
             <SelectContent>
@@ -137,43 +139,62 @@ export function AdminUsersTab({ initialUsers }: AdminUsersTabProps) {
       {data.items.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("columnEmail")}</TableHead>
-              <TableHead>{t("columnFullName")}</TableHead>
-              <TableHead>{t("columnRoles")}</TableHead>
-              <TableHead>{t("columnStatus")}</TableHead>
-              <TableHead>{t("columnCreatedAt")}</TableHead>
-              <TableHead>{t("columnActions")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.items.map((user) => (
-              <TableRow key={user.id}>
-                <TableCell>{user.email}</TableCell>
-                <TableCell>{user.fullName}</TableCell>
-                <TableCell>{user.roles.map((r) => t(`role${r}`)).join(", ")}</TableCell>
-                <TableCell>{user.isDisabled ? t("statusDisabled") : t("statusActive")}</TableCell>
-                <TableCell>{formatDdMmYyyy(user.createdAt)}</TableCell>
-                <TableCell>
-                  <Button
-                    size="sm"
-                    variant={user.isDisabled ? "outline" : "destructive"}
-                    disabled={pendingId === user.id}
-                    onClick={() => toggleDisabled(user)}
-                  >
-                    {user.isDisabled ? t("enable") : t("disable")}
-                  </Button>
-                </TableCell>
+        <div className="rounded-lg border bg-card shadow-xs">
+          <Table>
+            <TableHeader className="sticky top-0 z-10 bg-card">
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="px-3">{t("columnEmail")}</TableHead>
+                <TableHead className="px-3">{t("columnFullName")}</TableHead>
+                <TableHead className="px-3">{t("columnRoles")}</TableHead>
+                <TableHead className="px-3">{t("columnStatus")}</TableHead>
+                <TableHead className="tnum px-3 text-right">{t("columnCreatedAt")}</TableHead>
+                <TableHead className="px-3 text-right">{t("columnActions")}</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {data.items.map((user) => (
+                <TableRow key={user.id} className="h-11">
+                  <TableCell className="px-3 font-medium">{user.email}</TableCell>
+                  <TableCell className="px-3">{user.fullName}</TableCell>
+                  <TableCell className="px-3 text-muted-foreground">
+                    {user.roles.map((r) => t(`role${r}`)).join(", ")}
+                  </TableCell>
+                  <TableCell className="px-3">
+                    <span
+                      className={cn(
+                        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
+                        user.isDisabled
+                          ? "bg-muted text-muted-foreground"
+                          : "bg-status-confirmed/15 text-status-confirmed",
+                      )}
+                    >
+                      {user.isDisabled ? t("statusDisabled") : t("statusActive")}
+                    </span>
+                  </TableCell>
+                  <TableCell className="tnum px-3 text-right">
+                    {formatDdMmYyyy(user.createdAt)}
+                  </TableCell>
+                  <TableCell className="px-3 text-right">
+                    <Button
+                      size="sm"
+                      variant={user.isDisabled ? "outline" : "destructive"}
+                      disabled={pendingId === user.id}
+                      onClick={() => toggleDisabled(user)}
+                    >
+                      {user.isDisabled ? t("enable") : t("disable")}
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       )}
 
       <div className="flex items-center justify-between gap-3">
-        <span className="text-sm text-muted-foreground">{t("pageIndicator", { page: data.page })}</span>
+        <span className="tnum text-sm text-muted-foreground">
+          {t("pageIndicator", { page: data.page })}
+        </span>
         <div className="flex gap-2">
           <Button
             size="sm"

@@ -11,24 +11,34 @@ import {
   type AvailabilitySlot,
   type SlotsResponse,
 } from "@/lib/public-types";
+import { cn } from "@/lib/utils";
 
 export interface SlotButtonProps {
   slot: AvailabilitySlot;
   selected?: boolean;
+  /** §3 signature: the earliest open slot gets a saffron outline + dot. */
+  nextAvailable?: boolean;
   onSelect: (slot: AvailabilitySlot) => void;
 }
 
 /** A single `HH:mm` (Asia/Baku) slot button -- factored out of the grid so
- * the SLOT_TAKEN "alternatives" list can render identical buttons. */
-export function SlotButton({ slot, selected = false, onSelect }: SlotButtonProps) {
+ * the SLOT_TAKEN "alternatives" list can render identical buttons. Stays a
+ * real `<button>` whose accessible text is exactly `HH:MM` (hard e2e
+ * contract) -- the saffron next-available dot is aria-hidden. */
+export function SlotButton({ slot, selected = false, nextAvailable = false, onSelect }: SlotButtonProps) {
+  const marked = nextAvailable && !selected;
   return (
     <Button
       type="button"
       variant={selected ? "default" : "outline"}
       size="sm"
-      className="h-9 w-full"
+      className={cn(
+        "font-heading tnum h-9 w-full text-sm font-medium",
+        marked && "border-saffron ring-1 ring-saffron/60 hover:border-saffron",
+      )}
       onClick={() => onSelect(slot)}
     >
+      {marked && <span className="size-1.5 shrink-0 rounded-full bg-saffron" aria-hidden />}
       {formatTimeHHmm(slot.startsAtIso)}
     </Button>
   );
@@ -53,13 +63,26 @@ type FetchState =
   | { status: "notAccepting" }
   | { status: "ready"; slots: AvailabilitySlot[] };
 
+/** Daypart buckets (§4.5): Morning < 12:00 ≤ Afternoon < 17:00 ≤ Evening,
+ * by Asia/Baku wall-clock hour. Keys live under `public.booking`. */
+const DAYPARTS = [
+  { key: "daypartMorning", fromHour: 0, toHour: 12 },
+  { key: "daypartAfternoon", fromHour: 12, toHour: 17 },
+  { key: "daypartEvening", fromHour: 17, toHour: 24 },
+] as const;
+
+function bakuHour(iso: string): number {
+  return Number(formatTimeHHmm(iso).slice(0, 2));
+}
+
 /**
  * Self-contained, reusable slot picker: fetches `GET
  * /public/businesses/:slug/slots?serviceId=&date=&staffId=` itself whenever
  * its props change and renders the results as tappable `HH:mm` (Asia/Baku)
- * buttons. Deliberately owns its own fetch (rather than taking slots as a
- * prop) so a future consumer -- e.g. the customer reschedule flow -- can
- * drop it in with just `slug`/`serviceId`/`date`/`staffId`/`onSelect`.
+ * buttons grouped Morning/Afternoon/Evening. Deliberately owns its own
+ * fetch (rather than taking slots as a prop) so a future consumer -- e.g.
+ * the customer reschedule flow -- can drop it in with just
+ * `slug`/`serviceId`/`date`/`staffId`/`onSelect`.
  *
  * Handles both `GET .../slots` response shapes: a plain array of slots, or
  * `{ acceptingBookings: false, slots: [] }` when the business isn't ACTIVE.
@@ -130,15 +153,40 @@ export function SlotGrid({
     return <p className="text-sm text-muted-foreground">{t("noSlots")}</p>;
   }
 
+  // Earliest open slot = the day's "next available" moment (§3). ISO
+  // timestamps in one shared format compare lexicographically.
+  const earliestSlot = state.slots.reduce(
+    (min, slot) => (slot.startsAtIso < min.startsAtIso ? slot : min),
+    state.slots[0],
+  );
+
+  const groups = DAYPARTS.map(({ key, fromHour, toHour }) => ({
+    key,
+    slots: state.slots.filter((slot) => {
+      const hour = bakuHour(slot.startsAtIso);
+      return hour >= fromHour && hour < toHour;
+    }),
+  })).filter((group) => group.slots.length > 0);
+
   return (
-    <div className={`grid grid-cols-3 gap-2 sm:grid-cols-4 ${className ?? ""}`}>
-      {state.slots.map((slot) => (
-        <SlotButton
-          key={`${slot.startsAtIso}-${slot.staffId ?? "any"}`}
-          slot={slot}
-          selected={slot.startsAtIso === selectedStartsAtIso}
-          onSelect={onSelect}
-        />
+    <div className={cn("flex flex-col gap-4", className)}>
+      {groups.map((group) => (
+        <div key={group.key} className="flex flex-col gap-2">
+          <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+            {t(group.key)}
+          </p>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {group.slots.map((slot) => (
+              <SlotButton
+                key={`${slot.startsAtIso}-${slot.staffId ?? "any"}`}
+                slot={slot}
+                selected={slot.startsAtIso === selectedStartsAtIso}
+                nextAvailable={slot === earliestSlot}
+                onSelect={onSelect}
+              />
+            ))}
+          </div>
+        </div>
       ))}
     </div>
   );

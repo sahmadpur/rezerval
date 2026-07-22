@@ -28,8 +28,13 @@ import type {
   BusinessProfile,
   SlotTakenDetails,
 } from "@/lib/public-types";
+import { cn } from "@/lib/utils";
 
 type Step = "service" | "staff" | "date" | "confirm" | "success";
+
+/** Wizard sequence for the numbered progress (§4.5); "success" replaces the
+ * whole layout and has no progress entry. */
+const STEP_ORDER = ["service", "staff", "date", "confirm"] as const;
 
 export interface BookingWizardProps {
   slug: string;
@@ -47,6 +52,73 @@ function deriveInitialStep(selection: BookingSelection, business: BusinessProfil
   if (!staffChosen) return "staff";
   if (selection.startsAtIso) return "confirm";
   return "date";
+}
+
+/** Numbered step progress (1 Service · 2 Staff · 3 Time · 4 Confirm):
+ * current = solid cobalt, done = tinted cobalt with a check, upcoming =
+ * muted. Plain list semantics -- the step *headings* (h2) stay the e2e
+ * anchors; this is orientation chrome. */
+function StepProgress({ current }: { current: number }) {
+  const t = useTranslations("public.booking");
+  const labels = [
+    t("progressService"),
+    t("progressStaff"),
+    t("progressTime"),
+    t("progressConfirm"),
+  ];
+
+  return (
+    <ol aria-label={t("progressLabel")} className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      {labels.map((label, index) => {
+        const done = index < current;
+        const active = index === current;
+        return (
+          <li
+            key={label}
+            aria-current={active ? "step" : undefined}
+            className="flex items-center gap-3"
+          >
+            <span className="flex items-center gap-2">
+              <span
+                className={cn(
+                  "tnum flex size-6 items-center justify-center rounded-full text-xs font-medium",
+                  active && "bg-primary text-primary-foreground",
+                  done && "bg-primary/15 text-primary",
+                  !active && !done && "bg-muted text-muted-foreground",
+                )}
+              >
+                {done ? (
+                  <svg viewBox="0 0 12 12" className="size-3" fill="none" aria-hidden>
+                    <path
+                      d="M2.5 6.5 5 8.75 9.5 3.5"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                ) : (
+                  index + 1
+                )}
+              </span>
+              <span
+                className={cn(
+                  "text-xs font-medium",
+                  active ? "text-foreground" : "text-muted-foreground",
+                  !active && "hidden sm:inline",
+                )}
+              >
+                {label}
+              </span>
+            </span>
+            {index < labels.length - 1 && (
+              <span className="hidden h-px w-6 bg-border sm:block" aria-hidden />
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
 }
 
 export function BookingWizard({ slug, business, initialServiceId }: BookingWizardProps) {
@@ -82,6 +154,7 @@ export function BookingWizard({ slug, business, initialServiceId }: BookingWizar
 
   const service = business.services.find((s) => s.id === selection.serviceId) ?? null;
   const staff = selection.staffId ? business.staff.find((m) => m.id === selection.staffId) ?? null : null;
+  const staffChosen = selection.anyStaff || !!selection.staffId;
   const date = selection.date ?? nextBakuDates(1)[0];
 
   function selectService(serviceId: string) {
@@ -191,7 +264,7 @@ export function BookingWizard({ slug, business, initialServiceId }: BookingWizar
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 px-4 py-10">
         <Card>
           <CardContent className="flex flex-col gap-3 py-6">
-            <h1 className="text-lg font-semibold">{t("successTitle")}</h1>
+            <h1 className="font-heading text-xl font-semibold tracking-tight">{t("successTitle")}</h1>
             <p className="text-sm text-muted-foreground">{t("successDescription")}</p>
             <dl className="flex flex-col gap-1 text-sm">
               <div className="flex justify-between">
@@ -200,21 +273,23 @@ export function BookingWizard({ slug, business, initialServiceId }: BookingWizar
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">{t("summaryDate")}</dt>
-                <dd>{formatDdMmYyyy(bookingResult.startsAtIso)}</dd>
+                <dd className="tnum font-medium">{formatDdMmYyyy(bookingResult.startsAtIso)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">{t("summaryTime")}</dt>
-                <dd>{formatTimeHHmm(bookingResult.startsAtIso)}</dd>
+                <dd className="font-heading tnum font-medium">
+                  {formatTimeHHmm(bookingResult.startsAtIso)}
+                </dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">{t("summaryPrice")}</dt>
-                <dd>{formatAzn(bookingResult.priceAzn)}</dd>
+                <dd className="tnum font-medium">{formatAzn(bookingResult.priceAzn)}</dd>
               </div>
             </dl>
             <div className="mt-2 flex flex-col gap-2">
               <Link
                 href="/appointments"
-                className="text-center text-sm font-medium text-foreground hover:underline"
+                className="text-center text-sm font-medium text-primary hover:underline"
               >
                 {t("viewAppointmentsCta")}
               </Link>
@@ -232,155 +307,229 @@ export function BookingWizard({ slug, business, initialServiceId }: BookingWizar
   }
 
   const finValid = !finRequired || finSchema.safeParse(fin).success;
+  const currentStepIndex = STEP_ORDER.indexOf(step as (typeof STEP_ORDER)[number]);
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-8">
-      <h1 className="text-xl font-semibold tracking-tight">{business.publicName}</h1>
+    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8">
+      <StepProgress current={currentStepIndex} />
 
-      {step === "service" && (
-        <div className="flex flex-col gap-3">
-          <h2 className="text-base font-medium">{t("stepServiceTitle")}</h2>
-          {business.services.map((s) => (
-            <Card key={s.id}>
-              <CardContent className="flex items-center justify-between gap-3 py-4">
-                <div>
-                  <p className="font-medium">{s.name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {tBusinessPage("durationValue", { minutes: s.durationMin })} &middot;{" "}
-                    {formatAzn(s.priceAzn)}
-                  </p>
+      <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10">
+        {/*
+         * Summary rail (§4.5): business name + selections accumulating as
+         * chosen, running price in tabular figures. One DOM node -- a
+         * compact top strip on mobile, a sticky left rail on desktop.
+         */}
+        <aside className="flex flex-col gap-1.5 rounded-xl bg-card p-4 text-sm ring-1 ring-foreground/10 lg:sticky lg:top-20 lg:p-5">
+          <h1 className="font-heading text-base font-semibold tracking-tight lg:text-lg">
+            {business.publicName}
+          </h1>
+          {(service || staffChosen || selection.startsAtIso) && (
+            <dl className="mt-1 flex flex-col gap-1">
+              {service && (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted-foreground">{t("summaryService")}</dt>
+                  <dd className="text-right font-medium">{service.name}</dd>
                 </div>
-                <Button type="button" size="sm" onClick={() => selectService(s.id)}>
-                  {tCommon("continue")}
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
-
-      {step === "staff" && service && (
-        <div className="flex flex-col gap-3">
-          <h2 className="text-base font-medium">{t("stepStaffTitle")}</h2>
-          <Button type="button" variant="outline" className="justify-start" onClick={() => selectStaff(undefined)}>
-            {t("anyStaff")}
-          </Button>
-          {business.staff.map((member) => (
-            <Button
-              key={member.id}
-              type="button"
-              variant="outline"
-              className="justify-start"
-              onClick={() => selectStaff(member.id)}
-            >
-              {member.name}
-            </Button>
-          ))}
-          <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => setStep("service")}>
-            {tCommon("back")}
-          </Button>
-        </div>
-      )}
-
-      {step === "date" && service && (
-        <div className="flex flex-col gap-4">
-          <h2 className="text-base font-medium">{t("stepDateTitle")}</h2>
-          <DateStrip selected={date} onSelect={selectDate} />
-          <SlotGrid
-            slug={slug}
-            serviceId={service.id}
-            date={date}
-            staffId={selection.staffId}
-            selectedStartsAtIso={selection.startsAtIso}
-            onSelect={selectSlot}
-          />
-          <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => setStep("staff")}>
-            {tCommon("back")}
-          </Button>
-        </div>
-      )}
-
-      {step === "confirm" && service && (
-        <div className="flex flex-col gap-4">
-          <h2 className="text-base font-medium">{t("stepConfirmTitle")}</h2>
-          {selection.startsAtIso && (
-            <Card>
-              <CardContent className="flex flex-col gap-2 py-4 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{t("summaryService")}</span>
-                  <span>{service.name}</span>
+              )}
+              {staffChosen && (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted-foreground">{t("summaryStaff")}</dt>
+                  <dd className="text-right font-medium">{staff ? staff.name : t("anyStaff")}</dd>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{t("summaryStaff")}</span>
-                  <span>{staff ? staff.name : t("anyStaff")}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{t("summaryDate")}</span>
-                  <span>{formatDdMmYyyy(selection.startsAtIso)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{t("summaryTime")}</span>
-                  <span>{formatTimeHHmm(selection.startsAtIso)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{t("summaryPrice")}</span>
-                  <span>{formatAzn(service.priceAzn)}</span>
-                </div>
-              </CardContent>
-            </Card>
+              )}
+              {selection.startsAtIso && (
+                <>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-muted-foreground">{t("summaryDate")}</dt>
+                    <dd className="tnum text-right font-medium">
+                      {formatDdMmYyyy(selection.startsAtIso)}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-muted-foreground">{t("summaryTime")}</dt>
+                    <dd className="font-heading tnum text-right font-medium">
+                      {formatTimeHHmm(selection.startsAtIso)}
+                    </dd>
+                  </div>
+                </>
+              )}
+            </dl>
           )}
+          {service && (
+            <div className="mt-2 flex items-baseline justify-between gap-3 border-t pt-2.5">
+              <span className="text-muted-foreground">{t("summaryPrice")}</span>
+              <span className="font-heading tnum font-semibold">{formatAzn(service.priceAzn)}</span>
+            </div>
+          )}
+        </aside>
 
-          {alternatives && (
-            <div className="flex flex-col gap-2">
-              <p className="text-sm text-muted-foreground">{t("alternativesTitle")}</p>
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                {alternatives.map((slot) => (
-                  <SlotButton
-                    key={`${slot.startsAtIso}-${slot.staffId ?? "any"}`}
-                    slot={slot}
-                    onSelect={selectAlternative}
-                  />
+        <div className="flex flex-col gap-4">
+          {step === "service" && (
+            <div className="flex flex-col gap-3">
+              <h2 className="font-heading text-lg font-semibold tracking-tight">
+                {t("stepServiceTitle")}
+              </h2>
+              <div className="divide-y overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
+                {business.services.map((s) => (
+                  <div
+                    key={s.id}
+                    className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-muted/40"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-heading font-medium">{s.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {tBusinessPage("durationValue", { minutes: s.durationMin })}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-4">
+                      <span className="tnum text-sm font-medium">{formatAzn(s.priceAzn)}</span>
+                      <Button type="button" size="sm" onClick={() => selectService(s.id)}>
+                        {tCommon("continue")}
+                      </Button>
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>
           )}
 
-          {finRequired && (
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="booking-fin">{t("finLabel")}</Label>
-              <Input
-                id="booking-fin"
-                placeholder={t("finPlaceholder")}
-                value={fin}
-                onChange={(e) => setFin(e.target.value.toUpperCase())}
-                aria-invalid={!finValid}
-              />
-              <p className="text-sm text-muted-foreground">{t("finHint")}</p>
-              {!finValid && fin.length > 0 && (
-                <p className="text-sm text-destructive">{t("invalidFin")}</p>
-              )}
+          {step === "staff" && service && (
+            <div className="flex flex-col gap-3">
+              <h2 className="font-heading text-lg font-semibold tracking-tight">
+                {t("stepStaffTitle")}
+              </h2>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-10 justify-start"
+                onClick={() => selectStaff(undefined)}
+              >
+                {t("anyStaff")}
+              </Button>
+              {business.staff.map((member) => (
+                <Button
+                  key={member.id}
+                  type="button"
+                  variant="outline"
+                  className="h-10 justify-start"
+                  onClick={() => selectStaff(member.id)}
+                >
+                  {member.name}
+                </Button>
+              ))}
+              <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => setStep("service")}>
+                {tCommon("back")}
+              </Button>
             </div>
           )}
 
-          <div className="flex flex-col gap-2">
-            <Button
-              type="button"
-              disabled={
-                submitting ||
-                !selection.startsAtIso ||
-                !finValid ||
-                (finRequired && fin.length === 0)
-              }
-              onClick={handleConfirm}
-            >
-              {t("confirmCta")}
-            </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setStep("date")}>
-              {t("changeSlotCta")}
-            </Button>
-          </div>
+          {step === "date" && service && (
+            <div className="flex flex-col gap-4">
+              <h2 className="font-heading text-lg font-semibold tracking-tight">
+                {t("stepDateTitle")}
+              </h2>
+              <DateStrip selected={date} onSelect={selectDate} />
+              <SlotGrid
+                slug={slug}
+                serviceId={service.id}
+                date={date}
+                staffId={selection.staffId}
+                selectedStartsAtIso={selection.startsAtIso}
+                onSelect={selectSlot}
+              />
+              <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => setStep("staff")}>
+                {tCommon("back")}
+              </Button>
+            </div>
+          )}
+
+          {step === "confirm" && service && (
+            <div className="flex flex-col gap-4">
+              <h2 className="font-heading text-lg font-semibold tracking-tight">
+                {t("stepConfirmTitle")}
+              </h2>
+              {selection.startsAtIso && (
+                <Card>
+                  <CardContent className="flex flex-col gap-2 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">{t("summaryService")}</span>
+                      <span className="font-medium">{service.name}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">{t("summaryStaff")}</span>
+                      <span className="font-medium">{staff ? staff.name : t("anyStaff")}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">{t("summaryDate")}</span>
+                      <span className="tnum font-medium">{formatDdMmYyyy(selection.startsAtIso)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">{t("summaryTime")}</span>
+                      <span className="font-heading tnum font-medium">
+                        {formatTimeHHmm(selection.startsAtIso)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between border-t pt-2">
+                      <span className="text-muted-foreground">{t("summaryPrice")}</span>
+                      <span className="tnum font-semibold">{formatAzn(service.priceAzn)}</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {alternatives && (
+                <div className="flex flex-col gap-2">
+                  <p className="text-sm text-muted-foreground">{t("alternativesTitle")}</p>
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                    {alternatives.map((slot) => (
+                      <SlotButton
+                        key={`${slot.startsAtIso}-${slot.staffId ?? "any"}`}
+                        slot={slot}
+                        onSelect={selectAlternative}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {finRequired && (
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="booking-fin">{t("finLabel")}</Label>
+                  <Input
+                    id="booking-fin"
+                    placeholder={t("finPlaceholder")}
+                    value={fin}
+                    onChange={(e) => setFin(e.target.value.toUpperCase())}
+                    aria-invalid={!finValid}
+                  />
+                  <p className="text-sm text-muted-foreground">{t("finHint")}</p>
+                  {!finValid && fin.length > 0 && (
+                    <p className="text-sm text-destructive">{t("invalidFin")}</p>
+                  )}
+                </div>
+              )}
+
+              <div className="flex flex-col gap-2 sm:max-w-xs">
+                <Button
+                  type="button"
+                  disabled={
+                    submitting ||
+                    !selection.startsAtIso ||
+                    !finValid ||
+                    (finRequired && fin.length === 0)
+                  }
+                  onClick={handleConfirm}
+                >
+                  {t("confirmCta")}
+                </Button>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setStep("date")}>
+                  {t("changeSlotCta")}
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
-      )}
+      </div>
 
       <AuthModal
         open={authModalOpen}

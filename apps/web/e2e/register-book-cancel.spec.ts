@@ -48,8 +48,11 @@ test("customer registers, books the demo business, sees it in appointments, and 
   });
 
   await test.step("book the first available slot", async () => {
-    // Preselects the service (skips straight to the "staff" step).
-    await page.getByRole("link", { name: "Rezervasiya et" }).first().click();
+    // Preselects the service (skips straight to the "staff" step). The
+    // Caspian profile header/sticky CTA also expose generic "Rezervasiya
+    // et" links (wizard opens on the service step) -- scope to the
+    // services section to keep the per-service deep link this step needs.
+    await page.locator("#services").getByRole("link", { name: "Rezervasiya et" }).first().click();
     await expect(page).toHaveURL(/\/az\/b\/demo-barbershop\/book/);
 
     await page.getByRole("button", { name: "İstənilən işçi" }).click();
@@ -59,7 +62,7 @@ test("customer registers, books the demo business, sees it in appointments, and 
     // inside the 2-hour cancellation window depending on what time the
     // suite happens to run, and this spec needs to cancel successfully.
     // Also skips Sundays, the demo business's one closed day.
-    const dateButtons = page.locator("main button").filter({ hasText: /^\d{2}\.\d{2}$/ });
+    const dateButtons = page.locator('main button[data-testid^="date-cell-"]');
     const dateCount = await dateButtons.count();
     let slotButton = page.getByRole("button", { name: /^\d{2}:\d{2}$/ }).first();
     let found = false;

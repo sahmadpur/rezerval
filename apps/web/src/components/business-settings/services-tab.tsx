@@ -136,7 +136,7 @@ export function ServicesTab({ services, onServicesChange }: ServicesTabProps) {
                   </span>
                 )}
               </CardTitle>
-              <p className="text-sm text-muted-foreground">
+              <p className="tnum text-sm text-muted-foreground">
                 {t("durationValue", { minutes: service.durationMin })}
                 {" · "}
                 {t("priceValue", { price: service.priceAzn.toFixed(2) })}

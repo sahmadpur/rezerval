@@ -27,14 +27,19 @@ export function PlanCard({ subscription, onSubscriptionChange }: PlanCardProps) 
       : null;
 
   return (
-    <Card>
+    <Card className="border-primary/50 shadow-xs">
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center justify-between gap-2">
-          <span>{t("title")}</span>
+          <span className="flex items-center gap-2">
+            {t("title")}
+            <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+              {t("currentChip")}
+            </span>
+          </span>
           <StatusBadge kind="subscription" status={subscription.status} />
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          {subscription.plan} — {price}
+          {subscription.plan} — <span className="tnum">{price}</span>
         </p>
       </CardHeader>
       <CardContent className="flex flex-col items-start gap-3">

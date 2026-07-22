@@ -43,6 +43,7 @@ export function RegisterCodeStep({
           inputMode="numeric"
           autoComplete="one-time-code"
           placeholder={t("codePlaceholder")}
+          className="font-mono tracking-[0.25em]"
           aria-invalid={!!errors.code}
           {...register("code")}
         />
@@ -52,7 +53,13 @@ export function RegisterCodeStep({
         {t("verifyCode")}
       </Button>
       {onResend && (
-        <Button type="button" variant="ghost" disabled={busy} onClick={() => onResend()} className="h-9 w-full">
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={busy}
+          onClick={() => onResend()}
+          className="h-9 w-full"
+        >
           {t("resendCode")}
         </Button>
       )}

@@ -171,13 +171,13 @@ export function BusinessRegisterWizard() {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-8">
       <div className="flex flex-col gap-3">
-        <h1 className="text-xl font-semibold tracking-tight">{t("pageTitle")}</h1>
+        <h1 className="font-heading text-2xl font-semibold tracking-tight">{t("pageTitle")}</h1>
         <WizardProgress currentStep={step} />
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>{t(`${step}.title`)}</CardTitle>
+          <CardTitle className="font-heading">{t(`${step}.title`)}</CardTitle>
           <CardDescription>{t(`${step}.description`)}</CardDescription>
         </CardHeader>
         <CardContent className="py-4">

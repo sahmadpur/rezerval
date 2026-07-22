@@ -74,6 +74,11 @@ export function normalizeBookings(raw: unknown): CalendarBooking[] {
   return result;
 }
 
+/** Whether `status` is one of the two cancelled states (stone + line-through treatment). */
+export function isCancelled(status: BookingStatus): boolean {
+  return status === "CANCELLED_BY_CUSTOMER" || status === "CANCELLED_BY_BUSINESS";
+}
+
 /** The name to show on a booking card / action sheet: customer first, walk-in second. */
 export function displayName(booking: CalendarBooking): string {
   return booking.customerName ?? booking.walkInName ?? "";

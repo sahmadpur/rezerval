@@ -1,9 +1,12 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { ShellActions } from "@/components/layout/shell-actions";
+import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api";
 import { formatDdMmYyyy } from "@/lib/format";
 
@@ -29,6 +32,8 @@ import {
   addBakuDays,
   bakuMidnightUtc,
   cellToIso,
+  isoToBakuMinutes,
+  snapToRow,
   startOfBakuWeek,
   todayBakuDateKey,
 } from "./time";
@@ -214,6 +219,23 @@ export function CalendarShell({ services, staff, dayBounds }: CalendarShellProps
 
   // --- Walk-in dialog ---
 
+  /**
+   * Topbar walk-in CTA (§4.9): opens the same dialog as clicking an empty
+   * cell, targeting the viewed date -- snapped to the current time when
+   * that date is today, the day's opening row otherwise.
+   */
+  function handleWalkInCta() {
+    const minutes =
+      dateKey === todayBakuDateKey()
+        ? snapToRow(
+            isoToBakuMinutes(new Date().toISOString()),
+            dayBounds.startMin,
+            dayBounds.endMin,
+          )
+        : dayBounds.startMin;
+    setWalkInTarget({ dateKey, minutes });
+  }
+
   async function handleWalkInSubmit(payload: WalkInPayload) {
     setWalkInBusy(true);
     try {
@@ -242,7 +264,15 @@ export function CalendarShell({ services, staff, dayBounds }: CalendarShellProps
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
+      <ShellActions>
+        <Button size="sm" onClick={handleWalkInCta}>
+          <Plus className="size-4" aria-hidden />
+          {t("walkInCta")}
+        </Button>
+      </ShellActions>
+
+      {/* The shell topbar already displays this title — keep the h1 for a11y/e2e. */}
+      <h1 className="sr-only">{t("title")}</h1>
 
       <CalendarToolbar
         view={view}

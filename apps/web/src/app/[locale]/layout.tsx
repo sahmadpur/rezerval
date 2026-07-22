@@ -1,19 +1,32 @@
 import { BRAND_NAME } from "@rezerval/shared";
 import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Inter, Inter_Tight } from "next/font/google";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
-import { Header } from "@/components/header";
+import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { routing } from "@/i18n/routing";
 
 import "../globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin", "latin-ext", "cyrillic"],
+});
+
+/*
+ * Display face. The Caspian spec asks for Onest, but its Google Fonts files
+ * do not ship the Azerbaijani schwa (ə U+0259 / Ə U+018F — verified against
+ * the served woff2 cmaps), which fails the §2 coverage gate. Inter Tight is
+ * the spec's sanctioned substitute and covers latin-ext + cyrillic fully.
+ */
+const interTight = Inter_Tight({
+  variable: "--font-inter-tight",
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  weight: "variable",
+  fallback: ["Inter", "system-ui", "sans-serif"],
 });
 
 const geistMono = Geist_Mono({
@@ -48,14 +61,16 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${interTight.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
-        <NextIntlClientProvider locale={locale} messages={messages}>
-          <Header />
-          <main className="flex flex-1 flex-col">{children}</main>
-          <Toaster />
-        </NextIntlClientProvider>
+        <ThemeProvider>
+          <NextIntlClientProvider locale={locale} messages={messages}>
+            {children}
+            <Toaster />
+          </NextIntlClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

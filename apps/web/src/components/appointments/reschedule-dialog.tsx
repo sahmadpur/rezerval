@@ -188,22 +188,22 @@ function RescheduleDialogBody({ booking, businessSlug, onRescheduled, onClose }:
               onClick={() => handleSelectDate(date)}
               aria-pressed={isSelected}
               className={cn(
-                "flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg border text-xs",
+                "flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg border text-xs transition-colors",
                 isSelected
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border hover:bg-muted",
               )}
             >
-              {formatDdMm(date.toISOString())}
+              <span className="font-heading tnum font-medium">
+                {formatDdMm(date.toISOString())}
+              </span>
             </button>
           );
         })}
       </div>
 
       <div className="flex flex-col gap-2">
-        {alternatives && (
-          <p className="text-sm font-medium">{t("alternativesTitle")}</p>
-        )}
+        {alternatives && <p className="text-sm font-medium">{t("alternativesTitle")}</p>}
         {loadingSlots ? (
           <p className="text-sm text-muted-foreground">{t("loadingSlots")}</p>
         ) : displaySlots.length === 0 ? (
@@ -218,7 +218,7 @@ function RescheduleDialogBody({ booking, businessSlug, onRescheduled, onClose }:
                 variant={selectedSlot?.startsAtIso === slot.startsAtIso ? "default" : "outline"}
                 onClick={() => setSelectedSlot(slot)}
               >
-                {formatHHmm(slot.startsAtIso)}
+                <span className="tnum font-medium">{formatHHmm(slot.startsAtIso)}</span>
               </Button>
             ))}
           </div>

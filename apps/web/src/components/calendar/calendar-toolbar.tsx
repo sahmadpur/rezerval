@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,12 @@ export interface CalendarToolbarProps {
   onShowCancelledChange: (value: boolean) => void;
 }
 
+/**
+ * Slim calendar toolbar row (§4.9): date nav + "Today" on the left with the
+ * tnum range label, cancelled toggle + segmented Day/Week control on the
+ * right. The walk-in CTA lives in the app-shell topbar (see
+ * `CalendarShell`'s `ShellActions` usage), not here.
+ */
 export function CalendarToolbar({
   view,
   onViewChange,
@@ -35,16 +42,18 @@ export function CalendarToolbar({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-2">
-        <Button size="sm" variant="outline" onClick={onPrev} aria-label={t("prev")}>
-          ‹
-        </Button>
-        <Button size="sm" variant="outline" onClick={onToday}>
-          {t("today")}
-        </Button>
-        <Button size="sm" variant="outline" onClick={onNext} aria-label={t("next")}>
-          ›
-        </Button>
-        <span className="ml-2 text-sm font-medium">{rangeLabel}</span>
+        <div className="flex items-center gap-1">
+          <Button size="icon-sm" variant="outline" onClick={onPrev} aria-label={t("prev")}>
+            <ChevronLeft className="size-4" aria-hidden />
+          </Button>
+          <Button size="sm" variant="outline" onClick={onToday}>
+            {t("today")}
+          </Button>
+          <Button size="icon-sm" variant="outline" onClick={onNext} aria-label={t("next")}>
+            <ChevronRight className="size-4" aria-hidden />
+          </Button>
+        </div>
+        <span className="tnum ml-1 font-heading text-sm font-medium">{rangeLabel}</span>
       </div>
 
       <div className="flex items-center gap-3">
@@ -56,12 +65,15 @@ export function CalendarToolbar({
           {t("showCancelled")}
         </label>
 
-        <div className="flex overflow-hidden rounded-lg border border-border">
+        <div className="flex overflow-hidden rounded-md border border-border p-0.5">
           <button
             type="button"
+            aria-pressed={view === "day"}
             className={cn(
-              "px-3 py-1 text-sm",
-              view === "day" ? "bg-primary text-primary-foreground" : "bg-background",
+              "rounded-[5px] px-3 py-1 text-sm font-medium transition-colors",
+              view === "day"
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:text-foreground",
             )}
             onClick={() => onViewChange("day")}
           >
@@ -69,9 +81,12 @@ export function CalendarToolbar({
           </button>
           <button
             type="button"
+            aria-pressed={view === "week"}
             className={cn(
-              "px-3 py-1 text-sm",
-              view === "week" ? "bg-primary text-primary-foreground" : "bg-background",
+              "rounded-[5px] px-3 py-1 text-sm font-medium transition-colors",
+              view === "week"
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:text-foreground",
             )}
             onClick={() => onViewChange("week")}
           >

@@ -28,15 +28,17 @@ test.describe("locale", () => {
     // name -- e.g. viewed from `az`, the switch-to-Russian option reads
     // "Rus" (Azerbaijani for "Russian"); viewed from `ru`, switch-to-English
     // reads "Английский" (Russian for "English").
+    // Both the header (banner) and the footer (contentinfo) render a
+    // LanguageSwitcher since the Caspian redesign -- scope to the header's.
     await page.goto("/az");
     await expect(page.getByRole("heading", { name: "Biznesləri kəşf edin" })).toBeVisible();
 
-    await page.getByRole("combobox", { name: "Dili dəyiş" }).click();
+    await page.getByRole("banner").getByRole("combobox", { name: "Dili dəyiş" }).click();
     await page.getByRole("option", { name: "Rus" }).click();
     await expect(page).toHaveURL(/\/ru(\/|$)/);
     await expect(page.getByRole("heading", { name: "Найдите бизнес" })).toBeVisible();
 
-    await page.getByRole("combobox", { name: "Сменить язык" }).click();
+    await page.getByRole("banner").getByRole("combobox", { name: "Сменить язык" }).click();
     await page.getByRole("option", { name: "Английский" }).click();
     await expect(page).toHaveURL(/\/en(\/|$)/);
     await expect(page.getByRole("heading", { name: "Discover businesses" })).toBeVisible();

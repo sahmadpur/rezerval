@@ -16,13 +16,12 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import { ApiError, apiFetch } from "@/lib/api";
 import { formatAzn } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-import { formatDdMmYyyyHHmm } from "./format";
+import { formatDdMmYyyy, formatDdMmYyyyHHmm, formatHHmm } from "./format";
 import { cancellationCutoff, isWithinCancellationWindow } from "./policy";
 import { RescheduleDialog } from "./reschedule-dialog";
 import type { DisplayBooking } from "./types";
@@ -31,15 +30,25 @@ import type { DisplayBooking } from "./types";
 const ACTIVE_STATUSES: BookingStatus[] = ["PENDING", "CONFIRMED"];
 
 const STATUS_COLORS: Record<BookingStatus, string> = {
-  PENDING: "bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-200",
-  CONFIRMED: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200",
-  COMPLETED: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200",
-  CANCELLED_BY_CUSTOMER:
-    "bg-zinc-100 text-zinc-500 line-through dark:bg-zinc-800 dark:text-zinc-400",
-  CANCELLED_BY_BUSINESS:
-    "bg-zinc-100 text-zinc-500 line-through dark:bg-zinc-800 dark:text-zinc-400",
-  NO_SHOW: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
+  PENDING: "text-status-pending bg-status-pending/15",
+  CONFIRMED: "text-status-confirmed bg-status-confirmed/15",
+  COMPLETED: "text-status-completed bg-status-completed/15",
+  CANCELLED_BY_CUSTOMER: "text-muted-foreground bg-muted line-through",
+  CANCELLED_BY_BUSINESS: "text-muted-foreground bg-muted line-through",
+  NO_SHOW: "text-destructive bg-destructive/15",
 };
+
+/** 4px left status rail (§4.7) — status token color per state, stone for cancelled. */
+const STATUS_RAILS: Record<BookingStatus, string> = {
+  PENDING: "bg-status-pending",
+  CONFIRMED: "bg-status-confirmed",
+  COMPLETED: "bg-status-completed",
+  CANCELLED_BY_CUSTOMER: "bg-muted-foreground/40",
+  CANCELLED_BY_BUSINESS: "bg-muted-foreground/40",
+  NO_SHOW: "bg-destructive",
+};
+
+const CANCELLED_STATUSES: BookingStatus[] = ["CANCELLED_BY_CUSTOMER", "CANCELLED_BY_BUSINESS"];
 
 export interface AppointmentCardProps {
   booking: DisplayBooking;
@@ -67,14 +76,18 @@ export function AppointmentCard({ booking, onCancelled, onRescheduled }: Appoint
 
   const isActive = ACTIVE_STATUSES.includes(booking.status);
   const cancellable =
-    isActive && isWithinCancellationWindow(booking.startsAtIso, booking.cancellationPolicyHours, new Date());
+    isActive &&
+    isWithinCancellationWindow(booking.startsAtIso, booking.cancellationPolicyHours, new Date());
 
   const cutoffCaption =
     isActive && booking.cancellationPolicyHours !== null
       ? cancellable
         ? t("cancellableUntil", {
             date: formatDdMmYyyyHHmm(
-              cancellationCutoff(booking.startsAtIso, booking.cancellationPolicyHours).toISOString(),
+              cancellationCutoff(
+                booking.startsAtIso,
+                booking.cancellationPolicyHours,
+              ).toISOString(),
             ),
           })
         : t("cancellationWindowPassed")
@@ -83,7 +96,9 @@ export function AppointmentCard({ booking, onCancelled, onRescheduled }: Appoint
   async function handleCancel() {
     setCancelling(true);
     try {
-      await apiFetch<unknown>(`/bookings/${booking.id}/cancel`, { method: "POST" });
+      await apiFetch<unknown>(`/bookings/${booking.id}/cancel`, {
+        method: "POST",
+      });
       toast.success(t("cancelSuccessToast"));
       setConfirmOpen(false);
       onCancelled(booking.id);
@@ -98,86 +113,105 @@ export function AppointmentCard({ booking, onCancelled, onRescheduled }: Appoint
     }
   }
 
+  const cancelled = CANCELLED_STATUSES.includes(booking.status);
+
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-3">
-        <div>
+    <div className="relative overflow-hidden rounded-xl border bg-card shadow-xs">
+      <span
+        aria-hidden
+        className={cn("absolute inset-y-0 left-0 w-1", STATUS_RAILS[booking.status])}
+      />
+      <div className="flex flex-col gap-x-6 gap-y-3 p-4 pl-5 sm:flex-row sm:items-start">
+        <div className={cn("shrink-0 sm:w-28", cancelled && "text-muted-foreground line-through")}>
+          <p className="tnum text-xs font-medium text-muted-foreground">
+            {formatDdMmYyyy(booking.startsAtIso)}
+          </p>
+          <p className="font-heading tnum text-xl font-semibold tracking-tight">
+            {formatHHmm(booking.startsAtIso)}
+          </p>
+        </div>
+
+        <div className="min-w-0 flex-1 space-y-0.5">
           {booking.businessSlug ? (
-            <Link href={`/b/${booking.businessSlug}`} className="font-medium hover:underline">
+            <Link
+              href={`/b/${booking.businessSlug}`}
+              className={cn("font-medium hover:underline", cancelled && "line-through")}
+            >
               {booking.businessName ?? t("unknownBusiness")}
             </Link>
           ) : (
-            <p className="font-medium">{booking.businessName ?? t("unknownBusiness")}</p>
+            <p className={cn("font-medium", cancelled && "line-through")}>
+              {booking.businessName ?? t("unknownBusiness")}
+            </p>
           )}
           <p className="text-sm text-muted-foreground">
             {booking.serviceName ?? t("unknownService")}
           </p>
-        </div>
-        <span
-          className={cn(
-            "inline-flex w-fit items-center rounded-full px-2 py-0.5 text-xs font-medium",
-            STATUS_COLORS[booking.status],
+          {booking.staffName && (
+            <p className="text-sm text-muted-foreground">
+              {t("staffLabel", { name: booking.staffName })}
+            </p>
           )}
-        >
-          {t(`status.${booking.status}`)}
-        </span>
-      </CardHeader>
-
-      <CardContent className="flex flex-col gap-2">
-        <p className="text-sm">{formatDdMmYyyyHHmm(booking.startsAtIso)}</p>
-        {booking.staffName && (
-          <p className="text-sm text-muted-foreground">
-            {t("staffLabel", { name: booking.staffName })}
+          <p className="tnum text-sm text-muted-foreground">
+            {t("priceLabel", { price: formatAzn(booking.priceAzn) })}
           </p>
-        )}
-        <p className="text-sm text-muted-foreground">
-          {t("priceLabel", { price: formatAzn(booking.priceAzn) })}
-        </p>
+        </div>
 
-        {isActive && (
-          <div className="mt-2 flex flex-col gap-2">
-            {cutoffCaption && (
-              <p
-                className={cn(
-                  "text-xs",
-                  cancellable ? "text-muted-foreground" : "text-destructive",
-                )}
-              >
-                {cutoffCaption}
-              </p>
+        <div className="flex shrink-0 flex-row flex-wrap items-center gap-2 sm:flex-col sm:items-end">
+          <span
+            className={cn(
+              "inline-flex w-fit items-center rounded-full px-2 py-0.5 text-xs font-medium",
+              STATUS_COLORS[booking.status],
             )}
-            <div className="flex flex-wrap gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={!cancellable}
-                title={cancellable ? undefined : t("cancellationWindowPassed")}
-                onClick={() => setConfirmOpen(true)}
-              >
-                {t("cancelAction")}
-              </Button>
-              {booking.businessSlug ? (
+          >
+            {t(`status.${booking.status}`)}
+          </span>
+
+          {isActive && (
+            <div className="flex flex-col gap-2 sm:items-end">
+              <div className="flex flex-wrap gap-2">
                 <Button
                   size="sm"
                   variant="outline"
                   disabled={!cancellable}
                   title={cancellable ? undefined : t("cancellationWindowPassed")}
-                  onClick={() => setRescheduleOpen(true)}
+                  onClick={() => setConfirmOpen(true)}
                 >
-                  {t("rescheduleAction")}
+                  {t("cancelAction")}
                 </Button>
-              ) : (
-                <span
-                  className="self-center text-xs text-muted-foreground"
-                  title={t("rescheduleUnavailable")}
+                {booking.businessSlug ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={!cancellable}
+                    title={cancellable ? undefined : t("cancellationWindowPassed")}
+                    onClick={() => setRescheduleOpen(true)}
+                  >
+                    {t("rescheduleAction")}
+                  </Button>
+                ) : (
+                  <span
+                    className="self-center text-xs text-muted-foreground"
+                    title={t("rescheduleUnavailable")}
+                  >
+                    {t("rescheduleUnavailable")}
+                  </span>
+                )}
+              </div>
+              {cutoffCaption && (
+                <p
+                  className={cn(
+                    "text-xs sm:text-right",
+                    cancellable ? "text-muted-foreground" : "text-destructive",
+                  )}
                 >
-                  {t("rescheduleUnavailable")}
-                </span>
+                  {cutoffCaption}
+                </p>
               )}
             </div>
-          </div>
-        )}
-      </CardContent>
+          )}
+        </div>
+      </div>
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
@@ -206,6 +240,6 @@ export function AppointmentCard({ booking, onCancelled, onRescheduled }: Appoint
           }}
         />
       )}
-    </Card>
+    </div>
   );
 }

@@ -151,7 +151,7 @@ export function WalkInDialog({
             {target && (
               <div className="flex flex-col gap-1.5">
                 <Label>{t("timeLabel")}</Label>
-                <p className="text-sm">{minutesToLabel(target.minutes)}</p>
+                <p className="tnum font-heading text-sm font-medium">{minutesToLabel(target.minutes)}</p>
               </div>
             )}
 

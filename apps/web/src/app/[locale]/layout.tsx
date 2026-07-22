@@ -5,8 +5,6 @@ import { Geist_Mono, Inter, Inter_Tight } from "next/font/google";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
-import { Footer } from "@/components/footer";
-import { Header } from "@/components/header";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { routing } from "@/i18n/routing";
@@ -69,9 +67,7 @@ export default async function LocaleLayout({
       <body className="flex min-h-full flex-col">
         <ThemeProvider>
           <NextIntlClientProvider locale={locale} messages={messages}>
-            <Header />
-            <main className="flex flex-1 flex-col">{children}</main>
-            <Footer />
+            {children}
             <Toaster />
           </NextIntlClientProvider>
         </ThemeProvider>

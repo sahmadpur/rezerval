@@ -125,7 +125,9 @@
     "logout": "Çıxış",
     "customerSection": {
       "title": "Müştəri",
-      "description": "Rezervasiyalarınız və gələcək görüşləriniz burada görünəcək."
+      "description": "Rezervasiyalarınız və gələcək görüşləriniz burada görünəcək.",
+      "appointmentsCta": "Görüşlərim",
+      "profileCta": "Profil"
     },
     "businessSection": {
       "title": "Biznes",
@@ -502,5 +504,66 @@
         "conflictError": "Bu istifadəçinin artıq biznesi var."
       }
     }
+  },
+  "appointments": {
+    "title": "Görüşlərim",
+    "tabUpcoming": "Gələcək",
+    "tabPast": "Keçmiş",
+    "emptyUpcoming": "Gələcək görüşünüz yoxdur.",
+    "emptyPast": "Keçmiş görüşünüz yoxdur.",
+    "loadError": "Görüşlər yüklənərkən xəta baş verdi.",
+    "unknownBusiness": "Biznes",
+    "unknownService": "Xidmət",
+    "staffLabel": "Heyət: {name}",
+    "priceLabel": "Qiymət: {price}",
+    "cancellableUntil": "{date} tarixinə qədər ləğv edilə bilər",
+    "cancellationWindowPassed": "Ləğvetmə müddəti bitib",
+    "cancelAction": "Ləğv et",
+    "rescheduleAction": "Vaxtı dəyiş",
+    "rescheduleUnavailable": "Vaxt dəyişikliyi bu görüş üçün mövcud deyil",
+    "cancelConfirmTitle": "Görüşü ləğv etmək istəyirsiniz?",
+    "cancelConfirmDescription": "Bu əməliyyat geri qaytarıla bilməz.",
+    "cancelConfirmAction": "Bəli, ləğv et",
+    "cancelSuccessToast": "Görüş ləğv edildi.",
+    "cancelPolicyWindowError": "Ləğvetmə müddəti bitib, artıq bu görüşü ləğv edə bilməzsiniz.",
+    "genericActionError": "Əməliyyat uğursuz oldu. Zəhmət olmasa yenidən cəhd edin.",
+    "status": {
+      "PENDING": "Gözləmədə",
+      "CONFIRMED": "Təsdiqlənib",
+      "COMPLETED": "Tamamlanıb",
+      "CANCELLED_BY_CUSTOMER": "Sizin tərəfdən ləğv edilib",
+      "CANCELLED_BY_BUSINESS": "Biznes tərəfindən ləğv edilib",
+      "NO_SHOW": "Gəlmədi"
+    },
+    "reschedule": {
+      "title": "Vaxtı dəyişdir",
+      "description": "Yeni tarix və vaxt seçin.",
+      "loadingSlots": "Vaxtlar yüklənir…",
+      "noSlots": "Bu tarix üçün boş vaxt yoxdur.",
+      "confirm": "Təsdiqlə",
+      "successToast": "Görüşün vaxtı dəyişdirildi.",
+      "slotTakenError": "Seçilmiş vaxt artıq tutulub. Aşağıdakı variantlardan birini seçin.",
+      "policyWindowError": "Ləğvetmə müddəti bitib, artıq bu görüşün vaxtını dəyişə bilməzsiniz.",
+      "alternativesTitle": "Alternativ vaxtlar",
+      "loadSlotsError": "Vaxtlar yüklənərkən xəta baş verdi."
+    }
+  },
+  "profile": {
+    "title": "Profil",
+    "description": "Şəxsi məlumatlarınızı idarə edin.",
+    "emailLabel": "E-poçt",
+    "fullNameLabel": "Ad və soyad",
+    "phoneLabel": "Telefon nömrəsi",
+    "phoneHint": "Təhlükəsizlik səbəbindən mövcud nömrəniz göstərilmir — davam etmək üçün onu yenidən daxil edin.",
+    "preferredLanguageLabel": "Üstünlük verilən dil",
+    "dateOfBirthLabel": "Doğum tarixi",
+    "genderLabel": "Cins",
+    "genderMale": "Kişi",
+    "genderFemale": "Qadın",
+    "genderOther": "Digər",
+    "genderUnspecified": "Qeyd etmək istəmirəm",
+    "save": "Yadda saxla",
+    "savedToast": "Profil yeniləndi.",
+    "changePasswordCta": "Şifrəni dəyiş"
   }
 }

@@ -1,6 +1,9 @@
 import type { Locale } from '@prisma/client';
+import { accountLockedTemplate } from './account-locked';
+import { accountReactivatedTemplate } from './account-reactivated';
 import { invoiceIssuedTemplate } from './invoice-issued';
 import { otpCodeTemplate } from './otp-code';
+import { paymentWarningTemplate } from './payment-warning';
 import type {
   LocalizedTemplate,
   RenderedTemplate,
@@ -11,11 +14,22 @@ import type {
  * Registry of all known notification template types. Add new template
  * types here (each requiring az/ru/en renderers) as later tasks introduce
  * them (booking confirmations, reminders, invoices, ...).
+ *
+ * `payment_warning_1` and `payment_warning_4` both point at the same
+ * `paymentWarningTemplate` renderer (its `day` param drives the "1st
+ * reminder"/"2nd reminder" copy) -- they're registered under two distinct
+ * keys purely so `MailerService.send`'s `type` argument (which doubles as
+ * the `Notification.type` dedupe key) can tell the day-1 and day-4 warning
+ * apart, per `DunningService`'s dedupe contract.
  */
 
 const templates: Record<string, LocalizedTemplate<any>> = {
   otp_code: otpCodeTemplate,
   invoice_issued: invoiceIssuedTemplate,
+  payment_warning_1: paymentWarningTemplate,
+  payment_warning_4: paymentWarningTemplate,
+  account_locked: accountLockedTemplate,
+  account_reactivated: accountReactivatedTemplate,
 };
 
 /**

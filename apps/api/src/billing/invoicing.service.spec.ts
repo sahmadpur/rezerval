@@ -362,6 +362,64 @@ describe('InvoicingService', () => {
     expect(decSeqSecond - decSeqFirst).toBe(1);
   });
 
+  // Carried requirement from the 4.1 review: now that LOCKED is a lived
+  // state (Task 4.4's dunning state machine), `runDaily` bills subscriptions
+  // via an explicit `status IN (TRIAL, ACTIVE, GRACE, LOCKED)` filter
+  // instead of "every row" -- debt keeps accruing (as UNPAID/OVERDUE
+  // invoices) through GRACE and LOCKED, until reactivation or an admin
+  // disables the account. These two statuses aren't excluded, so this pair
+  // just re-confirms they're still billed like TRIAL/ACTIVE always were.
+  //
+  // The filter's actual exclusion behavior (a hypothetical future
+  // `CANCELLED` status never being billed) is NOT independently testable
+  // today: `SubscriptionStatus` is a Postgres enum with exactly
+  // TRIAL/ACTIVE/GRACE/LOCKED as its members, so neither Prisma nor a raw
+  // SQL `UPDATE ... SET status = 'CANCELLED'` can produce a row in that
+  // status -- the enum type itself rejects the value. That case can only
+  // be exercised once a later task adds `CANCELLED` to the enum; this is
+  // documented here (and in the task report) rather than worked around.
+  it('still bills a GRACE subscription on its billing day', async () => {
+    const sub = await createFixture({
+      trialEndsAt: LONG_PAST,
+      billingAnchorDay: 15,
+      status: 'GRACE',
+      currentPeriodEnd: LONG_PAST,
+    });
+
+    const result = await service.runDaily(JULY_15_2026);
+
+    const invoice = await prisma.invoice.findFirst({
+      where: { subscriptionId: sub.id },
+    });
+    expect(invoice).not.toBeNull();
+    expect(invoice?.status).toBe('UNPAID');
+    expect(result.created).toBeGreaterThanOrEqual(1);
+  });
+
+  it('still bills a LOCKED subscription on its billing day', async () => {
+    const sub = await createFixture({
+      trialEndsAt: LONG_PAST,
+      billingAnchorDay: 15,
+      status: 'LOCKED',
+      currentPeriodEnd: LONG_PAST,
+    });
+
+    await service.runDaily(JULY_15_2026);
+
+    const invoice = await prisma.invoice.findFirst({
+      where: { subscriptionId: sub.id },
+    });
+    expect(invoice).not.toBeNull();
+    expect(invoice?.status).toBe('UNPAID');
+
+    // Billing a LOCKED subscription must not itself change its status --
+    // only `DunningService`/`BillingReactivationService` transition it.
+    const unchanged = await prisma.subscription.findUniqueOrThrow({
+      where: { id: sub.id },
+    });
+    expect(unchanged.status).toBe('LOCKED');
+  });
+
   it('calls the onInvoiceCreated hook after a successful invoice creation', async () => {
     const sub = await createFixture({
       trialEndsAt: LONG_PAST,

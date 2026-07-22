@@ -85,6 +85,9 @@ describe('Billing invoices + subscription (e2e)', () => {
       await prisma.invoice.deleteMany({
         where: { subscriptionId: { in: subIds } },
       });
+      await prisma.auditLog.deleteMany({
+        where: { targetType: 'Subscription', targetId: { in: subIds } },
+      });
       await prisma.subscription.deleteMany({ where: { id: { in: subIds } } });
     }
     if (businessIds.length > 0) {
@@ -443,6 +446,180 @@ describe('Billing invoices + subscription (e2e)', () => {
     it('returns 401 with no session', async () => {
       await request(httpServer())
         .get('/api/v1/billing/subscription')
+        .expect(401);
+    });
+  });
+
+  describe('POST /billing/change-plan', () => {
+    type ChangePlanResponseBody = {
+      subscriptionId: string;
+      plan: 'STANDARD' | 'PREMIUM';
+      pendingPlan: 'STANDARD' | 'PREMIUM' | null;
+    };
+
+    it('sets pendingPlan when requesting a different plan, and audits billing.change_plan', async () => {
+      const owner = await createOwnerWithBusiness({
+        trialEndsAt: new Date('2020-01-01T00:00:00Z'),
+        billingAnchorDay: 15,
+      });
+      expect(owner.subscription.plan).toBe('STANDARD');
+
+      const res = await request(httpServer())
+        .post('/api/v1/billing/change-plan')
+        .set('Cookie', cookieFor(owner.token))
+        .send({ plan: 'PREMIUM' })
+        .expect(200);
+
+      const body = res.body as ChangePlanResponseBody;
+      expect(body.plan).toBe('STANDARD'); // unchanged until the next cycle
+      expect(body.pendingPlan).toBe('PREMIUM');
+
+      const updated = await prisma.subscription.findUniqueOrThrow({
+        where: { id: owner.subscription.id },
+      });
+      expect(updated.pendingPlan).toBe('PREMIUM');
+
+      const auditRows = await prisma.auditLog.findMany({
+        where: {
+          action: 'billing.change_plan',
+          targetId: owner.subscription.id,
+        },
+      });
+      expect(auditRows).toHaveLength(1);
+      expect(auditRows[0].metadata).toMatchObject({
+        requestedPlan: 'PREMIUM',
+        previousPendingPlan: null,
+        pendingPlan: 'PREMIUM',
+      });
+    });
+
+    it('is a no-op (200, no audit row, no write) when requesting the plan already current with nothing pending', async () => {
+      const owner = await createOwnerWithBusiness({
+        trialEndsAt: new Date('2020-01-01T00:00:00Z'),
+        billingAnchorDay: 15,
+      });
+
+      const res = await request(httpServer())
+        .post('/api/v1/billing/change-plan')
+        .set('Cookie', cookieFor(owner.token))
+        .send({ plan: 'STANDARD' })
+        .expect(200);
+
+      const body = res.body as ChangePlanResponseBody;
+      expect(body.plan).toBe('STANDARD');
+      expect(body.pendingPlan).toBeNull();
+
+      const auditRows = await prisma.auditLog.findMany({
+        where: {
+          action: 'billing.change_plan',
+          targetId: owner.subscription.id,
+        },
+      });
+      expect(auditRows).toHaveLength(0);
+    });
+
+    it('clears pendingPlan when the owner reverts to the current plan', async () => {
+      const owner = await createOwnerWithBusiness({
+        trialEndsAt: new Date('2020-01-01T00:00:00Z'),
+        billingAnchorDay: 15,
+      });
+
+      await request(httpServer())
+        .post('/api/v1/billing/change-plan')
+        .set('Cookie', cookieFor(owner.token))
+        .send({ plan: 'PREMIUM' })
+        .expect(200);
+
+      const res = await request(httpServer())
+        .post('/api/v1/billing/change-plan')
+        .set('Cookie', cookieFor(owner.token))
+        .send({ plan: 'STANDARD' })
+        .expect(200);
+
+      const body = res.body as ChangePlanResponseBody;
+      expect(body.pendingPlan).toBeNull();
+
+      const updated = await prisma.subscription.findUniqueOrThrow({
+        where: { id: owner.subscription.id },
+      });
+      expect(updated.pendingPlan).toBeNull();
+
+      const auditRows = await prisma.auditLog.findMany({
+        where: {
+          action: 'billing.change_plan',
+          targetId: owner.subscription.id,
+        },
+        orderBy: { createdAt: 'asc' },
+      });
+      expect(auditRows).toHaveLength(2); // set PREMIUM, then clear back to null
+    });
+
+    it('repeating an identical change-plan request is idempotent (single audit row)', async () => {
+      const owner = await createOwnerWithBusiness({
+        trialEndsAt: new Date('2020-01-01T00:00:00Z'),
+        billingAnchorDay: 15,
+      });
+
+      await request(httpServer())
+        .post('/api/v1/billing/change-plan')
+        .set('Cookie', cookieFor(owner.token))
+        .send({ plan: 'PREMIUM' })
+        .expect(200);
+      await request(httpServer())
+        .post('/api/v1/billing/change-plan')
+        .set('Cookie', cookieFor(owner.token))
+        .send({ plan: 'PREMIUM' })
+        .expect(200);
+
+      const auditRows = await prisma.auditLog.findMany({
+        where: {
+          action: 'billing.change_plan',
+          targetId: owner.subscription.id,
+        },
+      });
+      expect(auditRows).toHaveLength(1);
+    });
+
+    it('rejects an invalid plan value with 400', async () => {
+      const owner = await createOwnerWithBusiness({
+        trialEndsAt: new Date('2020-01-01T00:00:00Z'),
+        billingAnchorDay: 15,
+      });
+
+      const res = await request(httpServer())
+        .post('/api/v1/billing/change-plan')
+        .set('Cookie', cookieFor(owner.token))
+        .send({ plan: 'ENTERPRISE' })
+        .expect(400);
+      expect((res.body as ApiErrorBody).statusCode).toBe(400);
+    });
+
+    it('returns 403 for a session with no owned business', async () => {
+      counter += 1;
+      const tag = `${TEST_PREFIX}-noowner-plan-${Date.now()}-${counter}`;
+      const user = await prisma.user.create({
+        data: {
+          email: `${tag}@rezerval.az`,
+          fullName: 'No Business User',
+          roles: ['CUSTOMER'],
+        },
+      });
+      const { token } = await sessionService.issue(user.id, false);
+
+      const res = await request(httpServer())
+        .post('/api/v1/billing/change-plan')
+        .set('Cookie', cookieFor(token))
+        .send({ plan: 'PREMIUM' })
+        .expect(403);
+      expect((res.body as ApiErrorBody).statusCode).toBe(403);
+
+      await prisma.user.delete({ where: { id: user.id } });
+    });
+
+    it('returns 401 with no session', async () => {
+      await request(httpServer())
+        .post('/api/v1/billing/change-plan')
+        .send({ plan: 'PREMIUM' })
         .expect(401);
     });
   });

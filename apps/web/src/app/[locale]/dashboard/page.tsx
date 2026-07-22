@@ -78,6 +78,14 @@ export default async function DashboardPage({
             <CardTitle>{t("customerSection.title")}</CardTitle>
             <CardDescription>{t("customerSection.description")}</CardDescription>
           </CardHeader>
+          <CardContent className="flex flex-wrap gap-4">
+            <Link href="/appointments" className="text-sm font-medium text-foreground hover:underline">
+              {t("customerSection.appointmentsCta")}
+            </Link>
+            <Link href="/profile" className="text-sm font-medium text-foreground hover:underline">
+              {t("customerSection.profileCta")}
+            </Link>
+          </CardContent>
         </Card>
 
         {isBusinessOwner && (

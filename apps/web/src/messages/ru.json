@@ -125,7 +125,9 @@
     "logout": "Выйти",
     "customerSection": {
       "title": "Клиент",
-      "description": "Здесь появятся ваши бронирования и предстоящие визиты."
+      "description": "Здесь появятся ваши бронирования и предстоящие визиты.",
+      "appointmentsCta": "Мои визиты",
+      "profileCta": "Профиль"
     },
     "businessSection": {
       "title": "Бизнес",
@@ -502,5 +504,66 @@
         "conflictError": "У этого пользователя уже есть бизнес."
       }
     }
+  },
+  "appointments": {
+    "title": "Мои визиты",
+    "tabUpcoming": "Предстоящие",
+    "tabPast": "Прошедшие",
+    "emptyUpcoming": "У вас нет предстоящих визитов.",
+    "emptyPast": "У вас нет прошедших визитов.",
+    "loadError": "Ошибка при загрузке визитов.",
+    "unknownBusiness": "Бизнес",
+    "unknownService": "Услуга",
+    "staffLabel": "Специалист: {name}",
+    "priceLabel": "Цена: {price}",
+    "cancellableUntil": "Можно отменить до {date}",
+    "cancellationWindowPassed": "Срок отмены истёк",
+    "cancelAction": "Отменить",
+    "rescheduleAction": "Перенести",
+    "rescheduleUnavailable": "Перенос недоступен для этого визита",
+    "cancelConfirmTitle": "Отменить визит?",
+    "cancelConfirmDescription": "Это действие нельзя отменить.",
+    "cancelConfirmAction": "Да, отменить",
+    "cancelSuccessToast": "Визит отменён.",
+    "cancelPolicyWindowError": "Срок отмены истёк, вы больше не можете отменить этот визит.",
+    "genericActionError": "Не удалось выполнить действие. Попробуйте ещё раз.",
+    "status": {
+      "PENDING": "Ожидает",
+      "CONFIRMED": "Подтверждён",
+      "COMPLETED": "Завершён",
+      "CANCELLED_BY_CUSTOMER": "Отменён вами",
+      "CANCELLED_BY_BUSINESS": "Отменён бизнесом",
+      "NO_SHOW": "Неявка"
+    },
+    "reschedule": {
+      "title": "Перенести визит",
+      "description": "Выберите новую дату и время.",
+      "loadingSlots": "Загрузка времени…",
+      "noSlots": "На эту дату нет свободного времени.",
+      "confirm": "Подтвердить",
+      "successToast": "Время визита изменено.",
+      "slotTakenError": "Выбранное время уже занято. Выберите один из вариантов ниже.",
+      "policyWindowError": "Срок отмены истёк, вы больше не можете перенести этот визит.",
+      "alternativesTitle": "Альтернативное время",
+      "loadSlotsError": "Ошибка при загрузке доступного времени."
+    }
+  },
+  "profile": {
+    "title": "Профиль",
+    "description": "Управляйте своими личными данными.",
+    "emailLabel": "Эл. почта",
+    "fullNameLabel": "Имя и фамилия",
+    "phoneLabel": "Номер телефона",
+    "phoneHint": "Из соображений безопасности текущий номер не показывается — введите его заново, чтобы продолжить.",
+    "preferredLanguageLabel": "Предпочитаемый язык",
+    "dateOfBirthLabel": "Дата рождения",
+    "genderLabel": "Пол",
+    "genderMale": "Мужской",
+    "genderFemale": "Женский",
+    "genderOther": "Другой",
+    "genderUnspecified": "Не указывать",
+    "save": "Сохранить",
+    "savedToast": "Профиль обновлён.",
+    "changePasswordCta": "Изменить пароль"
   }
 }

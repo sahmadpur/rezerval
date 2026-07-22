@@ -125,7 +125,9 @@
     "logout": "Log out",
     "customerSection": {
       "title": "Customer",
-      "description": "Your bookings and upcoming appointments will appear here."
+      "description": "Your bookings and upcoming appointments will appear here.",
+      "appointmentsCta": "My appointments",
+      "profileCta": "Profile"
     },
     "businessSection": {
       "title": "Business",
@@ -502,5 +504,66 @@
         "conflictError": "This user already owns a business."
       }
     }
+  },
+  "appointments": {
+    "title": "My appointments",
+    "tabUpcoming": "Upcoming",
+    "tabPast": "Past",
+    "emptyUpcoming": "You have no upcoming appointments.",
+    "emptyPast": "You have no past appointments.",
+    "loadError": "Something went wrong loading your appointments.",
+    "unknownBusiness": "Business",
+    "unknownService": "Service",
+    "staffLabel": "Staff: {name}",
+    "priceLabel": "Price: {price}",
+    "cancellableUntil": "Cancellable until {date}",
+    "cancellationWindowPassed": "Cancellation window has passed",
+    "cancelAction": "Cancel",
+    "rescheduleAction": "Reschedule",
+    "rescheduleUnavailable": "Rescheduling isn't available for this appointment",
+    "cancelConfirmTitle": "Cancel this appointment?",
+    "cancelConfirmDescription": "This action cannot be undone.",
+    "cancelConfirmAction": "Yes, cancel",
+    "cancelSuccessToast": "Appointment cancelled.",
+    "cancelPolicyWindowError": "The cancellation window has passed — you can no longer cancel this appointment.",
+    "genericActionError": "That didn't work. Please try again.",
+    "status": {
+      "PENDING": "Pending",
+      "CONFIRMED": "Confirmed",
+      "COMPLETED": "Completed",
+      "CANCELLED_BY_CUSTOMER": "Cancelled by you",
+      "CANCELLED_BY_BUSINESS": "Cancelled by business",
+      "NO_SHOW": "No-show"
+    },
+    "reschedule": {
+      "title": "Reschedule appointment",
+      "description": "Pick a new date and time.",
+      "loadingSlots": "Loading times…",
+      "noSlots": "No available times for this date.",
+      "confirm": "Confirm",
+      "successToast": "Appointment rescheduled.",
+      "slotTakenError": "That time is no longer available. Pick one of the options below.",
+      "policyWindowError": "The cancellation window has passed — you can no longer reschedule this appointment.",
+      "alternativesTitle": "Alternative times",
+      "loadSlotsError": "Something went wrong loading available times."
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "description": "Manage your personal information.",
+    "emailLabel": "Email",
+    "fullNameLabel": "Full name",
+    "phoneLabel": "Phone number",
+    "phoneHint": "For security, your current number isn't shown — re-enter it to continue.",
+    "preferredLanguageLabel": "Preferred language",
+    "dateOfBirthLabel": "Date of birth",
+    "genderLabel": "Gender",
+    "genderMale": "Male",
+    "genderFemale": "Female",
+    "genderOther": "Other",
+    "genderUnspecified": "Prefer not to say",
+    "save": "Save",
+    "savedToast": "Profile updated.",
+    "changePasswordCta": "Change password"
   }
 }

@@ -26,10 +26,77 @@
     "dashboard": "Panel",
     "switchLanguage": "Dili dəyiş"
   },
-  "landing": {
-    "title": "{brand} ilə rezervasiya asandır",
-    "subtitle": "Bizneslər üçün onlayn növbə sistemi. Müştərilər üçün sürətli qeydiyyat.",
-    "cta": "İndi başla"
+  "public": {
+    "directory": {
+      "title": "Biznesləri kəşf edin",
+      "subtitle": "Kateqoriyaya, şəhərə və ya ada görə axtarın, rezervasiyanı bir neçə kliklə tamamlayın.",
+      "searchLabel": "Axtarış",
+      "searchPlaceholder": "Biznes adı ilə axtar",
+      "cityLabel": "Şəhər",
+      "cityPlaceholder": "Məs. Bakı",
+      "categoryLabel": "Kateqoriya",
+      "categoryAll": "Hamısı",
+      "categoryBarber": "Bərbərxana",
+      "categoryDoctor": "Həkim",
+      "categoryPsychologist": "Psixoloq",
+      "categoryDentist": "Stomatoloq",
+      "categoryTutor": "Repetitor",
+      "categoryCoach": "Məşqçi",
+      "categoryBeauty": "Gözəllik salonu",
+      "categoryOther": "Digər",
+      "noResults": "Axtarışınıza uyğun biznes tapılmadı.",
+      "loadError": "Bizneslər yüklənərkən xəta baş verdi.",
+      "loadMore": "Daha çox göstər",
+      "viewCta": "Bax"
+    },
+    "businessPage": {
+      "servicesTitle": "Xidmətlər",
+      "staffTitle": "Komanda",
+      "bookCta": "Rezervasiya et",
+      "notAcceptingBanner": "Bu biznes hazırda yeni rezervasiya qəbul etmir.",
+      "durationValue": "{minutes} dəq",
+      "notFoundTitle": "Biznes tapılmadı",
+      "notFoundDescription": "Bu bağlantı etibarsızdır və ya biznes artıq mövcud deyil.",
+      "backToDirectory": "Kataloqa qayıt",
+      "noServices": "Hazırda aktiv xidmət yoxdur."
+    },
+    "booking": {
+      "pageTitle": "Rezervasiya",
+      "stepServiceTitle": "Xidməti seçin",
+      "stepStaffTitle": "İşçini seçin",
+      "stepDateTitle": "Tarix və vaxt seçin",
+      "stepConfirmTitle": "Rezervasiyanı təsdiqləyin",
+      "anyStaff": "İstənilən işçi",
+      "dateLabel": "Tarix",
+      "noSlots": "Bu tarixdə boş vaxt yoxdur. Başqa tarix seçin.",
+      "loadingSlots": "Boş vaxtlar yüklənir…",
+      "slotsLoadError": "Boş vaxtlar yüklənərkən xəta baş verdi.",
+      "summaryTitle": "Rezervasiya təfərrüatları",
+      "summaryService": "Xidmət",
+      "summaryStaff": "İşçi",
+      "summaryDate": "Tarix",
+      "summaryTime": "Vaxt",
+      "summaryPrice": "Qiymət",
+      "finLabel": "FIN",
+      "finPlaceholder": "1234567",
+      "finHint": "Bu biznes rezervasiya üçün FIN kodunuzu tələb edir.",
+      "invalidFin": "FIN 7 böyük hərf/rəqəmdən ibarət olmalıdır.",
+      "confirmCta": "Rezervasiyanı təsdiqlə",
+      "changeSlotCta": "Vaxtı dəyiş",
+      "signInTitle": "Davam etmək üçün daxil olun",
+      "signInDescription": "Rezervasiyanı təsdiqləmək üçün hesabınıza daxil olun. Seçimləriniz saxlanılacaq.",
+      "slotTakenError": "Təəssüf ki, bu vaxt artıq tutulub. Digər vaxtlardan birini seçin:",
+      "alternativesTitle": "Mövcud digər vaxtlar",
+      "notAcceptingError": "Bu biznes hazırda rezervasiya qəbul etmir.",
+      "successTitle": "Rezervasiyanız təsdiqləndi!",
+      "successDescription": "Təfərrüatlar e-poçtunuza göndəriləcək.",
+      "viewAppointmentsCta": "Rezervasiyalarıma bax",
+      "backToBusinessCta": "Biznesə qayıt"
+    },
+    "authModal": {
+      "title": "Daxil olun",
+      "description": "Rezervasiyanı təsdiqləmək üçün daxil olun. Seçdiyiniz vaxt saxlanılır."
+    }
   },
   "auth": {
     "register": {

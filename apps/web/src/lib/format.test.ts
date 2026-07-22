@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatAzn, formatDdMmYyyy } from "./format";
+import { formatAzn, formatDdMmYyyy, formatTimeHHmm, toBakuDateString } from "./format";
 
 describe("formatDdMmYyyy", () => {
   it("formats an ISO UTC midnight timestamp as the Asia/Baku calendar date (UTC+4)", () => {
@@ -20,5 +20,21 @@ describe("formatAzn", () => {
   it("formats with exactly two decimal places and the AZN suffix", () => {
     expect(formatAzn(30)).toBe("30.00 AZN");
     expect(formatAzn(5.4)).toBe("5.40 AZN");
+  });
+});
+
+describe("formatTimeHHmm", () => {
+  it("formats an ISO timestamp as Asia/Baku HH:mm (UTC+4)", () => {
+    expect(formatTimeHHmm("2026-07-21T06:30:00.000Z")).toBe("10:30");
+  });
+
+  it("rolls over to the next Baku hour/day for a late-UTC timestamp", () => {
+    expect(formatTimeHHmm("2026-07-21T21:15:00.000Z")).toBe("01:15");
+  });
+});
+
+describe("toBakuDateString", () => {
+  it("formats a Date as its Asia/Baku yyyy-MM-dd calendar date", () => {
+    expect(toBakuDateString(new Date("2026-07-21T21:15:00.000Z"))).toBe("2026-07-22");
   });
 });

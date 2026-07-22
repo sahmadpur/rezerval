@@ -501,6 +501,83 @@
         "successToast": "Бизнес успешно создан.",
         "conflictError": "У этого пользователя уже есть бизнес."
       }
+    },
+    "nav": {
+      "dashboard": "Панель",
+      "users": "Пользователи",
+      "billing": "Платежи",
+      "audit": "Журнал аудита"
+    },
+    "businessStatus": {
+      "ACTIVE": "Активен",
+      "READ_ONLY": "Только чтение",
+      "DISABLED": "Отключён"
+    },
+    "dashboard": {
+      "pageTitle": "Панель администратора",
+      "prevMonth": "Предыдущий месяц",
+      "nextMonth": "Следующий месяц",
+      "mrrTitle": "MRR",
+      "churnTitle": "Отток",
+      "businessesByStatusTitle": "Бизнесы по статусу",
+      "businessesByPlanTitle": "Бизнесы по тарифу",
+      "invoiceBreakdownTitle": "Счета за месяц"
+    },
+    "users": {
+      "pageTitle": "Пользователи",
+      "searchPlaceholder": "Поиск по email или имени",
+      "roleFilterLabel": "Роль",
+      "roleFilterAll": "Все роли",
+      "roleCUSTOMER": "Клиент",
+      "roleBUSINESS_OWNER": "Владелец бизнеса",
+      "roleADMIN": "Администратор",
+      "searchSubmit": "Искать",
+      "columnEmail": "Email",
+      "columnFullName": "Полное имя",
+      "columnRoles": "Роли",
+      "columnStatus": "Статус",
+      "columnCreatedAt": "Создан",
+      "columnActions": "Действия",
+      "statusActive": "Активен",
+      "statusDisabled": "Отключён",
+      "disable": "Отключить",
+      "enable": "Включить",
+      "disableSuccessToast": "Пользователь отключён.",
+      "enableSuccessToast": "Пользователь включён.",
+      "empty": "Пользователи не найдены.",
+      "prevPage": "Назад",
+      "nextPage": "Далее",
+      "pageIndicator": "Страница {page}",
+      "createDialog": {
+        "trigger": "Новый пользователь",
+        "title": "Создать пользователя",
+        "description": "Создаёт пользователя напрямую. Это единственный способ создать администратора.",
+        "emailLabel": "Email",
+        "fullNameLabel": "Полное имя",
+        "rolesLabel": "Роли",
+        "passwordLabel": "Пароль",
+        "passwordHint": "Необязательно — оставьте пустым для входа только по коду.",
+        "phoneLabel": "Телефон",
+        "adminWarning": "Внимание: это даёт полный доступ администратора.",
+        "successToast": "Пользователь создан.",
+        "submit": "Создать"
+      }
+    },
+    "audit": {
+      "pageTitle": "Журнал аудита",
+      "actionFilterPlaceholder": "Фильтр по действию",
+      "actorFilterPlaceholder": "Фильтр по актору",
+      "filterSubmit": "Фильтровать",
+      "columnCreatedAt": "Дата",
+      "columnActor": "Актор",
+      "columnAction": "Действие",
+      "columnTarget": "Цель",
+      "columnIp": "IP",
+      "systemActor": "Система",
+      "empty": "Записи не найдены.",
+      "prevPage": "Назад",
+      "nextPage": "Далее",
+      "pageIndicator": "Страница {page}"
     }
   }
 }

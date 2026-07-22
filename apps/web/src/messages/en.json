@@ -501,6 +501,83 @@
         "successToast": "Business created successfully.",
         "conflictError": "This user already owns a business."
       }
+    },
+    "nav": {
+      "dashboard": "Dashboard",
+      "users": "Users",
+      "billing": "Billing",
+      "audit": "Audit log"
+    },
+    "businessStatus": {
+      "ACTIVE": "Active",
+      "READ_ONLY": "Read-only",
+      "DISABLED": "Disabled"
+    },
+    "dashboard": {
+      "pageTitle": "Admin dashboard",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "mrrTitle": "MRR",
+      "churnTitle": "Churn",
+      "businessesByStatusTitle": "Businesses by status",
+      "businessesByPlanTitle": "Businesses by plan",
+      "invoiceBreakdownTitle": "Invoices this month"
+    },
+    "users": {
+      "pageTitle": "Users",
+      "searchPlaceholder": "Search by email or name",
+      "roleFilterLabel": "Role",
+      "roleFilterAll": "All roles",
+      "roleCUSTOMER": "Customer",
+      "roleBUSINESS_OWNER": "Business owner",
+      "roleADMIN": "Admin",
+      "searchSubmit": "Search",
+      "columnEmail": "Email",
+      "columnFullName": "Full name",
+      "columnRoles": "Roles",
+      "columnStatus": "Status",
+      "columnCreatedAt": "Created",
+      "columnActions": "Actions",
+      "statusActive": "Active",
+      "statusDisabled": "Disabled",
+      "disable": "Disable",
+      "enable": "Enable",
+      "disableSuccessToast": "User disabled.",
+      "enableSuccessToast": "User enabled.",
+      "empty": "No users found.",
+      "prevPage": "Previous",
+      "nextPage": "Next",
+      "pageIndicator": "Page {page}",
+      "createDialog": {
+        "trigger": "New user",
+        "title": "Create user",
+        "description": "Creates a user directly. This is the only way to create an admin account.",
+        "emailLabel": "Email",
+        "fullNameLabel": "Full name",
+        "rolesLabel": "Roles",
+        "passwordLabel": "Password",
+        "passwordHint": "Optional — leave blank for OTP-only login.",
+        "phoneLabel": "Phone",
+        "adminWarning": "Warning: this grants full admin access.",
+        "successToast": "User created.",
+        "submit": "Create"
+      }
+    },
+    "audit": {
+      "pageTitle": "Audit log",
+      "actionFilterPlaceholder": "Filter by action prefix",
+      "actorFilterPlaceholder": "Filter by actor",
+      "filterSubmit": "Filter",
+      "columnCreatedAt": "Date",
+      "columnActor": "Actor",
+      "columnAction": "Action",
+      "columnTarget": "Target",
+      "columnIp": "IP",
+      "systemActor": "System",
+      "empty": "No audit entries found.",
+      "prevPage": "Previous",
+      "nextPage": "Next",
+      "pageIndicator": "Page {page}"
     }
   }
 }

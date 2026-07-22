@@ -138,7 +138,6 @@
     "completeProfileBanner": "We need a bit more information to complete your profile.",
     "completeProfileCta": "Complete profile"
   },
-<<<<<<< HEAD
   "business": {
     "register": {
       "pageTitle": "Register your business",
@@ -261,7 +260,8 @@
       "successToast": "Your business was registered successfully! The first 3 months are a free trial. Site address: {slug}",
       "alreadyOwnBusiness": "You already have a registered business.",
       "goToDashboard": "Go to dashboard"
-=======
+    }
+  },
   "businessSettings": {
     "title": "Business settings",
     "tabs": {
@@ -378,7 +378,6 @@
       "requireFinDescription": "Requires the customer's FIN code when booking.",
       "save": "Save",
       "savedToast": "Policies updated."
->>>>>>> worktree-agent-a5a50780850653a05
     }
   }
 }

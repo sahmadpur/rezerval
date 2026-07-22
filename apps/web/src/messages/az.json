@@ -259,7 +259,9 @@
       },
       "successToast": "Biznesiniz uğurla qeydə alındı! İlk 3 ay pulsuz sınaq müddətidir. Sayt ünvanı: {slug}",
       "alreadyOwnBusiness": "Siz artıq bir biznes qeydə almısınız.",
-      "goToDashboard": "Panelə keç",
+      "goToDashboard": "Panelə keç"
+    }
+  },
   "businessSettings": {
     "title": "Biznes parametrləri",
     "tabs": {

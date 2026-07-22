@@ -4,6 +4,11 @@ import { accountReactivatedTemplate } from './account-reactivated';
 import { invoiceIssuedTemplate } from './invoice-issued';
 import { otpCodeTemplate } from './otp-code';
 import { paymentWarningTemplate } from './payment-warning';
+import { bookingConfirmedTemplate } from './booking-confirmed';
+import { bookingRequestOwnerTemplate } from './booking-request-owner';
+import { bookingReminderTemplate } from './booking-reminder';
+import { bookingCancelledCustomerTemplate } from './booking-cancelled-customer';
+import { bookingCancelledBusinessTemplate } from './booking-cancelled-business';
 import type {
   LocalizedTemplate,
   RenderedTemplate,
@@ -30,6 +35,11 @@ const templates: Record<string, LocalizedTemplate<any>> = {
   payment_warning_4: paymentWarningTemplate,
   account_locked: accountLockedTemplate,
   account_reactivated: accountReactivatedTemplate,
+  booking_confirmed: bookingConfirmedTemplate,
+  booking_request_owner: bookingRequestOwnerTemplate,
+  booking_reminder: bookingReminderTemplate,
+  booking_cancelled_customer: bookingCancelledCustomerTemplate,
+  booking_cancelled_business: bookingCancelledBusinessTemplate,
 };
 
 /**

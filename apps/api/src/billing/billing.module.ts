@@ -3,6 +3,7 @@ import { BullModule, InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { AuditModule } from '../audit/audit.module';
 import { AuthModule } from '../auth/auth.module';
+import { HtmlToPdfModule } from '../core/html-to-pdf.module';
 import { PrismaModule } from '../core/prisma.service';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { DunningService } from './dunning.service';
@@ -52,6 +53,7 @@ class BillingScheduler implements OnModuleInit {
     NotificationsModule,
     AuthModule,
     AuditModule,
+    HtmlToPdfModule,
     BullModule.registerQueue({ name: BILLING_QUEUE }),
   ],
   controllers: [InvoicesController],

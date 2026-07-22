@@ -3,6 +3,7 @@ import * as path from 'path';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Invoice, Locale, Subscription } from '@prisma/client';
 import { APP_CONFIG, type EnvConfig } from '../core/config';
+import { HtmlToPdfService } from '../core/html-to-pdf.service';
 import { PrismaService } from '../core/prisma.service';
 import { billingDateForMonth } from './billing-math';
 import { InvoicePdfService } from './invoice-pdf.service';
@@ -14,6 +15,7 @@ const TEST_STORAGE_DIR = path.join('storage', 'test-tmp', TEST_PREFIX);
 
 describe('InvoicePdfService', () => {
   let service: InvoicePdfService;
+  let htmlToPdf: HtmlToPdfService;
   let prisma: PrismaService;
   let counter = 0;
 
@@ -21,6 +23,7 @@ describe('InvoicePdfService', () => {
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         InvoicePdfService,
+        HtmlToPdfService,
         PrismaService,
         {
           provide: APP_CONFIG,
@@ -30,6 +33,7 @@ describe('InvoicePdfService', () => {
     }).compile();
 
     service = moduleRef.get(InvoicePdfService);
+    htmlToPdf = moduleRef.get(HtmlToPdfService);
     prisma = moduleRef.get(PrismaService);
     await prisma.$connect();
     await purgeTestData();
@@ -41,7 +45,7 @@ describe('InvoicePdfService', () => {
 
   afterAll(async () => {
     await purgeTestData();
-    await service.onModuleDestroy();
+    await htmlToPdf.onModuleDestroy();
     await prisma.$disconnect();
     await fs.rm(TEST_STORAGE_DIR, { recursive: true, force: true });
   }, 30000);

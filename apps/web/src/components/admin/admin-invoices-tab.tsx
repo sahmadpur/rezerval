@@ -102,12 +102,13 @@ export function AdminInvoicesTab({ initialInvoices }: AdminInvoicesTabProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
+      {/* Compact filter toolbar */}
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-2 shadow-xs">
         <Select
           value={statusFilter || "__all__"}
           onValueChange={(v) => v && handleFilterChange(v === "__all__" ? "" : v)}
         >
-          <SelectTrigger className="w-48">
+          <SelectTrigger className="h-8 w-48">
             <SelectValue placeholder={t("filterLabel")} />
           </SelectTrigger>
           <SelectContent>
@@ -124,55 +125,63 @@ export function AdminInvoicesTab({ initialInvoices }: AdminInvoicesTabProps) {
       {data.items.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("columnBusiness")}</TableHead>
-              <TableHead>{t("columnNumber")}</TableHead>
-              <TableHead>{t("columnAmount")}</TableHead>
-              <TableHead>{t("columnStatus")}</TableHead>
-              <TableHead>{t("columnIssuedAt")}</TableHead>
-              <TableHead>{t("columnActions")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.items.map((invoice) => (
-              <TableRow key={invoice.id}>
-                <TableCell>{invoice.businessPublicName}</TableCell>
-                <TableCell className="font-mono text-xs">{invoice.number}</TableCell>
-                <TableCell className="font-ledger">{formatAzn(Number(invoice.amountAzn))}</TableCell>
-                <TableCell>
-                  <StatusBadge kind="invoice" status={invoice.status} />
-                </TableCell>
-                <TableCell className="font-ledger">{formatDdMmYyyy(invoice.issuedAt)}</TableCell>
-                <TableCell>
-                  {PAYABLE.has(invoice.status) && (
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setConfirmAction({ kind: "mark-paid", invoice })}
-                      >
-                        {t("markPaid")}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => setConfirmAction({ kind: "void", invoice })}
-                      >
-                        {t("void")}
-                      </Button>
-                    </div>
-                  )}
-                </TableCell>
+        <div className="rounded-lg border bg-card shadow-xs">
+          <Table>
+            <TableHeader className="sticky top-0 z-10 bg-card">
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="px-3">{t("columnBusiness")}</TableHead>
+                <TableHead className="px-3">{t("columnNumber")}</TableHead>
+                <TableHead className="tnum px-3 text-right">{t("columnAmount")}</TableHead>
+                <TableHead className="px-3">{t("columnStatus")}</TableHead>
+                <TableHead className="tnum px-3 text-right">{t("columnIssuedAt")}</TableHead>
+                <TableHead className="px-3 text-right">{t("columnActions")}</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {data.items.map((invoice) => (
+                <TableRow key={invoice.id} className="h-11">
+                  <TableCell className="px-3 font-medium">{invoice.businessPublicName}</TableCell>
+                  <TableCell className="px-3 font-mono text-xs text-muted-foreground">
+                    {invoice.number}
+                  </TableCell>
+                  <TableCell className="tnum px-3 text-right font-medium">
+                    {formatAzn(Number(invoice.amountAzn))}
+                  </TableCell>
+                  <TableCell className="px-3">
+                    <StatusBadge kind="invoice" status={invoice.status} />
+                  </TableCell>
+                  <TableCell className="tnum px-3 text-right text-muted-foreground">
+                    {formatDdMmYyyy(invoice.issuedAt)}
+                  </TableCell>
+                  <TableCell className="px-3">
+                    {PAYABLE.has(invoice.status) && (
+                      <div className="flex flex-wrap justify-end gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setConfirmAction({ kind: "mark-paid", invoice })}
+                        >
+                          {t("markPaid")}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => setConfirmAction({ kind: "void", invoice })}
+                        >
+                          {t("void")}
+                        </Button>
+                      </div>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       )}
 
       <div className="flex items-center justify-between gap-3">
-        <span className="text-sm text-muted-foreground">
+        <span className="tnum text-sm text-muted-foreground">
           {t("pageIndicator", { page: data.page })}
         </span>
         <div className="flex gap-2">

@@ -57,7 +57,9 @@
       "noResults": "Axtarışınıza uyğun biznes tapılmadı.",
       "loadError": "Bizneslər yüklənərkən xəta baş verdi.",
       "loadMore": "Daha çox göstər",
-      "viewCta": "Bax"
+      "viewCta": "Bax",
+      "searchCta": "Axtar",
+      "clearFilters": "Filtrləri sıfırla"
     },
     "businessPage": {
       "servicesTitle": "Xidmətlər",
@@ -68,7 +70,9 @@
       "notFoundTitle": "Biznes tapılmadı",
       "notFoundDescription": "Bu bağlantı etibarsızdır və ya biznes artıq mövcud deyil.",
       "backToDirectory": "Kataloqa qayıt",
-      "noServices": "Hazırda aktiv xidmət yoxdur."
+      "noServices": "Hazırda aktiv xidmət yoxdur.",
+      "nextAvailable": "Ən yaxın boş vaxt",
+      "today": "bu gün"
     },
     "booking": {
       "pageTitle": "Rezervasiya",
@@ -101,7 +105,15 @@
       "successTitle": "Rezervasiyanız təsdiqləndi!",
       "successDescription": "Təfərrüatlar e-poçtunuza göndəriləcək.",
       "viewAppointmentsCta": "Rezervasiyalarıma bax",
-      "backToBusinessCta": "Biznesə qayıt"
+      "backToBusinessCta": "Biznesə qayıt",
+      "progressLabel": "Rezervasiya addımları",
+      "progressService": "Xidmət",
+      "progressStaff": "İşçi",
+      "progressTime": "Vaxt",
+      "progressConfirm": "Təsdiq",
+      "daypartMorning": "Səhər",
+      "daypartAfternoon": "Günorta",
+      "daypartEvening": "Axşam"
     },
     "authModal": {
       "title": "Daxil olun",
@@ -203,6 +215,21 @@
     "title": "İdarə paneli",
     "welcome": "Xoş gəldiniz, {name}",
     "logout": "Çıxış",
+    "stats": {
+      "today": "Bu günün rezervasiyaları",
+      "upcomingWeek": "Bu həftə gözlənilən",
+      "pending": "Təsdiq gözləyən"
+    },
+    "timeline": {
+      "title": "Bu gün",
+      "empty": "Bu gün rezervasiya yoxdur — rezervasiya səhifənizi paylaşın.",
+      "shareCta": "Rezervasiya səhifənizi açın"
+    },
+    "quickLinks": {
+      "calendar": "Bugünkü cədvələ baxın və idarə edin",
+      "settings": "Xidmətlər, işçilər, iş saatları və qaydalar",
+      "billing": "Tarif, hesab-fakturalar və ödənişlər"
+    },
     "customerSection": {
       "title": "Müştəri",
       "description": "Rezervasiyalarınız və gələcək görüşləriniz burada görünəcək.",
@@ -351,6 +378,7 @@
       "dayView": "Gün",
       "weekView": "Həftə",
       "today": "Bu gün",
+      "walkInCta": "Müştəri əlavə et",
       "prev": "Əvvəlki",
       "next": "Növbəti",
       "showCancelled": "Ləğv edilənləri göstər",
@@ -535,7 +563,8 @@
       "priceStandard": "30.00 AZN / ay",
       "pricePremium": "50.00 AZN / ay",
       "pendingPlanNote": "{date} tarixindən {plan} tarifinə keçiriləcək.",
-      "changePlanCta": "Tarifi dəyiş"
+      "changePlanCta": "Tarifi dəyiş",
+      "currentChip": "Cari"
     },
     "changePlanDialog": {
       "title": "Tarifi dəyiş",
@@ -549,7 +578,7 @@
       "comingSoonToast": "Tarif dəyişikliyi hələ mövcud deyil — tezliklə əlavə olunacaq."
     },
     "trialBanner": {
-      "trial": "Sınaq müddətindən {months} ay pulsuz qalıb. İlk ödəniş: {amount}, {date} tarixində.",
+      "trial": "Sınaq müddətindən <n>{months}</n> ay pulsuz qalıb. İlk ödəniş: {amount}, {date} tarixində.",
       "grace": "Ödənilməmiş hesab-faktura səbəbindən hesabınız güzəşt müddətindədir. Bloklanmanın qarşısını almaq üçün indi ödəyin.",
       "graceCta": "İndi ödə",
       "locked": "Ödənilməmiş hesab-fakturalar səbəbindən hesabınız bloklanıb. Ödəniş edilənə qədər rezervasiya və təqvim idarəetməsi mövcud deyil.",
@@ -647,12 +676,6 @@
         "conflictError": "Bu istifadəçinin artıq biznesi var."
       }
     },
-    "nav": {
-      "dashboard": "Panel",
-      "users": "İstifadəçilər",
-      "billing": "Ödənişlər",
-      "audit": "Audit jurnalı"
-    },
     "businessStatus": {
       "ACTIVE": "Aktiv",
       "READ_ONLY": "Yalnız oxuma",
@@ -666,7 +689,10 @@
       "churnTitle": "İtki (churn)",
       "businessesByStatusTitle": "Statusa görə bizneslər",
       "businessesByPlanTitle": "Plana görə bizneslər",
-      "invoiceBreakdownTitle": "Bu ayın hesab-fakturaları"
+      "invoiceBreakdownTitle": "Bu ayın hesab-fakturaları",
+      "recentActivityTitle": "Son fəaliyyət",
+      "recentActivityEmpty": "Son fəaliyyət yoxdur.",
+      "recentActivityViewAll": "Audit jurnalını aç"
     },
     "users": {
       "pageTitle": "İstifadəçilər",
@@ -794,6 +820,9 @@
     "overview": "Ümumi baxış",
     "users": "İstifadəçilər",
     "audit": "Audit jurnalı",
-    "openMenu": "Menyunu aç"
+    "adminContext": "Admin",
+    "business": "Biznes",
+    "openMenu": "Menyunu aç",
+    "account": "Hesab"
   }
 }

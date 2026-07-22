@@ -17,8 +17,8 @@ export function AdminBillingTabs({ initialInvoices }: AdminBillingTabsProps) {
   const t = useTranslations("admin.billing");
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8">
-      <h1 className="font-heading text-2xl font-medium tracking-tight">{t("pageTitle")}</h1>
+    <div className="flex flex-col gap-4">
+      <h1 className="font-heading text-2xl font-semibold tracking-tight">{t("pageTitle")}</h1>
 
       <Tabs defaultValue="invoices">
         <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">

@@ -127,7 +127,9 @@ test("owner registers a manual-confirm business; a customer's booking lands PEND
     });
 
     await customerPage.goto(`/az/b/${slug}`);
-    await customerPage.getByRole("link", { name: "Rezervasiya et" }).first().click();
+    // Scoped to the services section: the Caspian profile header/sticky CTA
+    // also expose generic "Rezervasiya et" links without a service preselect.
+    await customerPage.locator("#services").getByRole("link", { name: "Rezervasiya et" }).first().click();
     await expect(customerPage).toHaveURL(new RegExp(`/az/b/${slug}/book`));
 
     await customerPage.getByRole("button", { name: "İstənilən işçi" }).click();

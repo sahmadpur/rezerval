@@ -12,13 +12,6 @@ import { useState } from "react";
 import { RegisterCodeStep } from "@/components/auth/register-code-step";
 import { RegisterEmailStep } from "@/components/auth/register-email-step";
 import { RegisterProfileStep } from "@/components/auth/register-profile-step";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ApiError, apiFetch } from "@/lib/api";
 
@@ -110,39 +103,37 @@ export function RegisterForm() {
         : t("stepProfileDescription");
 
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-4 py-10">
-      <Card>
-        <CardHeader>
-          <CardTitle>{title}</CardTitle>
-          <CardDescription>{description}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {error && <p className="mb-3 text-sm text-destructive">{error}</p>}
-          {step === "email" && (
-            <RegisterEmailStep
-              defaultEmail={email}
-              onSubmit={handleEmailSubmit}
-              submitting={submitting}
-            />
-          )}
-          {step === "code" && (
-            <RegisterCodeStep
-              email={email}
-              onSubmit={handleCodeSubmit}
-              onResend={handleResend}
-              submitting={submitting}
-            />
-          )}
-          {step === "profile" && (
-            <RegisterProfileStep
-              email={email}
-              code={code}
-              onSubmit={handleProfileSubmit}
-              submitting={submitting}
-            />
-          )}
-        </CardContent>
-      </Card>
+    <div className="flex w-full flex-col gap-8">
+      <div className="space-y-1.5">
+        <h1 className="font-heading text-2xl font-semibold tracking-tight">{title}</h1>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+      <div>
+        {error && <p className="mb-3 text-sm text-destructive">{error}</p>}
+        {step === "email" && (
+          <RegisterEmailStep
+            defaultEmail={email}
+            onSubmit={handleEmailSubmit}
+            submitting={submitting}
+          />
+        )}
+        {step === "code" && (
+          <RegisterCodeStep
+            email={email}
+            onSubmit={handleCodeSubmit}
+            onResend={handleResend}
+            submitting={submitting}
+          />
+        )}
+        {step === "profile" && (
+          <RegisterProfileStep
+            email={email}
+            code={code}
+            onSubmit={handleProfileSubmit}
+            submitting={submitting}
+          />
+        )}
+      </div>
       <p className="text-center text-sm text-muted-foreground">
         {t("haveAccount")}{" "}
         <Link href="/login" className="font-medium text-foreground hover:underline">

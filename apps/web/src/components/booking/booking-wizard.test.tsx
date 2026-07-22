@@ -96,10 +96,11 @@ describe("BookingWizard", () => {
     renderWizard();
 
     // Jumps straight to the confirm step -- no service/staff/date/slot
-    // interaction needed -- with the restored slot's date/time shown.
+    // interaction needed -- with the restored slot's date/time shown (in
+    // both the Caspian summary rail and the confirm card, hence getAll*).
     expect(screen.getByText(messages.public.booking.stepConfirmTitle)).toBeInTheDocument();
-    expect(screen.getByText("25.07.2026")).toBeInTheDocument();
-    expect(screen.getByText("10:00")).toBeInTheDocument();
+    expect(screen.getAllByText("25.07.2026").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("10:00").length).toBeGreaterThan(0);
   });
 
   it("shows the FIN input only after the API returns 400 FIN_REQUIRED, then resubmits with it", async () => {
@@ -196,8 +197,9 @@ describe("BookingWizard", () => {
 
     await user.click(altButton);
 
-    // Picking the alternative clears the list and adopts it as the new selection.
+    // Picking the alternative clears the list and adopts it as the new
+    // selection (shown in both the summary rail and the confirm card).
     expect(screen.queryByText(messages.public.booking.alternativesTitle)).not.toBeInTheDocument();
-    expect(screen.getByText("11:00")).toBeInTheDocument();
+    expect(screen.getAllByText("11:00").length).toBeGreaterThan(0);
   });
 });

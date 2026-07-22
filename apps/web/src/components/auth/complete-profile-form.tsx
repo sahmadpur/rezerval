@@ -76,9 +76,9 @@ export function CompleteProfileForm({
   });
 
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-4 py-10">
-      <div>
-        <h1 className="font-heading text-2xl font-medium tracking-tight">{t("title")}</h1>
+    <div className="flex w-full flex-col gap-8">
+      <div className="space-y-1.5">
+        <h1 className="font-heading text-2xl font-semibold tracking-tight">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("description")}</p>
       </div>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
@@ -106,9 +106,7 @@ export function CompleteProfileForm({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="complete-profile-preferredLanguage">
-            {t("preferredLanguageLabel")}
-          </Label>
+          <Label htmlFor="complete-profile-preferredLanguage">{t("preferredLanguageLabel")}</Label>
           <Controller
             control={control}
             name="preferredLanguage"

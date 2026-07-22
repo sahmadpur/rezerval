@@ -71,7 +71,7 @@ export function ActionSheet({
 
             <div className="flex flex-col gap-1">
               <span className="text-xs text-muted-foreground">{t("timeLabel")}</span>
-              <span className="font-ledger">{minutesToLabel(isoToBakuMinutes(booking.startsAtIso))}</span>
+              <span className="tnum font-heading font-medium">{minutesToLabel(isoToBakuMinutes(booking.startsAtIso))}</span>
             </div>
 
             {displayName(booking) && (
@@ -97,7 +97,7 @@ export function ActionSheet({
 
             <div className="flex flex-col gap-1">
               <span className="text-xs text-muted-foreground">{t("priceLabel")}</span>
-              <span className="font-ledger">{formatAzn(booking.priceAzn)}</span>
+              <span className="tnum font-medium">{formatAzn(booking.priceAzn)}</span>
             </div>
 
             <span className="w-fit rounded-full bg-muted px-2 py-0.5 text-xs font-medium">

@@ -1,5 +1,4 @@
 import { AdminAuditTab } from "@/components/admin/admin-audit-tab";
-import { AdminNav } from "@/components/admin/admin-nav";
 import type { AdminAuditListResponse } from "@/components/admin/types";
 import { redirect } from "@/i18n/navigation";
 import { ApiError, apiFetchServer } from "@/lib/api";
@@ -30,10 +29,5 @@ export default async function AdminAuditPage({
     throw error;
   }
 
-  return (
-    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8">
-      <AdminNav active="/admin/audit" />
-      <AdminAuditTab initialAudit={initialAudit} />
-    </div>
-  );
+  return <AdminAuditTab initialAudit={initialAudit} />;
 }

@@ -8,7 +8,6 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
@@ -66,7 +65,11 @@ export function ResetPasswordForm() {
     try {
       await apiFetch<void>("/auth/password-reset/complete", {
         method: "POST",
-        body: JSON.stringify({ email, code: data.code, newPassword: data.newPassword }),
+        body: JSON.stringify({
+          email,
+          code: data.code,
+          newPassword: data.newPassword,
+        }),
       });
       setStep("success");
     } catch (err) {
@@ -77,93 +80,92 @@ export function ResetPasswordForm() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-4 py-10">
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("title")}</CardTitle>
-          <CardDescription>
-            {step === "reset" ? t("stepResetDescription", { email }) : t("stepEmailDescription")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {error && <p className="mb-3 text-sm text-destructive">{error}</p>}
+    <div className="flex w-full flex-col gap-8">
+      <div className="space-y-1.5">
+        <h1 className="font-heading text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <p className="text-sm text-muted-foreground">
+          {step === "reset" ? t("stepResetDescription", { email }) : t("stepEmailDescription")}
+        </p>
+      </div>
+      <div>
+        {error && <p className="mb-3 text-sm text-destructive">{error}</p>}
 
-          {step === "email" && (
-            <form
-              onSubmit={emailForm.handleSubmit(handleEmailSubmit)}
-              noValidate
-              className="flex flex-col gap-4"
-            >
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="reset-email">{t("emailLabel")}</Label>
-                <Input
-                  id="reset-email"
-                  type="email"
-                  autoComplete="email"
-                  aria-invalid={!!emailForm.formState.errors.email}
-                  {...emailForm.register("email")}
-                />
-                {emailForm.formState.errors.email && (
-                  <p className="text-sm text-destructive">{tCommon("invalidEmail")}</p>
-                )}
-              </div>
-              <Button type="submit" disabled={submitting} className="h-10 w-full">
-                {t("sendCode")}
-              </Button>
-            </form>
-          )}
-
-          {step === "reset" && (
-            <form
-              onSubmit={resetForm.handleSubmit(handleResetSubmit)}
-              noValidate
-              className="flex flex-col gap-4"
-            >
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="reset-code">{t("codeLabel")}</Label>
-                <Input
-                  id="reset-code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  aria-invalid={!!resetForm.formState.errors.code}
-                  {...resetForm.register("code")}
-                />
-                {resetForm.formState.errors.code && (
-                  <p className="text-sm text-destructive">{tCommon("invalidCode")}</p>
-                )}
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="reset-newPassword">{t("newPasswordLabel")}</Label>
-                <Input
-                  id="reset-newPassword"
-                  type="password"
-                  autoComplete="new-password"
-                  aria-invalid={!!resetForm.formState.errors.newPassword}
-                  {...resetForm.register("newPassword")}
-                />
-                {resetForm.formState.errors.newPassword && (
-                  <p className="text-sm text-destructive">{tCommon("passwordTooShort")}</p>
-                )}
-              </div>
-              <Button type="submit" disabled={submitting} className="h-10 w-full">
-                {t("submit")}
-              </Button>
-            </form>
-          )}
-
-          {step === "success" && (
-            <div className="flex flex-col gap-4">
-              <p className="text-sm">{t("success")}</p>
-              <Link
-                href="/login"
-                className="text-center text-sm font-medium text-foreground hover:underline"
-              >
-                {t("backToLogin")}
-              </Link>
+        {step === "email" && (
+          <form
+            onSubmit={emailForm.handleSubmit(handleEmailSubmit)}
+            noValidate
+            className="flex flex-col gap-4"
+          >
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="reset-email">{t("emailLabel")}</Label>
+              <Input
+                id="reset-email"
+                type="email"
+                autoComplete="email"
+                aria-invalid={!!emailForm.formState.errors.email}
+                {...emailForm.register("email")}
+              />
+              {emailForm.formState.errors.email && (
+                <p className="text-sm text-destructive">{tCommon("invalidEmail")}</p>
+              )}
             </div>
-          )}
-        </CardContent>
-      </Card>
+            <Button type="submit" disabled={submitting} className="h-10 w-full">
+              {t("sendCode")}
+            </Button>
+          </form>
+        )}
+
+        {step === "reset" && (
+          <form
+            onSubmit={resetForm.handleSubmit(handleResetSubmit)}
+            noValidate
+            className="flex flex-col gap-4"
+          >
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="reset-code">{t("codeLabel")}</Label>
+              <Input
+                id="reset-code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                className="font-mono tracking-[0.25em]"
+                aria-invalid={!!resetForm.formState.errors.code}
+                {...resetForm.register("code")}
+              />
+              {resetForm.formState.errors.code && (
+                <p className="text-sm text-destructive">{tCommon("invalidCode")}</p>
+              )}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="reset-newPassword">{t("newPasswordLabel")}</Label>
+              <Input
+                id="reset-newPassword"
+                type="password"
+                autoComplete="new-password"
+                aria-invalid={!!resetForm.formState.errors.newPassword}
+                {...resetForm.register("newPassword")}
+              />
+              {resetForm.formState.errors.newPassword && (
+                <p className="text-sm text-destructive">{tCommon("passwordTooShort")}</p>
+              )}
+            </div>
+            <Button type="submit" disabled={submitting} className="h-10 w-full">
+              {t("submit")}
+            </Button>
+          </form>
+        )}
+
+        {step === "success" && (
+          <div className="flex flex-col gap-4">
+            <p className="text-sm">{t("success")}</p>
+            <Link
+              href="/login"
+              className="text-center text-sm font-medium text-foreground hover:underline"
+            >
+              {t("backToLogin")}
+            </Link>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

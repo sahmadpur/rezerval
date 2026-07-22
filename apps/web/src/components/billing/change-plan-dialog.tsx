@@ -127,7 +127,7 @@ function ChangePlanDialogBody({ currentPlan, onChanged, onClose }: ChangePlanDia
                 )}
               >
                 <p className="text-sm font-medium">{name}</p>
-                <p className="text-sm text-muted-foreground">{price}</p>
+                <p className="tnum text-sm text-muted-foreground">{price}</p>
               </Card>
             </label>
           );

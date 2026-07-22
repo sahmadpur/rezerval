@@ -44,9 +44,6 @@ export default async function BusinessCalendarPage({
 
   const dayBounds = computeDayBounds(business.workingHours);
 
-  return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-8">
-      <CalendarShell services={business.services} staff={business.staff} dayBounds={dayBounds} />
-    </div>
-  );
+  // Width/padding come from the app shell's content column ((business)/layout.tsx).
+  return <CalendarShell services={business.services} staff={business.staff} dayBounds={dayBounds} />;
 }

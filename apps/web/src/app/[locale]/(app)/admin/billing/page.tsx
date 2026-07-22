@@ -1,5 +1,4 @@
 import { AdminBillingTabs } from "@/components/admin/admin-billing-tabs";
-import { AdminNav } from "@/components/admin/admin-nav";
 import type { AdminInvoiceListResponse } from "@/components/admin/types";
 import { redirect } from "@/i18n/navigation";
 import { ApiError, apiFetchServer } from "@/lib/api";
@@ -32,12 +31,5 @@ export default async function AdminBillingPage({
     throw error;
   }
 
-  return (
-    <>
-      <div className="mx-auto w-full max-w-4xl px-4 pt-6">
-        <AdminNav active="/admin/billing" />
-      </div>
-      <AdminBillingTabs initialInvoices={initialInvoices} />
-    </>
-  );
+  return <AdminBillingTabs initialInvoices={initialInvoices} />;
 }

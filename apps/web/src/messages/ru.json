@@ -57,7 +57,9 @@
       "noResults": "По вашему запросу ничего не найдено.",
       "loadError": "Ошибка при загрузке списка бизнесов.",
       "loadMore": "Показать ещё",
-      "viewCta": "Открыть"
+      "viewCta": "Открыть",
+      "searchCta": "Найти",
+      "clearFilters": "Сбросить фильтры"
     },
     "businessPage": {
       "servicesTitle": "Услуги",
@@ -68,7 +70,9 @@
       "notFoundTitle": "Бизнес не найден",
       "notFoundDescription": "Ссылка недействительна или бизнес больше не существует.",
       "backToDirectory": "Вернуться к каталогу",
-      "noServices": "Сейчас нет активных услуг."
+      "noServices": "Сейчас нет активных услуг.",
+      "nextAvailable": "Ближайшее время",
+      "today": "сегодня"
     },
     "booking": {
       "pageTitle": "Запись",
@@ -101,7 +105,15 @@
       "successTitle": "Запись подтверждена!",
       "successDescription": "Детали будут отправлены на ваш e-mail.",
       "viewAppointmentsCta": "Мои записи",
-      "backToBusinessCta": "Вернуться к бизнесу"
+      "backToBusinessCta": "Вернуться к бизнесу",
+      "progressLabel": "Шаги записи",
+      "progressService": "Услуга",
+      "progressStaff": "Специалист",
+      "progressTime": "Время",
+      "progressConfirm": "Подтверждение",
+      "daypartMorning": "Утро",
+      "daypartAfternoon": "День",
+      "daypartEvening": "Вечер"
     },
     "authModal": {
       "title": "Вход",
@@ -203,6 +215,21 @@
     "title": "Панель управления",
     "welcome": "Добро пожаловать, {name}",
     "logout": "Выйти",
+    "stats": {
+      "today": "Записи на сегодня",
+      "upcomingWeek": "Предстоящие на этой неделе",
+      "pending": "Ожидают подтверждения"
+    },
+    "timeline": {
+      "title": "Сегодня",
+      "empty": "Сегодня записей нет — поделитесь своей страницей бронирования.",
+      "shareCta": "Открыть страницу бронирования"
+    },
+    "quickLinks": {
+      "calendar": "Просмотр и управление расписанием на сегодня",
+      "settings": "Услуги, сотрудники, часы работы и правила",
+      "billing": "Тариф, счета и платежи"
+    },
     "customerSection": {
       "title": "Клиент",
       "description": "Здесь появятся ваши бронирования и предстоящие визиты.",
@@ -351,6 +378,7 @@
       "dayView": "День",
       "weekView": "Неделя",
       "today": "Сегодня",
+      "walkInCta": "Добавить клиента",
       "prev": "Назад",
       "next": "Вперёд",
       "showCancelled": "Показать отменённые",
@@ -535,7 +563,8 @@
       "priceStandard": "30.00 AZN / мес.",
       "pricePremium": "50.00 AZN / мес.",
       "pendingPlanNote": "С {date} будет действовать тариф {plan}.",
-      "changePlanCta": "Изменить тариф"
+      "changePlanCta": "Изменить тариф",
+      "currentChip": "Текущий"
     },
     "changePlanDialog": {
       "title": "Изменить тариф",
@@ -549,7 +578,7 @@
       "comingSoonToast": "Смена тарифа пока недоступна — появится в ближайшее время."
     },
     "trialBanner": {
-      "trial": "Осталось {months} бесплатных месяцев пробного периода. Первый платёж: {amount}, {date}.",
+      "trial": "Осталось <n>{months}</n> бесплатных месяцев пробного периода. Первый платёж: {amount}, {date}.",
       "grace": "Ваш аккаунт находится в льготном периоде из-за неоплаченного счёта. Оплатите сейчас, чтобы избежать блокировки.",
       "graceCta": "Оплатить сейчас",
       "locked": "Ваш аккаунт заблокирован из-за неоплаченных счетов. Бронирование и управление календарём недоступны до оплаты.",
@@ -647,12 +676,6 @@
         "conflictError": "У этого пользователя уже есть бизнес."
       }
     },
-    "nav": {
-      "dashboard": "Панель",
-      "users": "Пользователи",
-      "billing": "Платежи",
-      "audit": "Журнал аудита"
-    },
     "businessStatus": {
       "ACTIVE": "Активен",
       "READ_ONLY": "Только чтение",
@@ -666,7 +689,10 @@
       "churnTitle": "Отток",
       "businessesByStatusTitle": "Бизнесы по статусу",
       "businessesByPlanTitle": "Бизнесы по тарифу",
-      "invoiceBreakdownTitle": "Счета за месяц"
+      "invoiceBreakdownTitle": "Счета за месяц",
+      "recentActivityTitle": "Последние действия",
+      "recentActivityEmpty": "Недавних действий нет.",
+      "recentActivityViewAll": "Открыть журнал аудита"
     },
     "users": {
       "pageTitle": "Пользователи",
@@ -794,6 +820,9 @@
     "overview": "Обзор",
     "users": "Пользователи",
     "audit": "Журнал аудита",
-    "openMenu": "Открыть меню"
+    "adminContext": "Администратор",
+    "business": "Бизнес",
+    "openMenu": "Открыть меню",
+    "account": "Аккаунт"
   }
 }

@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
+import { AccountTabs } from "@/components/layout/account-tabs";
 import { ProfileForm } from "@/components/profile/profile-form";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { redirect } from "@/i18n/navigation";
 import { getSessionUser } from "@/lib/session";
 
@@ -21,20 +21,16 @@ export default async function ProfilePage({
   const { user } = session;
 
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 px-4 py-8">
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("title")}</CardTitle>
-          <CardDescription>{t("description")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ProfileForm
-            email={user.email}
-            defaultFullName={user.fullName}
-            defaultLanguage={user.preferredLanguage}
-          />
-        </CardContent>
-      </Card>
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8">
+      <AccountTabs active="profile" />
+      <div className="flex flex-col gap-6">
+        <p className="text-sm text-muted-foreground">{t("description")}</p>
+        <ProfileForm
+          email={user.email}
+          defaultFullName={user.fullName}
+          defaultLanguage={user.preferredLanguage}
+        />
+      </div>
     </div>
   );
 }

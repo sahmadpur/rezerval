@@ -4,23 +4,25 @@ import type { BookingStatus } from "@rezerval/shared";
 
 import { cn } from "@/lib/utils";
 
-import { displayName } from "./adapter";
+import { displayName, isCancelled } from "./adapter";
 import { isoToBakuMinutes, minutesToLabel } from "./time";
 import type { CalendarBooking } from "./types";
 
-/** Status -> card color, using the semantic status tokens (light+dark values live in globals.css). */
-const STATUS_COLORS: Record<BookingStatus, string> = {
-  PENDING: "border-status-pending/40 bg-status-pending/15 text-status-pending",
-  CONFIRMED: "border-status-confirmed/40 bg-status-confirmed/15 text-status-confirmed",
-  COMPLETED: "border-status-completed/40 bg-status-completed/15 text-status-completed",
-  NO_SHOW: "border-border bg-muted text-muted-foreground",
-  CANCELLED_BY_CUSTOMER: "border-border bg-muted/50 text-muted-foreground line-through",
-  CANCELLED_BY_BUSINESS: "border-border bg-muted/50 text-muted-foreground line-through",
-};
+export { isCancelled };
 
-export function isCancelled(status: BookingStatus): boolean {
-  return status === "CANCELLED_BY_CUSTOMER" || status === "CANCELLED_BY_BUSINESS";
-}
+/**
+ * Status -> card treatment (§4.9): card surface with a 3px status left rail
+ * plus a whisper of the status tint; cancelled stays stone + line-through.
+ * Semantic status token values (light+dark) live in globals.css.
+ */
+const STATUS_COLORS: Record<BookingStatus, string> = {
+  PENDING: "border-l-status-pending bg-status-pending/10 text-foreground",
+  CONFIRMED: "border-l-status-confirmed bg-status-confirmed/10 text-foreground",
+  COMPLETED: "border-l-status-completed bg-status-completed/10 text-foreground",
+  NO_SHOW: "border-l-muted-foreground bg-muted text-muted-foreground",
+  CANCELLED_BY_CUSTOMER: "border-l-border bg-muted/50 text-muted-foreground line-through",
+  CANCELLED_BY_BUSINESS: "border-l-border bg-muted/50 text-muted-foreground line-through",
+};
 
 export interface BookingCardProps {
   booking: CalendarBooking;
@@ -71,7 +73,7 @@ export function BookingCard({
       data-testid={`booking-card-${booking.id}`}
       aria-label={`${booking.serviceNameAz} ${displayName(booking)}`}
       className={cn(
-        "relative z-10 flex touch-none flex-col overflow-hidden rounded-md border px-1.5 py-0.5 text-left text-[11px] leading-tight shadow-sm outline-none transition-opacity select-none",
+        "relative z-10 flex touch-none flex-col overflow-hidden rounded-md border border-border/70 bg-card border-l-[3px] px-1.5 py-0.5 text-left text-[11px] leading-tight shadow-xs outline-none transition-opacity select-none focus-visible:ring-2 focus-visible:ring-ring/50",
         STATUS_COLORS[booking.status],
         dragging && "opacity-50",
         pointerTransparent && "pointer-events-none",
@@ -85,7 +87,7 @@ export function BookingCard({
       onPointerDown={onPointerDownCard}
       onClick={onClickCard}
     >
-      <span className="font-ledger font-semibold">{minutesToLabel(isoToBakuMinutes(booking.startsAtIso))}</span>
+      <span className="tnum font-heading font-medium">{minutesToLabel(isoToBakuMinutes(booking.startsAtIso))}</span>
       <span className="truncate font-medium">{booking.serviceNameAz}</span>
       <span className="truncate">{displayName(booking)}</span>
     </button>

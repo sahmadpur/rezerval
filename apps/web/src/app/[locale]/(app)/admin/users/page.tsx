@@ -1,4 +1,3 @@
-import { AdminNav } from "@/components/admin/admin-nav";
 import { AdminUsersTab } from "@/components/admin/admin-users-tab";
 import type { AdminUserListResponse } from "@/components/admin/types";
 import { redirect } from "@/i18n/navigation";
@@ -30,10 +29,5 @@ export default async function AdminUsersPage({
     throw error;
   }
 
-  return (
-    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8">
-      <AdminNav active="/admin/users" />
-      <AdminUsersTab initialUsers={initialUsers} />
-    </div>
-  );
+  return <AdminUsersTab initialUsers={initialUsers} />;
 }

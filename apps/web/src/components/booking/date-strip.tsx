@@ -1,9 +1,10 @@
 "use client";
 
 import { addDays } from "date-fns";
+import { useLocale } from "next-intl";
 
-import { Button } from "@/components/ui/button";
-import { formatDdMmYyyy, toBakuDateString } from "@/lib/format";
+import { toBakuDateString } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 const DAYS_AHEAD = 14;
 
@@ -20,30 +21,53 @@ export interface DateStripProps {
   className?: string;
 }
 
-/** Horizontally-scrollable strip of the next 14 days (mobile-first: no
- * wrapping, swipe/scroll instead), each shown as `dd.MM` (Global Constraints
- * date format). */
+/**
+ * Horizontally-scrollable strip of the next 14 days (mobile-first: no
+ * wrapping, swipe/scroll instead). Caspian day cells (§4.5): weekday cap
+ * over the day number in the display face; selected = solid cobalt. Each
+ * cell carries `data-testid="date-cell-YYYY-MM-DD"` (the e2e booking flow
+ * iterates them probing for open slots).
+ */
 export function DateStrip({ selected, onSelect, className }: DateStripProps) {
+  const locale = useLocale();
   const dates = nextBakuDates();
+  // Weekday caps are locale-formatted; day numbers come straight off the
+  // `YYYY-MM-DD` string. Formatting at noon Baku time (+04:00, no DST)
+  // pins the weekday to the intended calendar date on every machine.
+  const weekdayFormat = new Intl.DateTimeFormat(locale, {
+    weekday: "short",
+    timeZone: "Asia/Baku",
+  });
 
   return (
-    <div className={`flex gap-2 overflow-x-auto pb-1 ${className ?? ""}`}>
+    <div className={cn("flex gap-2 overflow-x-auto pb-1", className)}>
       {dates.map((date) => {
-        // `formatDdMmYyyy` expects an ISO timestamp; a bare `YYYY-MM-DD` at
-        // local midnight parses fine for display purposes here since we
-        // only read out the day/month, not the time.
-        const label = formatDdMmYyyy(`${date}T00:00:00.000Z`).slice(0, 5);
+        const isSelected = date === selected;
         return (
-          <Button
+          <button
             key={date}
             type="button"
-            variant={date === selected ? "default" : "outline"}
-            size="sm"
-            className="font-ledger h-10 shrink-0 px-3 text-sm"
+            data-testid={`date-cell-${date}`}
             onClick={() => onSelect(date)}
+            className={cn(
+              "flex h-16 w-14 shrink-0 flex-col items-center justify-center gap-1 rounded-lg border transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+              isSelected
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-card hover:border-primary/40 hover:bg-muted/50",
+            )}
           >
-            {label}
-          </Button>
+            <span
+              className={cn(
+                "text-[10px] font-medium tracking-wider uppercase",
+                isSelected ? "text-primary-foreground/80" : "text-muted-foreground",
+              )}
+            >
+              {weekdayFormat.format(new Date(`${date}T12:00:00+04:00`))}
+            </span>
+            <span className="font-heading tnum text-lg leading-none font-semibold">
+              {date.slice(8, 10)}
+            </span>
+          </button>
         );
       })}
     </div>

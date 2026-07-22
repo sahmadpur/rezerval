@@ -60,10 +60,13 @@ describe("TrialBanner", () => {
       firstPaymentAmount: "30.00 AZN",
     });
 
+    // The message wraps the countdown number in `<n>…</n>` rich-text tags
+    // (rendered as the saffron span) -- strip them for the plain-text check.
     const expected = b.trial
       .replace("{months}", "2")
       .replace("{amount}", "30.00 AZN")
-      .replace("{date}", "21.09.2026");
+      .replace("{date}", "21.09.2026")
+      .replace(/<\/?n>/g, "");
     expect(screen.getByRole("status")).toHaveTextContent(expected);
   });
 

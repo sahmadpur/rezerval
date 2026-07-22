@@ -45,6 +45,7 @@ export function LoginAdminOtpStep({ email, onSubmit, submitting = false }: Login
           id="login-admin-otp-code"
           inputMode="numeric"
           autoComplete="one-time-code"
+          className="font-mono tracking-[0.25em]"
           aria-invalid={!!errors.code}
           {...register("code")}
         />

@@ -57,7 +57,9 @@
       "noResults": "No businesses match your search.",
       "loadError": "Something went wrong loading businesses.",
       "loadMore": "Load more",
-      "viewCta": "View"
+      "viewCta": "View",
+      "searchCta": "Search",
+      "clearFilters": "Clear filters"
     },
     "businessPage": {
       "servicesTitle": "Services",
@@ -68,7 +70,9 @@
       "notFoundTitle": "Business not found",
       "notFoundDescription": "This link is invalid or the business no longer exists.",
       "backToDirectory": "Back to directory",
-      "noServices": "No active services right now."
+      "noServices": "No active services right now.",
+      "nextAvailable": "Next available",
+      "today": "today"
     },
     "booking": {
       "pageTitle": "Booking",
@@ -101,7 +105,15 @@
       "successTitle": "Booking confirmed!",
       "successDescription": "Details have been sent to your email.",
       "viewAppointmentsCta": "View my appointments",
-      "backToBusinessCta": "Back to business"
+      "backToBusinessCta": "Back to business",
+      "progressLabel": "Booking steps",
+      "progressService": "Service",
+      "progressStaff": "Staff",
+      "progressTime": "Time",
+      "progressConfirm": "Confirm",
+      "daypartMorning": "Morning",
+      "daypartAfternoon": "Afternoon",
+      "daypartEvening": "Evening"
     },
     "authModal": {
       "title": "Sign in",
@@ -203,6 +215,21 @@
     "title": "Dashboard",
     "welcome": "Welcome, {name}",
     "logout": "Log out",
+    "stats": {
+      "today": "Bookings today",
+      "upcomingWeek": "Upcoming this week",
+      "pending": "Pending confirmation"
+    },
+    "timeline": {
+      "title": "Today",
+      "empty": "No bookings today — share your booking page to fill your day.",
+      "shareCta": "Open your booking page"
+    },
+    "quickLinks": {
+      "calendar": "See and manage today's schedule",
+      "settings": "Services, staff, hours and policies",
+      "billing": "Plan, invoices and payments"
+    },
     "customerSection": {
       "title": "Customer",
       "description": "Your bookings and upcoming appointments will appear here.",
@@ -351,6 +378,7 @@
       "dayView": "Day",
       "weekView": "Week",
       "today": "Today",
+      "walkInCta": "Add walk-in",
       "prev": "Previous",
       "next": "Next",
       "showCancelled": "Show cancelled",
@@ -535,7 +563,8 @@
       "priceStandard": "30.00 AZN / month",
       "pricePremium": "50.00 AZN / month",
       "pendingPlanNote": "Switches to {plan} on {date}.",
-      "changePlanCta": "Change plan"
+      "changePlanCta": "Change plan",
+      "currentChip": "Current"
     },
     "changePlanDialog": {
       "title": "Change plan",
@@ -549,7 +578,7 @@
       "comingSoonToast": "Plan changes aren't available yet — coming soon."
     },
     "trialBanner": {
-      "trial": "{months} free months left. First payment: {amount} on {date}.",
+      "trial": "<n>{months}</n> free months left. First payment: {amount} on {date}.",
       "grace": "Your account is in a grace period due to an unpaid invoice. Pay now to avoid lockout.",
       "graceCta": "Pay now",
       "locked": "Your account has been locked due to unpaid invoices. Booking and calendar management are unavailable until payment is made.",
@@ -647,12 +676,6 @@
         "conflictError": "This user already owns a business."
       }
     },
-    "nav": {
-      "dashboard": "Dashboard",
-      "users": "Users",
-      "billing": "Billing",
-      "audit": "Audit log"
-    },
     "businessStatus": {
       "ACTIVE": "Active",
       "READ_ONLY": "Read-only",
@@ -666,7 +689,10 @@
       "churnTitle": "Churn",
       "businessesByStatusTitle": "Businesses by status",
       "businessesByPlanTitle": "Businesses by plan",
-      "invoiceBreakdownTitle": "Invoices this month"
+      "invoiceBreakdownTitle": "Invoices this month",
+      "recentActivityTitle": "Recent activity",
+      "recentActivityEmpty": "No recent activity.",
+      "recentActivityViewAll": "Open audit log"
     },
     "users": {
       "pageTitle": "Users",
@@ -794,6 +820,9 @@
     "overview": "Overview",
     "users": "Users",
     "audit": "Audit log",
-    "openMenu": "Open menu"
+    "adminContext": "Admin",
+    "business": "Business",
+    "openMenu": "Open menu",
+    "account": "Account"
   }
 }

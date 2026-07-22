@@ -38,10 +38,15 @@ export function TrialBanner({ subscription, billingHref }: TrialBannerProps) {
         className="rounded-lg border border-saffron/40 bg-saffron/10 px-4 py-3 text-sm text-foreground"
       >
         <p>
-          {t("trial", {
+          {/* The countdown number is the reserved saffron signal (§3): the
+              message wraps it in `<n>…</n>` so every locale can place it. */}
+          {t.rich("trial", {
             months: freeMonthsLeft,
             amount: firstPaymentAmount,
             date: firstPaymentDate,
+            n: (chunks) => (
+              <span className="tnum font-heading font-semibold text-saffron">{chunks}</span>
+            ),
           })}
         </p>
       </div>

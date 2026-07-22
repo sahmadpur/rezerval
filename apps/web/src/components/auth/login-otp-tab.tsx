@@ -92,6 +92,7 @@ export function LoginOtpTab({
           id="login-otp-code"
           inputMode="numeric"
           autoComplete="one-time-code"
+          className="font-mono tracking-[0.25em]"
           aria-invalid={!!codeForm.formState.errors.code}
           {...codeForm.register("code")}
         />

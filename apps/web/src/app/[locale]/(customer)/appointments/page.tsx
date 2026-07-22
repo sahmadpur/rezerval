@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { adaptBookings } from "@/components/appointments/adapter";
 import { AppointmentsTabs } from "@/components/appointments/appointments-tabs";
+import { PageTitle } from "@/components/layout/page-shell";
 import { redirect } from "@/i18n/navigation";
 import { apiFetchServer } from "@/lib/api";
 import { getSessionUser } from "@/lib/session";
@@ -33,7 +34,12 @@ export default async function AppointmentsPage({
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8">
-      <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
+      <PageTitle
+        className="mb-0"
+        title={
+          <h1 className="font-heading text-2xl font-medium tracking-tight">{t("title")}</h1>
+        }
+      />
       <AppointmentsTabs initialUpcoming={initialUpcoming} />
     </div>
   );

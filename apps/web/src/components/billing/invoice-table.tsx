@@ -81,11 +81,11 @@ export function InvoiceTable({ invoices }: InvoiceTableProps) {
             {invoices.map((invoice) => (
               <TableRow key={invoice.id}>
                 <TableCell>{invoice.number}</TableCell>
-                <TableCell>
+                <TableCell className="font-ledger">
                   {formatDdMmYyyy(invoice.periodStartIso)} – {formatDdMmYyyy(invoice.periodEndIso)}
                 </TableCell>
                 <TableCell>{invoice.plan}</TableCell>
-                <TableCell>{formatAzn(invoice.amountAzn)}</TableCell>
+                <TableCell className="font-ledger">{formatAzn(invoice.amountAzn)}</TableCell>
                 <TableCell>{invoice.vatPercent}%</TableCell>
                 <TableCell>
                   <StatusBadge kind="invoice" status={invoice.status} />

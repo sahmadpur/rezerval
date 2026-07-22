@@ -8,20 +8,14 @@ import { displayName } from "./adapter";
 import { isoToBakuMinutes, minutesToLabel } from "./time";
 import type { CalendarBooking } from "./types";
 
-/** Status -> card color, following `billing/status-badge.tsx`'s color-map convention. */
+/** Status -> card color, using the semantic status tokens (light+dark values live in globals.css). */
 const STATUS_COLORS: Record<BookingStatus, string> = {
-  PENDING:
-    "border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100",
-  CONFIRMED:
-    "border-blue-300 bg-blue-100 text-blue-900 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-100",
-  COMPLETED:
-    "border-green-300 bg-green-100 text-green-900 dark:border-green-800 dark:bg-green-950 dark:text-green-100",
-  NO_SHOW:
-    "border-zinc-300 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
-  CANCELLED_BY_CUSTOMER:
-    "border-zinc-300 bg-zinc-50 text-zinc-500 line-through dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-500",
-  CANCELLED_BY_BUSINESS:
-    "border-zinc-300 bg-zinc-50 text-zinc-500 line-through dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-500",
+  PENDING: "border-status-pending/40 bg-status-pending/15 text-status-pending",
+  CONFIRMED: "border-status-confirmed/40 bg-status-confirmed/15 text-status-confirmed",
+  COMPLETED: "border-status-completed/40 bg-status-completed/15 text-status-completed",
+  NO_SHOW: "border-border bg-muted text-muted-foreground",
+  CANCELLED_BY_CUSTOMER: "border-border bg-muted/50 text-muted-foreground line-through",
+  CANCELLED_BY_BUSINESS: "border-border bg-muted/50 text-muted-foreground line-through",
 };
 
 export function isCancelled(status: BookingStatus): boolean {
@@ -91,7 +85,7 @@ export function BookingCard({
       onPointerDown={onPointerDownCard}
       onClick={onClickCard}
     >
-      <span className="font-semibold">{minutesToLabel(isoToBakuMinutes(booking.startsAtIso))}</span>
+      <span className="font-ledger font-semibold">{minutesToLabel(isoToBakuMinutes(booking.startsAtIso))}</span>
       <span className="truncate font-medium">{booking.serviceNameAz}</span>
       <span className="truncate">{displayName(booking)}</span>
     </button>

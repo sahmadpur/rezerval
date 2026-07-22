@@ -44,7 +44,7 @@ export function CalendarToolbar({
         <Button size="sm" variant="outline" onClick={onNext} aria-label={t("next")}>
           ›
         </Button>
-        <span className="ml-2 text-sm font-medium">{rangeLabel}</span>
+        <span className="font-ledger ml-2 text-sm font-medium">{rangeLabel}</span>
       </div>
 
       <div className="flex items-center gap-3">

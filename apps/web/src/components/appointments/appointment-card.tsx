@@ -22,7 +22,7 @@ import { ApiError, apiFetch } from "@/lib/api";
 import { formatAzn } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-import { formatDdMmYyyyHHmm } from "./format";
+import { formatDdMmYyyy, formatDdMmYyyyHHmm, formatHHmm } from "./format";
 import { cancellationCutoff, isWithinCancellationWindow } from "./policy";
 import { RescheduleDialog } from "./reschedule-dialog";
 import type { DisplayBooking } from "./types";
@@ -31,14 +31,12 @@ import type { DisplayBooking } from "./types";
 const ACTIVE_STATUSES: BookingStatus[] = ["PENDING", "CONFIRMED"];
 
 const STATUS_COLORS: Record<BookingStatus, string> = {
-  PENDING: "bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-200",
-  CONFIRMED: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200",
-  COMPLETED: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200",
-  CANCELLED_BY_CUSTOMER:
-    "bg-zinc-100 text-zinc-500 line-through dark:bg-zinc-800 dark:text-zinc-400",
-  CANCELLED_BY_BUSINESS:
-    "bg-zinc-100 text-zinc-500 line-through dark:bg-zinc-800 dark:text-zinc-400",
-  NO_SHOW: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
+  PENDING: "text-status-pending bg-status-pending/15",
+  CONFIRMED: "text-status-confirmed bg-status-confirmed/15",
+  COMPLETED: "text-status-completed bg-status-completed/15",
+  CANCELLED_BY_CUSTOMER: "text-muted-foreground bg-muted line-through",
+  CANCELLED_BY_BUSINESS: "text-muted-foreground bg-muted line-through",
+  NO_SHOW: "text-destructive bg-destructive/15",
 };
 
 export interface AppointmentCardProps {
@@ -124,7 +122,12 @@ export function AppointmentCard({ booking, onCancelled, onRescheduled }: Appoint
       </CardHeader>
 
       <CardContent className="flex flex-col gap-2">
-        <p className="text-sm">{formatDdMmYyyyHHmm(booking.startsAtIso)}</p>
+        <div className="w-fit min-w-24">
+          <p className="font-ledger border-b border-foreground/15 pb-1 text-sm">
+            {formatDdMmYyyy(booking.startsAtIso)}
+          </p>
+          <p className="font-ledger pt-1 text-sm">{formatHHmm(booking.startsAtIso)}</p>
+        </div>
         {booking.staffName && (
           <p className="text-sm text-muted-foreground">
             {t("staffLabel", { name: booking.staffName })}

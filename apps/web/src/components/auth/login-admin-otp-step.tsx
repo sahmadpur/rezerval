@@ -36,7 +36,7 @@ export function LoginAdminOtpStep({ email, onSubmit, submitting = false }: Login
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
       <div>
-        <h2 className="text-base font-medium">{t("adminOtpTitle")}</h2>
+        <h2 className="font-heading text-base font-medium">{t("adminOtpTitle")}</h2>
         <p className="text-sm text-muted-foreground">{t("adminOtpDescription", { email })}</p>
       </div>
       <div className="flex flex-col gap-1.5">

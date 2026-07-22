@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { TrialBanner } from "@/components/billing/trial-banner";
 import { LogoutButton } from "@/components/dashboard/logout-button";
+import { PageTitle } from "@/components/layout/page-shell";
 import {
   Card,
   CardContent,
@@ -48,13 +49,14 @@ export default async function DashboardPage({
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("welcome", { name: user.fullName })}</p>
-        </div>
-        <LogoutButton />
-      </div>
+      <PageTitle
+        className="mb-0"
+        title={
+          <h1 className="font-heading text-2xl font-medium tracking-tight">{t("title")}</h1>
+        }
+        subtitle={t("welcome", { name: user.fullName })}
+        action={<LogoutButton />}
+      />
 
       {!user.profileComplete && (
         <Card className="border-primary/40">

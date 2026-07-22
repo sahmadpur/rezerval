@@ -3,19 +3,15 @@
 import { Moon, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
 export function ThemeToggle() {
   const t = useTranslations("header");
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
+  // Icon choice is CSS-driven (`.dark` on <html>) so SSR markup is identical
+  // in both themes and no mounted-state effect is needed.
   return (
     <Button
       variant="ghost"
@@ -23,11 +19,8 @@ export function ThemeToggle() {
       aria-label={t("toggleTheme")}
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
-      {mounted && resolvedTheme === "dark" ? (
-        <Moon className="size-4" aria-hidden />
-      ) : (
-        <Sun className="size-4" aria-hidden />
-      )}
+      <Sun className="size-4 dark:hidden" aria-hidden />
+      <Moon className="hidden size-4 dark:block" aria-hidden />
     </Button>
   );
 }

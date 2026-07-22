@@ -75,7 +75,7 @@ export function CalendarGrid({
       {rowMinutes.map((minutes, rowIndex) => (
         <div
           key={`time-${minutes}`}
-          className="border-r border-border pr-1.5 text-right text-[10px] text-muted-foreground"
+          className="font-ledger border-r border-border pr-1.5 text-right text-[10px] text-muted-foreground"
           style={{ gridColumn: 1, gridRow: rowIndex + 2 }}
         >
           {minutes % 60 === 0 ? minutesToLabel(minutes) : ""}

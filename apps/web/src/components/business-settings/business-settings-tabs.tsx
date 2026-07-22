@@ -27,7 +27,7 @@ export function BusinessSettingsTabs({ initialBusiness }: BusinessSettingsTabsPr
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8">
-      <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
+      <h1 className="font-heading text-2xl font-medium tracking-tight">{t("title")}</h1>
 
       <Tabs defaultValue="profile">
         <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">

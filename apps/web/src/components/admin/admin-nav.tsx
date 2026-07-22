@@ -25,7 +25,7 @@ export function AdminNav({ active }: AdminNavProps) {
 
   return (
     <nav className="-mx-4 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0">
-      <ul className="flex w-max gap-1 sm:w-fit">
+      <ul className="-mb-px flex w-max gap-1 sm:w-fit">
         {ITEMS.map((item) => (
           <li key={item.href}>
             <Link

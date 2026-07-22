@@ -67,7 +67,7 @@ export function AdminDashboard({ initialStats }: AdminDashboardProps) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold tracking-tight">{t("pageTitle")}</h1>
+        <h1 className="font-heading text-2xl font-medium tracking-tight">{t("pageTitle")}</h1>
         <div className="flex items-center gap-2">
           <Button
             size="sm"
@@ -78,7 +78,7 @@ export function AdminDashboard({ initialStats }: AdminDashboardProps) {
           >
             {"<"}
           </Button>
-          <span className="min-w-16 text-center text-sm font-medium">{stats.month}</span>
+          <span className="min-w-16 text-center font-ledger text-sm font-medium">{stats.month}</span>
           <Button
             size="sm"
             variant="outline"
@@ -97,7 +97,7 @@ export function AdminDashboard({ initialStats }: AdminDashboardProps) {
             <CardTitle>{t("mrrTitle")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold">{formatAzn(Number(stats.mrr))}</p>
+            <p className="font-ledger text-2xl">{formatAzn(Number(stats.mrr))}</p>
           </CardContent>
         </Card>
 
@@ -106,7 +106,7 @@ export function AdminDashboard({ initialStats }: AdminDashboardProps) {
             <CardTitle>{t("churnTitle")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold">{stats.churn}</p>
+            <p className="font-ledger text-2xl">{stats.churn}</p>
           </CardContent>
         </Card>
 
@@ -118,7 +118,7 @@ export function AdminDashboard({ initialStats }: AdminDashboardProps) {
             {BUSINESS_STATUSES.map((status) => (
               <div key={status} className="flex items-center justify-between">
                 <span className="text-muted-foreground">{tBusinessStatus(status)}</span>
-                <span className="font-medium">{stats.businessesByStatus[status]}</span>
+                <span className="font-ledger font-medium">{stats.businessesByStatus[status]}</span>
               </div>
             ))}
           </CardContent>
@@ -134,7 +134,7 @@ export function AdminDashboard({ initialStats }: AdminDashboardProps) {
                 <span className="text-muted-foreground">
                   {plan === "STANDARD" ? tPlan("planStandardName") : tPlan("planPremiumName")}
                 </span>
-                <span className="font-medium">{stats.businessesByPlan[plan]}</span>
+                <span className="font-ledger font-medium">{stats.businessesByPlan[plan]}</span>
               </div>
             ))}
           </CardContent>
@@ -157,7 +157,9 @@ export function AdminDashboard({ initialStats }: AdminDashboardProps) {
             <TableBody>
               <TableRow>
                 {INVOICE_STATUSES.map((status) => (
-                  <TableCell key={status}>{stats.invoiceStatusBreakdown[status]}</TableCell>
+                  <TableCell key={status} className="font-ledger">
+                    {stats.invoiceStatusBreakdown[status]}
+                  </TableCell>
                 ))}
               </TableRow>
             </TableBody>

@@ -139,12 +139,12 @@ export function AdminInvoicesTab({ initialInvoices }: AdminInvoicesTabProps) {
             {data.items.map((invoice) => (
               <TableRow key={invoice.id}>
                 <TableCell>{invoice.businessPublicName}</TableCell>
-                <TableCell>{invoice.number}</TableCell>
-                <TableCell>{formatAzn(Number(invoice.amountAzn))}</TableCell>
+                <TableCell className="font-mono text-xs">{invoice.number}</TableCell>
+                <TableCell className="font-ledger">{formatAzn(Number(invoice.amountAzn))}</TableCell>
                 <TableCell>
                   <StatusBadge kind="invoice" status={invoice.status} />
                 </TableCell>
-                <TableCell>{formatDdMmYyyy(invoice.issuedAt)}</TableCell>
+                <TableCell className="font-ledger">{formatDdMmYyyy(invoice.issuedAt)}</TableCell>
                 <TableCell>
                   {PAYABLE.has(invoice.status) && (
                     <div className="flex flex-wrap gap-2">

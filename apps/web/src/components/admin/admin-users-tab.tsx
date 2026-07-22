@@ -94,7 +94,7 @@ export function AdminUsersTab({ initialUsers }: AdminUsersTabProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold tracking-tight">{t("pageTitle")}</h1>
+      <h1 className="font-heading text-2xl font-medium tracking-tight">{t("pageTitle")}</h1>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <form onSubmit={handleSearch} className="flex flex-wrap items-center gap-2">
@@ -155,7 +155,7 @@ export function AdminUsersTab({ initialUsers }: AdminUsersTabProps) {
                 <TableCell>{user.fullName}</TableCell>
                 <TableCell>{user.roles.map((r) => t(`role${r}`)).join(", ")}</TableCell>
                 <TableCell>{user.isDisabled ? t("statusDisabled") : t("statusActive")}</TableCell>
-                <TableCell>{formatDdMmYyyy(user.createdAt)}</TableCell>
+                <TableCell className="font-ledger">{formatDdMmYyyy(user.createdAt)}</TableCell>
                 <TableCell>
                   <Button
                     size="sm"

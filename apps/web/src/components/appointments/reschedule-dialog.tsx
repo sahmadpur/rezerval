@@ -194,7 +194,7 @@ function RescheduleDialogBody({ booking, businessSlug, onRescheduled, onClose }:
                   : "border-border hover:bg-muted",
               )}
             >
-              {formatDdMm(date.toISOString())}
+              <span className="font-ledger">{formatDdMm(date.toISOString())}</span>
             </button>
           );
         })}
@@ -218,7 +218,7 @@ function RescheduleDialogBody({ booking, businessSlug, onRescheduled, onClose }:
                 variant={selectedSlot?.startsAtIso === slot.startsAtIso ? "default" : "outline"}
                 onClick={() => setSelectedSlot(slot)}
               >
-                {formatHHmm(slot.startsAtIso)}
+                <span className="font-ledger">{formatHHmm(slot.startsAtIso)}</span>
               </Button>
             ))}
           </div>

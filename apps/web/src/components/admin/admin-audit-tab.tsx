@@ -56,7 +56,7 @@ export function AdminAuditTab({ initialAudit }: AdminAuditTabProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold tracking-tight">{t("pageTitle")}</h1>
+      <h1 className="font-heading text-2xl font-medium tracking-tight">{t("pageTitle")}</h1>
 
       <form onSubmit={handleFilter} className="flex flex-wrap items-center gap-2">
         <Input
@@ -94,7 +94,7 @@ export function AdminAuditTab({ initialAudit }: AdminAuditTabProps) {
           <TableBody>
             {data.items.map((row) => (
               <TableRow key={row.id}>
-                <TableCell>{formatDdMmYyyyHm(row.createdAt)}</TableCell>
+                <TableCell className="font-ledger">{formatDdMmYyyyHm(row.createdAt)}</TableCell>
                 <TableCell>{row.actorEmail ?? row.actorId ?? t("systemActor")}</TableCell>
                 <TableCell>{row.action}</TableCell>
                 <TableCell>

@@ -4,18 +4,18 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 const SUBSCRIPTION_COLORS: Record<SubscriptionStatus, string> = {
-  TRIAL: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200",
-  ACTIVE: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200",
-  GRACE: "bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-200",
-  LOCKED: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
+  TRIAL: "bg-status-completed/15 text-status-completed",
+  ACTIVE: "bg-status-confirmed/15 text-status-confirmed",
+  GRACE: "bg-status-pending/15 text-status-pending",
+  LOCKED: "bg-destructive/15 text-destructive",
 };
 
 const INVOICE_COLORS: Record<InvoiceStatus, string> = {
-  PAID: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200",
-  FREE_PERIOD: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200",
-  UNPAID: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200",
-  OVERDUE: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
-  VOID: "bg-zinc-100 text-zinc-500 line-through dark:bg-zinc-800 dark:text-zinc-400",
+  PAID: "bg-status-confirmed/15 text-status-confirmed",
+  FREE_PERIOD: "bg-status-completed/15 text-status-completed",
+  UNPAID: "bg-muted text-muted-foreground",
+  OVERDUE: "bg-destructive/15 text-destructive",
+  VOID: "bg-muted text-muted-foreground line-through",
 };
 
 export type StatusBadgeProps =

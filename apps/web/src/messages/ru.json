@@ -332,6 +332,69 @@
       "successToast": "Ваш бизнес успешно зарегистрирован! Первые 3 месяца — бесплатный пробный период. Адрес сайта: {slug}",
       "alreadyOwnBusiness": "У вас уже зарегистрирован бизнес.",
       "goToDashboard": "Перейти в кабинет"
+    },
+    "calendar": {
+      "title": "Календарь",
+      "dayView": "День",
+      "weekView": "Неделя",
+      "today": "Сегодня",
+      "prev": "Назад",
+      "next": "Вперёд",
+      "showCancelled": "Показать отменённые",
+      "loadError": "Не удалось загрузить записи.",
+      "actionError": "Действие не выполнено. Попробуйте снова.",
+      "status": {
+        "PENDING": "Ожидает",
+        "CONFIRMED": "Подтверждено",
+        "COMPLETED": "Завершено",
+        "NO_SHOW": "Неявка",
+        "CANCELLED_BY_CUSTOMER": "Отменено клиентом",
+        "CANCELLED_BY_BUSINESS": "Отменено бизнесом"
+      },
+      "actionSheet": {
+        "title": "Детали записи",
+        "serviceLabel": "Услуга",
+        "customerLabel": "Клиент",
+        "phoneLabel": "Телефон",
+        "timeLabel": "Время",
+        "priceLabel": "Цена",
+        "staffLabel": "Сотрудник",
+        "confirm": "Подтвердить",
+        "cancel": "Отменить",
+        "complete": "Завершить",
+        "noShow": "Неявка",
+        "reschedule": "Перенести",
+        "rescheduleHint": "Перетащите карточку на новое время, чтобы перенести запись.",
+        "close": "Закрыть",
+        "confirmedToast": "Запись подтверждена.",
+        "cancelledToast": "Запись отменена.",
+        "completedToast": "Запись завершена.",
+        "noShowToast": "Отмечено как неявка."
+      },
+      "rescheduleConfirm": {
+        "title": "Перенести эту запись?",
+        "description": "Перенести {service} на {time}?",
+        "confirm": "Перенести",
+        "cancel": "Отменить",
+        "successToast": "Запись перенесена.",
+        "conflictError": "Это время уже занято."
+      },
+      "walkIn": {
+        "title": "Добавить клиента без записи",
+        "serviceLabel": "Услуга",
+        "staffLabel": "Сотрудник",
+        "anyStaffOption": "Любой сотрудник",
+        "timeLabel": "Время",
+        "nameLabel": "Имя",
+        "namePlaceholder": "Имя клиента",
+        "phoneLabel": "Номер телефона",
+        "submit": "Добавить",
+        "cancel": "Отменить",
+        "successToast": "Клиент добавлен.",
+        "conflictError": "Это время уже занято.",
+        "selectServicePlaceholder": "Выберите услугу",
+        "noServicesError": "Сначала добавьте услугу в настройках."
+      }
     }
   },
   "businessSettings": {

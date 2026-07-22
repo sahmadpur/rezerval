@@ -25,7 +25,11 @@
     "login": "Log in",
     "register": "Sign up",
     "dashboard": "Dashboard",
-    "switchLanguage": "Change language"
+    "switchLanguage": "Change language",
+    "toggleTheme": "Toggle theme"
+  },
+  "footer": {
+    "tagline": "Online appointment booking"
   },
   "public": {
     "directory": {

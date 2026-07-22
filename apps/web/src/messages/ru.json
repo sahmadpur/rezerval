@@ -25,7 +25,11 @@
     "login": "Войти",
     "register": "Регистрация",
     "dashboard": "Кабинет",
-    "switchLanguage": "Сменить язык"
+    "switchLanguage": "Сменить язык",
+    "toggleTheme": "Сменить тему"
+  },
+  "footer": {
+    "tagline": "Онлайн-запись на приём"
   },
   "public": {
     "directory": {

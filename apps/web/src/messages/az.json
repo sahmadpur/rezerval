@@ -25,7 +25,11 @@
     "login": "Daxil ol",
     "register": "Qeydiyyat",
     "dashboard": "Panel",
-    "switchLanguage": "Dili dəyiş"
+    "switchLanguage": "Dili dəyiş",
+    "toggleTheme": "Temanı dəyiş"
+  },
+  "footer": {
+    "tagline": "Onlayn rezervasiya platforması"
   },
   "public": {
     "directory": {

@@ -19,6 +19,7 @@ import { OwnerGuard } from '../businesses/guards/owner.guard';
 import { ZodValidationPipe } from '../core/zod-validation.pipe';
 import type {
   BookingResponseDto,
+  CustomerBookingDto,
   OwnerBookingDto,
   SlotsResponse,
 } from './bookings.service';
@@ -73,7 +74,7 @@ export class BookingsController {
     @Query(new ZodValidationPipe(bookingsMineQuerySchema))
     query: BookingsMineQuery,
     @Req() req: Request,
-  ): Promise<BookingResponseDto[]> {
+  ): Promise<CustomerBookingDto[]> {
     return this.bookings.getMine(req.user!.id, query.scope);
   }
 

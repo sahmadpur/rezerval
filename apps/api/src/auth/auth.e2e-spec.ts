@@ -118,6 +118,8 @@ describe('Auth (e2e)', () => {
       fullName: string;
       phone: string;
       preferredLanguage: 'az' | 'ru' | 'en';
+      dateOfBirth: string;
+      gender: string;
     }> = {},
   ): Promise<void> {
     const server = httpServer();
@@ -138,6 +140,10 @@ describe('Auth (e2e)', () => {
         fullName: overrides.fullName ?? 'Test User',
         phone: overrides.phone ?? '+994501234567',
         preferredLanguage: overrides.preferredLanguage ?? 'az',
+        ...(overrides.dateOfBirth
+          ? { dateOfBirth: overrides.dateOfBirth }
+          : {}),
+        ...(overrides.gender ? { gender: overrides.gender } : {}),
       })
       .expect(200);
   }
@@ -337,6 +343,58 @@ describe('Auth (e2e)', () => {
 
   it('GET /me returns 401 without a session cookie', async () => {
     await request(httpServer()).get('/api/v1/auth/me').expect(401);
+  });
+
+  it('GET /me includes phone/dateOfBirth/gender when set on the user', async () => {
+    const email = uniqueEmail('me-extra-fields');
+    await registerUser(email, DEFAULT_PASSWORD, {
+      phone: '+994551234567',
+      dateOfBirth: '1990-05-17',
+      gender: 'female',
+    });
+
+    const agent = request.agent(httpServer());
+    await agent
+      .post('/api/v1/auth/login')
+      .send({ email, password: DEFAULT_PASSWORD })
+      .expect(200);
+
+    const meRes = await agent.get('/api/v1/auth/me').expect(200);
+    const meBody = meRes.body as {
+      user: SessionUser & {
+        phone: string | null;
+        dateOfBirth: string | null;
+        gender: string | null;
+      };
+    };
+    expect(meBody.user.phone).toBe('+994551234567');
+    expect(meBody.user.dateOfBirth).toBe('1990-05-17');
+    expect(meBody.user.gender).toBe('female');
+  });
+
+  it('GET /me returns null phone/dateOfBirth/gender when absent (dateOfBirth/gender are optional at registration)', async () => {
+    const email = uniqueEmail('me-null-fields');
+    await registerUser(email);
+
+    const agent = request.agent(httpServer());
+    await agent
+      .post('/api/v1/auth/login')
+      .send({ email, password: DEFAULT_PASSWORD })
+      .expect(200);
+
+    const meRes = await agent.get('/api/v1/auth/me').expect(200);
+    const meBody = meRes.body as {
+      user: SessionUser & {
+        phone: string | null;
+        dateOfBirth: string | null;
+        gender: string | null;
+      };
+    };
+    // phone is always collected at registration in this flow, but
+    // dateOfBirth/gender are optional and must come back null, not omitted
+    // or undefined-serialized-as-missing.
+    expect(meBody.user.dateOfBirth).toBeNull();
+    expect(meBody.user.gender).toBeNull();
   });
 
   it('rejects login with the wrong password (401)', async () => {

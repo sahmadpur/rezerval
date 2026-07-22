@@ -138,6 +138,7 @@
     "completeProfileBanner": "Для продолжения необходимо заполнить профиль.",
     "completeProfileCta": "Заполнить профиль"
   },
+<<<<<<< HEAD
   "business": {
     "register": {
       "pageTitle": "Регистрация вашего бизнеса",
@@ -260,6 +261,124 @@
       "successToast": "Ваш бизнес успешно зарегистрирован! Первые 3 месяца — бесплатный пробный период. Адрес сайта: {slug}",
       "alreadyOwnBusiness": "У вас уже зарегистрирован бизнес.",
       "goToDashboard": "Перейти в кабинет"
+=======
+  "businessSettings": {
+    "title": "Настройки бизнеса",
+    "tabs": {
+      "profile": "Профиль",
+      "services": "Услуги",
+      "staff": "Персонал",
+      "hours": "Часы работы",
+      "policies": "Правила"
+    },
+    "profile": {
+      "title": "Профиль бизнеса",
+      "description": "Управляйте основной информацией, видимой клиентам.",
+      "publicNameLabel": "Публичное название",
+      "contactFullNameLabel": "Контактное лицо",
+      "phoneLabel": "Номер телефона",
+      "emailLabel": "Эл. почта",
+      "cityLabel": "Город",
+      "streetLabel": "Адрес",
+      "descriptionsTitle": "Описание (по языкам)",
+      "descriptionAzLabel": "Описание (азерб.)",
+      "descriptionRuLabel": "Описание (рус.)",
+      "descriptionEnLabel": "Описание (англ.)",
+      "save": "Сохранить",
+      "savedToast": "Профиль обновлён."
+    },
+    "services": {
+      "title": "Услуги",
+      "description": "Управляйте услугами, которые предлагает ваш бизнес.",
+      "addService": "Добавить услугу",
+      "empty": "Услуги ещё не добавлены.",
+      "editService": "Редактировать услугу",
+      "newService": "Новая услуга",
+      "durationValue": "{minutes} мин",
+      "priceValue": "{price} AZN",
+      "bufferValue": "+{minutes} мин перерыв",
+      "inactiveBadge": "Неактивна",
+      "reactivate": "Активировать",
+      "delete": "Удалить",
+      "edit": "Редактировать",
+      "deleteConfirmTitle": "Удалить услугу?",
+      "deleteConfirmDescription": "Это действие нельзя отменить.",
+      "deleteConfirm": "Удалить",
+      "deleteCancel": "Отмена",
+      "lastActiveError": "Должна остаться хотя бы одна активная услуга. Деактивируйте вместо удаления.",
+      "savedToast": "Услуга сохранена.",
+      "deletedToast": "Услуга удалена.",
+      "reactivatedToast": "Услуга активирована.",
+      "form": {
+        "nameAzLabel": "Название (азерб.)",
+        "nameRuLabel": "Название (рус.)",
+        "nameEnLabel": "Название (англ.)",
+        "durationLabel": "Длительность (мин)",
+        "priceLabel": "Цена (AZN)",
+        "bufferLabel": "Перерыв (мин)",
+        "save": "Сохранить",
+        "cancel": "Отмена"
+      }
+    },
+    "staff": {
+      "title": "Персонал",
+      "description": "Управляйте сотрудниками и их услугами.",
+      "addStaff": "Добавить сотрудника",
+      "empty": "Сотрудники ещё не добавлены.",
+      "editStaff": "Редактировать сотрудника",
+      "newStaff": "Новый сотрудник",
+      "servicesLabel": "Услуги",
+      "noServices": "Услуги не выбраны",
+      "delete": "Удалить",
+      "edit": "Редактировать",
+      "deleteConfirmTitle": "Удалить сотрудника?",
+      "deleteConfirmDescription": "Это действие нельзя отменить.",
+      "deleteConfirm": "Удалить",
+      "deleteCancel": "Отмена",
+      "savedToast": "Сотрудник сохранён.",
+      "deletedToast": "Сотрудник удалён.",
+      "form": {
+        "nameLabel": "Имя и фамилия",
+        "save": "Сохранить",
+        "cancel": "Отмена"
+      }
+    },
+    "hours": {
+      "title": "Часы работы",
+      "description": "Управляйте общим расписанием и индивидуальными графиками сотрудников.",
+      "businessHoursTitle": "Общие часы работы",
+      "staffOverridesTitle": "Индивидуальный график сотрудника",
+      "selectStaffLabel": "Выберите сотрудника",
+      "customScheduleLabel": "Индивидуальный график",
+      "startLabel": "Начало",
+      "endLabel": "Конец",
+      "breakStartLabel": "Начало перерыва",
+      "breakEndLabel": "Конец перерыва",
+      "addBreak": "Добавить перерыв",
+      "save": "Сохранить часы работы",
+      "savedToast": "Часы работы сохранены.",
+      "closed": "Закрыто",
+      "weekdayFull": {
+        "0": "Воскресенье",
+        "1": "Понедельник",
+        "2": "Вторник",
+        "3": "Среда",
+        "4": "Четверг",
+        "5": "Пятница",
+        "6": "Суббота"
+      }
+    },
+    "policies": {
+      "title": "Правила",
+      "description": "Настройте правила отмены и бронирования.",
+      "cancellationHoursLabel": "Срок отмены (часы)",
+      "autoConfirmLabel": "Автоматически подтверждать бронирования",
+      "autoConfirmDescription": "Если отключено, каждую бронь нужно будет подтверждать вручную.",
+      "requireFinLabel": "Требовать ФИН клиента",
+      "requireFinDescription": "Требует код ФИН клиента при бронировании.",
+      "save": "Сохранить",
+      "savedToast": "Правила обновлены."
+>>>>>>> worktree-agent-a5a50780850653a05
     }
   }
 }

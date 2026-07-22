@@ -120,15 +120,27 @@ export class PaymentsService {
    * via the provider, then applies the outcome to the matching `Payment`
    * row (matched by `externalRef` -- created by `payInvoice` above).
    *
-   * `SUCCEEDED` marks the payment + invoice `PAID` and runs
-   * `BillingReactivationService.onInvoicePaid` outside the transaction (so
-   * a reactivation hiccup can never roll back the payment being recorded).
-   * `FAILED` marks only the payment; the invoice is left untouched so the
-   * owner can retry.
+   * Every status transition here is check-*and*-act, not check-then-act:
+   * both the `Payment` INITIATED->{SUCCEEDED,FAILED} step and the `Invoice`
+   * ->PAID step are `updateMany` calls filtered on the expected prior
+   * status, so two concurrent/duplicate webhook deliveries for the same
+   * payment can't both "win" (only one ever sees `count === 1`), and a
+   * SUCCEEDED callback arriving after the invoice has already moved on
+   * (e.g. an admin voided it while the payment was in flight) can never
+   * resurrect it back to PAID.
    *
-   * Idempotent: a payment already resolved (not `INITIATED`) is a no-op --
-   * a duplicate/retried webhook delivery must not double-apply
-   * reactivation or double-audit.
+   * `SUCCEEDED`: claims the payment first, then attempts to flip the
+   * invoice PAID *only if it is still in a payable status*. If the invoice
+   * moved on in the meantime, the tentative SUCCEEDED is corrected back to
+   * FAILED (the money didn't get applied -- this callback must not read as
+   * "this invoice is paid") and reactivation never runs.
+   * `FAILED`: claims the payment straight to FAILED; the invoice is never
+   * touched.
+   *
+   * Audited once per callback that actually changes state (never for a
+   * pure duplicate no-op), and always *before* `onInvoicePaid` so a
+   * reactivation failure can never suppress the audit trail of what the
+   * payment itself did.
    */
   async handleAzBankCallback(
     payload: unknown,
@@ -163,39 +175,78 @@ export class PaymentsService {
       });
     }
 
-    if (payment.status !== PaymentStatus.INITIATED) {
+    const rawPayload = payload as object;
+
+    if (verified.status === 'FAILED') {
+      const claimed = await this.prisma.payment.updateMany({
+        where: { id: payment.id, status: PaymentStatus.INITIATED },
+        data: { status: PaymentStatus.FAILED, rawPayload },
+      });
+      if (claimed.count === 0) {
+        return { received: true }; // Already resolved -- idempotent no-op.
+      }
+
+      await this.audit.log({
+        action: 'payment.callback',
+        targetType: 'Payment',
+        targetId: payment.id,
+        metadata: { status: 'FAILED', invoiceId: payment.invoiceId },
+        ip,
+      });
+      return { received: true };
+    }
+
+    // SUCCEEDED: atomically claim the payment first (status-filtered --
+    // this is the only place a concurrent/duplicate delivery can be shut out).
+    const claimed = await this.prisma.payment.updateMany({
+      where: { id: payment.id, status: PaymentStatus.INITIATED },
+      data: { status: PaymentStatus.SUCCEEDED, rawPayload },
+    });
+    if (claimed.count === 0) {
       return { received: true }; // Already resolved -- idempotent no-op.
     }
 
-    const rawPayload = payload as object;
+    // Only flip the invoice if it's still payable -- an admin void (or a
+    // prior callback, impossible here since we just won the claim above)
+    // may have moved it on already.
+    const invoiceUpdate = await this.prisma.invoice.updateMany({
+      where: { id: payment.invoiceId, status: { in: PAYABLE_STATUSES } },
+      data: { status: InvoiceStatus.PAID, paidAt: new Date() },
+    });
 
-    if (verified.status === 'SUCCEEDED') {
-      await this.prisma.$transaction([
-        this.prisma.payment.update({
-          where: { id: payment.id },
-          data: { status: PaymentStatus.SUCCEEDED, rawPayload },
-        }),
-        this.prisma.invoice.update({
-          where: { id: payment.invoiceId },
-          data: { status: InvoiceStatus.PAID, paidAt: new Date() },
-        }),
-      ]);
-
-      await this.reactivation.onInvoicePaid(payment.invoiceId);
-    } else {
+    if (invoiceUpdate.count === 0) {
+      // The payment "succeeded" at the provider, but the invoice it was for
+      // is no longer payable (voided, or already paid another way) --
+      // correct the tentative SUCCEEDED back to FAILED so this Payment row
+      // never misrepresents "this invoice is paid", and skip reactivation.
       await this.prisma.payment.update({
         where: { id: payment.id },
-        data: { status: PaymentStatus.FAILED, rawPayload },
+        data: { status: PaymentStatus.FAILED },
       });
+
+      await this.audit.log({
+        action: 'payment.callback',
+        targetType: 'Payment',
+        targetId: payment.id,
+        metadata: {
+          status: 'FAILED',
+          invoiceId: payment.invoiceId,
+          reason: 'invoice_not_payable',
+        },
+        ip,
+      });
+      return { received: true };
     }
 
     await this.audit.log({
       action: 'payment.callback',
       targetType: 'Payment',
       targetId: payment.id,
-      metadata: { status: verified.status, invoiceId: payment.invoiceId },
+      metadata: { status: 'SUCCEEDED', invoiceId: payment.invoiceId },
       ip,
     });
+
+    await this.reactivation.onInvoicePaid(payment.invoiceId);
 
     return { received: true };
   }

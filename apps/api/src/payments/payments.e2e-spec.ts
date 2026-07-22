@@ -361,6 +361,66 @@ describe('Payments (e2e)', () => {
     );
   });
 
+  it('a SUCCEEDED callback for an invoice voided after payInvoice does not resurrect it to PAID (no reactivation)', async () => {
+    const { owner, business, invoice } = await createFixture({
+      businessStatus: BusinessStatus.READ_ONLY,
+      subscriptionStatus: SubscriptionStatus.GRACE,
+    });
+    const cookie = await ownerCookie(owner.id);
+
+    await request(configuredServer())
+      .post(`/api/v1/billing/invoices/${invoice.id}/pay`)
+      .set('Cookie', cookie)
+      .expect(200);
+
+    const payment = await prisma.payment.findFirstOrThrow({
+      where: { invoiceId: invoice.id },
+    });
+
+    // Simulate an admin voiding the invoice while the payment is in flight
+    // (e.g. via AdminBillingService.voidInvoice, exercised directly here).
+    await prisma.invoice.update({
+      where: { id: invoice.id },
+      data: { status: InvoiceStatus.VOID },
+    });
+
+    await request(configuredServer())
+      .post('/api/v1/payments/callback/azbank')
+      .send({ externalRef: payment.externalRef, status: 'SUCCEEDED' })
+      .expect(200);
+
+    const updatedInvoice = await prisma.invoice.findUniqueOrThrow({
+      where: { id: invoice.id },
+    });
+    expect(updatedInvoice.status).toBe(InvoiceStatus.VOID);
+    expect(updatedInvoice.paidAt).toBeNull();
+
+    const updatedPayment = await prisma.payment.findUniqueOrThrow({
+      where: { id: payment.id },
+    });
+    expect(updatedPayment.status).toBe(PaymentStatus.FAILED);
+
+    // No resurrection: reactivation must not have run.
+    const updatedSubscription = await prisma.subscription.findUniqueOrThrow({
+      where: { id: updatedInvoice.subscriptionId },
+    });
+    expect(updatedSubscription.status).toBe(SubscriptionStatus.GRACE);
+
+    const updatedBusiness = await prisma.business.findUniqueOrThrow({
+      where: { id: business.id },
+    });
+    expect(updatedBusiness.status).toBe(BusinessStatus.READ_ONLY);
+
+    const auditRows = await prisma.auditLog.findMany({
+      where: { action: 'payment.callback', targetId: payment.id },
+    });
+    expect(auditRows).toHaveLength(1);
+    expect(auditRows[0].metadata).toMatchObject({
+      status: 'FAILED',
+      reason: 'invoice_not_payable',
+    });
+  });
+
   it('FAILED callback marks payment FAILED and leaves the invoice untouched', async () => {
     const { owner, invoice } = await createFixture();
     const cookie = await ownerCookie(owner.id);
@@ -419,6 +479,42 @@ describe('Payments (e2e)', () => {
     // The first (SUCCEEDED) callback wins; the second is a no-op, not a downgrade.
     expect(finalPayment.status).toBe(PaymentStatus.SUCCEEDED);
 
+    const auditRows = await prisma.auditLog.findMany({
+      where: { action: 'payment.callback', targetId: payment.id },
+    });
+    expect(auditRows).toHaveLength(1);
+  });
+
+  it('is safe under two truly concurrent SUCCEEDED callback deliveries for the same payment', async () => {
+    const { owner, invoice } = await createFixture();
+    const cookie = await ownerCookie(owner.id);
+
+    await request(configuredServer())
+      .post(`/api/v1/billing/invoices/${invoice.id}/pay`)
+      .set('Cookie', cookie)
+      .expect(200);
+
+    const payment = await prisma.payment.findFirstOrThrow({
+      where: { invoiceId: invoice.id },
+    });
+
+    const [first, second] = await Promise.all([
+      request(configuredServer())
+        .post('/api/v1/payments/callback/azbank')
+        .send({ externalRef: payment.externalRef, status: 'SUCCEEDED' }),
+      request(configuredServer())
+        .post('/api/v1/payments/callback/azbank')
+        .send({ externalRef: payment.externalRef, status: 'SUCCEEDED' }),
+    ]);
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+
+    const finalPayment = await prisma.payment.findUniqueOrThrow({
+      where: { id: payment.id },
+    });
+    expect(finalPayment.status).toBe(PaymentStatus.SUCCEEDED);
+
+    // Exactly one of the two deliveries actually applied the effect chain.
     const auditRows = await prisma.auditLog.findMany({
       where: { action: 'payment.callback', targetId: payment.id },
     });

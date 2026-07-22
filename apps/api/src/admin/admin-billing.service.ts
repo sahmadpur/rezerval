@@ -9,11 +9,13 @@ import {
   BusinessStatus,
   InvoiceStatus,
   Locale,
+  Prisma,
   PaymentProviderKind,
   PaymentStatus,
   Role,
   SubscriptionStatus,
 } from '@prisma/client';
+import type { Business, Subscription, User } from '@prisma/client';
 import { AuditService } from '../audit/audit.service';
 import { bakuDateOf } from '../billing/billing-math';
 import { BillingReactivationService } from '../payments/billing-reactivation.service';
@@ -98,6 +100,12 @@ export class AdminBillingService {
    * Records an off-platform payment (bank transfer, cash, etc.) as a
    * `MANUAL` `Payment`, marks the invoice `PAID`, and runs the same
    * reactivation hook the AzBank webhook uses.
+   *
+   * The invoice transition is check-*and*-act: `updateMany` filtered on
+   * `status IN PAYABLE_STATUSES` is the only thing that decides whether
+   * this call "wins". A double-submit (two sequential mark-paid requests
+   * for the same invoice) has its second call see `count === 0` and get a
+   * 409 -- exactly one `Payment` row is ever created.
    */
   async markInvoicePaid(
     invoiceId: string,
@@ -110,47 +118,62 @@ export class AdminBillingService {
     if (!invoice) {
       throw invoiceNotFoundError();
     }
-    if (!PAYABLE_STATUSES.includes(invoice.status)) {
-      throw new ConflictException({
-        statusCode: 409,
-        error: 'Conflict',
-        message: `Invoice is not payable in status ${invoice.status}`,
-      });
-    }
 
     const paidAt = new Date();
-    await this.prisma.$transaction([
-      this.prisma.payment.create({
-        data: {
-          invoiceId: invoice.id,
-          provider: PaymentProviderKind.MANUAL,
-          status: PaymentStatus.SUCCEEDED,
-        },
-      }),
-      this.prisma.invoice.update({
-        where: { id: invoice.id },
+    // Invoice-flip + Payment-create stay atomic together (as before this
+    // fix); the *status guard* on the flip is what's new -- only one
+    // concurrent/duplicate call ever observes `transitioned !== null`.
+    const payment = await this.prisma.$transaction(async (tx) => {
+      const transitioned = await tx.invoice.updateMany({
+        where: { id: invoiceId, status: { in: PAYABLE_STATUSES } },
         data: {
           status: InvoiceStatus.PAID,
           paidAt,
           markedPaidByAdminId: adminId,
         },
-      }),
-    ]);
+      });
+      if (transitioned.count === 0) {
+        return null;
+      }
 
-    await this.reactivation.onInvoicePaid(invoice.id);
+      return tx.payment.create({
+        data: {
+          invoiceId: invoice.id,
+          provider: PaymentProviderKind.MANUAL,
+          status: PaymentStatus.SUCCEEDED,
+        },
+      });
+    });
+    if (!payment) {
+      throw await this.notPayableConflict(
+        invoiceId,
+        'is not payable in status',
+      );
+    }
 
     await this.audit.log({
       actorId: adminId,
       action: 'admin.invoice.mark_paid',
       targetType: 'Invoice',
       targetId: invoice.id,
+      metadata: { priorStatus: invoice.status, paymentId: payment.id },
       ip,
     });
+
+    // Outside the transition above -- a reactivation hiccup must never
+    // un-do (or hide the audit trail of) the payment already recorded.
+    await this.reactivation.onInvoicePaid(invoice.id);
 
     return { invoiceId: invoice.id };
   }
 
-  /** Voids an invoice that was never (and now never will be) paid. */
+  /**
+   * Voids an invoice that was never (and now never will be) paid.
+   * Same check-*and*-act shape as `markInvoicePaid`: only an
+   * `updateMany` filtered on `status IN PAYABLE_STATUSES` decides whether
+   * the void applies, so a race against a concurrent mark-paid/webhook
+   * can't un-PAID an invoice that just got paid out from under it.
+   */
   async voidInvoice(
     invoiceId: string,
     adminId: string,
@@ -162,28 +185,50 @@ export class AdminBillingService {
     if (!invoice) {
       throw invoiceNotFoundError();
     }
-    if (!PAYABLE_STATUSES.includes(invoice.status)) {
-      throw new ConflictException({
-        statusCode: 409,
-        error: 'Conflict',
-        message: `Invoice in status ${invoice.status} cannot be voided`,
-      });
-    }
 
-    await this.prisma.invoice.update({
-      where: { id: invoice.id },
+    const transitioned = await this.prisma.invoice.updateMany({
+      where: { id: invoiceId, status: { in: PAYABLE_STATUSES } },
       data: { status: InvoiceStatus.VOID },
     });
+    if (transitioned.count === 0) {
+      throw await this.notPayableConflict(
+        invoiceId,
+        'cannot be voided from status',
+      );
+    }
 
     await this.audit.log({
       actorId: adminId,
       action: 'admin.invoice.void',
       targetType: 'Invoice',
       targetId: invoice.id,
+      metadata: { priorStatus: invoice.status },
       ip,
     });
 
     return { invoiceId: invoice.id };
+  }
+
+  /**
+   * Builds the 409 thrown when a status-guarded `updateMany` matches zero
+   * rows -- i.e. the invoice existed at the initial read but is no longer
+   * in a payable status by the time the guarded write ran (a concurrent
+   * mark-paid/void/webhook won the race, or it was never payable to begin
+   * with). Re-reads the invoice for an accurate *current* status in the
+   * message rather than trusting the (possibly now-stale) first read.
+   */
+  private async notPayableConflict(
+    invoiceId: string,
+    reason: string,
+  ): Promise<ConflictException> {
+    const current = await this.prisma.invoice.findUnique({
+      where: { id: invoiceId },
+    });
+    return new ConflictException({
+      statusCode: 409,
+      error: 'Conflict',
+      message: `Invoice ${reason} ${current?.status ?? 'UNKNOWN'}`,
+    });
   }
 
   /**
@@ -297,64 +342,107 @@ export class AdminBillingService {
     const email = normalizeEmail(dto.ownerEmail);
     const now = new Date();
 
-    const result = await this.prisma.$transaction(async (tx) => {
-      let owner = await tx.user.findUnique({ where: { email } });
-      let ownerCreated = false;
+    let result: {
+      owner: User;
+      business: Business;
+      subscription: Subscription;
+      ownerCreated: boolean;
+    };
+    try {
+      result = await this.prisma.$transaction(async (tx) => {
+        let owner = await tx.user.findUnique({ where: { email } });
+        let ownerCreated = false;
 
-      if (!owner) {
-        owner = await tx.user.create({
+        if (!owner) {
+          owner = await tx.user.create({
+            data: {
+              email,
+              fullName: email.split('@')[0],
+              roles: [Role.BUSINESS_OWNER],
+              preferredLanguage: Locale.az,
+              profileComplete: true,
+            },
+          });
+          ownerCreated = true;
+        } else if (!owner.roles.includes(Role.BUSINESS_OWNER)) {
+          owner = await tx.user.update({
+            where: { id: owner.id },
+            data: { roles: [...owner.roles, Role.BUSINESS_OWNER] },
+          });
+        }
+
+        // Explicit pre-check (rather than relying solely on a DB unique
+        // constraint, which doesn't exist on `Business.ownerId` in this
+        // branch -- Task 2.1's own fix for that is unmerged here): one
+        // business per owner. Without this, a double-submit or a
+        // deliberately-reused `ownerEmail` would silently create a second
+        // business for the same owner.
+        const existingBusiness = await tx.business.findFirst({
+          where: { ownerId: owner.id },
+        });
+        if (existingBusiness) {
+          throw new ConflictException({
+            statusCode: 409,
+            error: 'Conflict',
+            message: 'This user already owns a business',
+          });
+        }
+
+        const slug = `${slugify(dto.publicName)}-${randomBytes(4).toString('hex')}`;
+        const business = await tx.business.create({
           data: {
+            ownerId: owner.id,
+            slug,
+            publicName: dto.publicName,
+            legalName: dto.legalName,
+            voen: dto.voen,
+            legalForm: dto.legalForm,
+            category: dto.category,
+            contactFullName: owner.fullName,
+            phone: '',
             email,
-            fullName: email.split('@')[0],
-            roles: [Role.BUSINESS_OWNER],
-            preferredLanguage: Locale.az,
-            profileComplete: true,
+            city: '',
+            street: '',
+            status: BusinessStatus.ACTIVE,
+            isTestAccount: dto.isTestAccount,
           },
         });
-        ownerCreated = true;
-      } else if (!owner.roles.includes(Role.BUSINESS_OWNER)) {
-        owner = await tx.user.update({
-          where: { id: owner.id },
-          data: { roles: [...owner.roles, Role.BUSINESS_OWNER] },
+
+        const trialEndsAt = dto.withTrial ? addMonths(now, TRIAL_MONTHS) : now;
+        const subscription = await tx.subscription.create({
+          data: {
+            businessId: business.id,
+            plan: dto.plan,
+            trialEndsAt,
+            billingAnchorDay: bakuDateOf(now).d,
+            status: dto.withTrial
+              ? SubscriptionStatus.TRIAL
+              : SubscriptionStatus.ACTIVE,
+            currentPeriodEnd: addMonths(now, 1),
+          },
+        });
+
+        return { owner, business, subscription, ownerCreated };
+      });
+    } catch (error) {
+      if (error instanceof ConflictException) {
+        throw error;
+      }
+      // Defense-in-depth: a concurrent request racing the pre-check above,
+      // or a future DB-level unique constraint on `Business.ownerId`
+      // (Task 2.1), would surface here as P2002 rather than a 500.
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException({
+          statusCode: 409,
+          error: 'Conflict',
+          message: 'This user already owns a business',
         });
       }
-
-      const slug = `${slugify(dto.publicName)}-${randomBytes(4).toString('hex')}`;
-      const business = await tx.business.create({
-        data: {
-          ownerId: owner.id,
-          slug,
-          publicName: dto.publicName,
-          legalName: dto.legalName,
-          voen: dto.voen,
-          legalForm: dto.legalForm,
-          category: dto.category,
-          contactFullName: owner.fullName,
-          phone: '',
-          email,
-          city: '',
-          street: '',
-          status: BusinessStatus.ACTIVE,
-          isTestAccount: dto.isTestAccount,
-        },
-      });
-
-      const trialEndsAt = dto.withTrial ? addMonths(now, TRIAL_MONTHS) : now;
-      const subscription = await tx.subscription.create({
-        data: {
-          businessId: business.id,
-          plan: dto.plan,
-          trialEndsAt,
-          billingAnchorDay: bakuDateOf(now).d,
-          status: dto.withTrial
-            ? SubscriptionStatus.TRIAL
-            : SubscriptionStatus.ACTIVE,
-          currentPeriodEnd: addMonths(now, 1),
-        },
-      });
-
-      return { owner, business, subscription, ownerCreated };
-    });
+      throw error;
+    }
 
     await this.audit.log({
       actorId: adminId,

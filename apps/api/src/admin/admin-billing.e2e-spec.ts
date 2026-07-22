@@ -277,6 +277,33 @@ describe('Admin billing (e2e)', () => {
     });
     expect(auditRows).toHaveLength(1);
     expect(auditRows[0].actorId).toBe(adminUserId);
+    expect(auditRows[0].metadata).toMatchObject({
+      priorStatus: InvoiceStatus.UNPAID,
+      paymentId: payments[0].id,
+    });
+  });
+
+  it('mark-paid is double-submit safe: two sequential calls create exactly one Payment and the second gets 409', async () => {
+    const agent = await adminAgent();
+    const { invoice } = await createFixture();
+
+    await agent
+      .post(`/api/v1/admin/invoices/${invoice.id}/mark-paid`)
+      .expect(200);
+    const res = await agent
+      .post(`/api/v1/admin/invoices/${invoice.id}/mark-paid`)
+      .expect(409);
+    expect((res.body as ApiErrorBody).statusCode).toBe(409);
+
+    const payments = await prisma.payment.findMany({
+      where: { invoiceId: invoice.id },
+    });
+    expect(payments).toHaveLength(1);
+
+    const auditRows = await prisma.auditLog.findMany({
+      where: { action: 'admin.invoice.mark_paid', targetId: invoice.id },
+    });
+    expect(auditRows).toHaveLength(1);
   });
 
   it('mark-paid returns 409 for an invoice that is not UNPAID/OVERDUE', async () => {
@@ -322,6 +349,9 @@ describe('Admin billing (e2e)', () => {
       where: { action: 'admin.invoice.void', targetId: invoice.id },
     });
     expect(auditRows).toHaveLength(1);
+    expect(auditRows[0].metadata).toMatchObject({
+      priorStatus: InvoiceStatus.UNPAID,
+    });
   });
 
   it('void returns 409 for a PAID invoice', async () => {
@@ -576,6 +606,32 @@ describe('Admin billing (e2e)', () => {
     expect(updatedOwner.roles).toEqual(
       expect.arrayContaining(['CUSTOMER', 'BUSINESS_OWNER']),
     );
+  });
+
+  it('returns 409 when creating a business for an owner who already owns one', async () => {
+    const agent = await adminAgent();
+    const { owner } = await createFixture();
+
+    const res = await agent
+      .post('/api/v1/admin/businesses')
+      .send({
+        ownerEmail: owner.email,
+        publicName: 'Second Business Same Owner',
+        legalName: 'Second Business Same Owner MMC',
+        voen: '1234567894',
+        category: 'BARBER',
+        legalForm: 'MMC',
+        plan: 'STANDARD',
+        withTrial: false,
+        isTestAccount: true,
+      })
+      .expect(409);
+    expect((res.body as ApiErrorBody).statusCode).toBe(409);
+
+    const businessCount = await prisma.business.count({
+      where: { ownerId: owner.id },
+    });
+    expect(businessCount).toBe(1);
   });
 
   it('rejects POST /admin/businesses for a non-admin session (403)', async () => {

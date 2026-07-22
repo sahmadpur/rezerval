@@ -41,7 +41,27 @@ export class InvoicingService {
 
   async runDaily(now: Date): Promise<{ created: number }> {
     const todayBaku = bakuDateOf(now);
-    const subscriptions = await this.prisma.subscription.findMany();
+    // Explicit allow-list, not "every subscription": debt keeps accruing
+    // through GRACE and LOCKED (Task 4.4's dunning state machine) -- the
+    // spec is "billing continues until reactivation or an admin disables
+    // the account", and an UNPAID/OVERDUE invoice trail is exactly how that
+    // debt gets documented. TRIAL/ACTIVE are the unremarkable steady
+    // states. There is deliberately no catch-all here: a future
+    // `CANCELLED` status (not yet in the `SubscriptionStatus` enum) must
+    // NOT silently start being billed the moment it's added -- whoever
+    // introduces it has to come back to this line and decide.
+    const subscriptions = await this.prisma.subscription.findMany({
+      where: {
+        status: {
+          in: [
+            SubscriptionStatus.TRIAL,
+            SubscriptionStatus.ACTIVE,
+            SubscriptionStatus.GRACE,
+            SubscriptionStatus.LOCKED,
+          ],
+        },
+      },
+    });
 
     let created = 0;
     for (const subscription of subscriptions) {

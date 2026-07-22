@@ -1,9 +1,11 @@
 import { Injectable, Logger, Module, OnModuleInit } from '@nestjs/common';
 import { BullModule, InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
+import { AuditModule } from '../audit/audit.module';
 import { AuthModule } from '../auth/auth.module';
 import { PrismaModule } from '../core/prisma.service';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { DunningService } from './dunning.service';
 import { InvoicePdfService } from './invoice-pdf.service';
 import { InvoicesController } from './invoices.controller';
 import { InvoicingServiceWithDelivery } from './invoicing-delivery.service';
@@ -49,6 +51,7 @@ class BillingScheduler implements OnModuleInit {
     PrismaModule,
     NotificationsModule,
     AuthModule,
+    AuditModule,
     BullModule.registerQueue({ name: BILLING_QUEUE }),
   ],
   controllers: [InvoicesController],
@@ -62,9 +65,10 @@ class BillingScheduler implements OnModuleInit {
     // comment for why this is a subclass rather than an edit to 4.1's file.
     { provide: InvoicingService, useClass: InvoicingServiceWithDelivery },
     InvoicePdfService,
+    DunningService,
     InvoicingProcessor,
     BillingScheduler,
   ],
-  exports: [InvoicingService, InvoicePdfService],
+  exports: [InvoicingService, InvoicePdfService, DunningService],
 })
 export class BillingModule {}

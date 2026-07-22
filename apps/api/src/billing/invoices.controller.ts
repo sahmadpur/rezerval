@@ -1,21 +1,29 @@
 import { access } from 'fs/promises';
 import { createReadStream } from 'fs';
 import {
+  Body,
   Controller,
   ForbiddenException,
   Get,
+  HttpCode,
+  HttpStatus,
   NotFoundException,
   Param,
+  Post,
   Req,
   StreamableFile,
   UseGuards,
 } from '@nestjs/common';
 import type { Request } from 'express';
-import type { Business, Invoice, Subscription } from '@prisma/client';
+import type { Business, Invoice, Plan, Subscription } from '@prisma/client';
 import type { InvoiceDto, SubscriptionDto } from '@rezerval/shared';
+import { AuditService } from '../audit/audit.service';
 import { SessionGuard } from '../auth/guards/session.guard';
+import { clientIp } from '../auth/util/client-ip';
 import { PrismaService } from '../core/prisma.service';
+import { ZodValidationPipe } from '../core/zod-validation.pipe';
 import { invoiceAmount, trialMonthNumber } from './billing-math';
+import { changePlanSchema, type ChangePlanRequest } from './billing.schemas';
 import { InvoicePdfService } from './invoice-pdf.service';
 import { formatDdMmYyyyBaku } from './templates/invoice.html';
 
@@ -32,6 +40,14 @@ function invoiceNotFound(): NotFoundException {
     statusCode: 404,
     error: 'Not Found',
     message: 'Invoice not found',
+  });
+}
+
+function subscriptionNotFound(): NotFoundException {
+  return new NotFoundException({
+    statusCode: 404,
+    error: 'Not Found',
+    message: 'Subscription not found',
   });
 }
 
@@ -123,7 +139,68 @@ export class InvoicesController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly pdf: InvoicePdfService,
+    private readonly audit: AuditService,
   ) {}
+
+  /**
+   * Requests a plan change for the caller's own business. Doesn't change
+   * `plan` immediately -- sets `pendingPlan`, applied by
+   * `InvoicingService.runDaily` (Task 4.1) at the subscription's next
+   * billing cycle, same as an admin-granted discount only takes effect on
+   * the next invoice. Idempotent: requesting the plan already pending is a
+   * no-op; requesting the *current* plan while a different one is pending
+   * cancels that pending change (`pendingPlan` -> `null`) rather than being
+   * rejected -- both read as "no-op 200" from the caller's perspective when
+   * nothing was actually pending to begin with.
+   */
+  @Post('change-plan')
+  @HttpCode(HttpStatus.OK)
+  async changePlan(
+    @Body(new ZodValidationPipe(changePlanSchema)) dto: ChangePlanRequest,
+    @Req() req: Request,
+  ): Promise<{ subscriptionId: string; plan: Plan; pendingPlan: Plan | null }> {
+    const business = await this.ownedBusiness(req.user!.id);
+    const subscription = await this.prisma.subscription.findUnique({
+      where: { businessId: business.id },
+    });
+    if (!subscription) throw subscriptionNotFound();
+
+    const desiredPendingPlan = dto.plan === subscription.plan ? null : dto.plan;
+
+    if (subscription.pendingPlan === desiredPendingPlan) {
+      // True no-op: already at the desired pending state (including
+      // "already on this plan, nothing pending").
+      return {
+        subscriptionId: subscription.id,
+        plan: subscription.plan,
+        pendingPlan: subscription.pendingPlan,
+      };
+    }
+
+    const updated = await this.prisma.subscription.update({
+      where: { id: subscription.id },
+      data: { pendingPlan: desiredPendingPlan },
+    });
+
+    await this.audit.log({
+      actorId: req.user!.id,
+      action: 'billing.change_plan',
+      targetType: 'Subscription',
+      targetId: subscription.id,
+      metadata: {
+        requestedPlan: dto.plan,
+        previousPendingPlan: subscription.pendingPlan,
+        pendingPlan: desiredPendingPlan,
+      },
+      ip: clientIp(req),
+    });
+
+    return {
+      subscriptionId: updated.id,
+      plan: updated.plan,
+      pendingPlan: updated.pendingPlan,
+    };
+  }
 
   @Get('invoices')
   async listInvoices(@Req() req: Request): Promise<InvoiceDto[]> {

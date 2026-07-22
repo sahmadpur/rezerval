@@ -1,0 +1,336 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Locale {
+  az
+  ru
+  en
+}
+
+enum Role {
+  CUSTOMER
+  BUSINESS_OWNER
+  ADMIN
+}
+
+enum OtpPurpose {
+  REGISTER
+  LOGIN
+  RESET
+  ADMIN_2FA
+}
+
+enum LegalForm {
+  FIZIKI_SHEXS
+  MMC
+  OTHER
+}
+
+enum BusinessCategory {
+  BARBER
+  DOCTOR
+  PSYCHOLOGIST
+  DENTIST
+  TUTOR
+  COACH
+  BEAUTY
+  OTHER
+}
+
+enum BusinessStatus {
+  ACTIVE
+  READ_ONLY
+  DISABLED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED_BY_CUSTOMER
+  CANCELLED_BY_BUSINESS
+  NO_SHOW
+}
+
+enum Plan {
+  STANDARD
+  PREMIUM
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  GRACE
+  LOCKED
+}
+
+enum InvoiceStatus {
+  PAID
+  FREE_PERIOD
+  UNPAID
+  OVERDUE
+  VOID
+}
+
+enum PaymentProviderKind {
+  PLACEHOLDER_AZBANK
+  MANUAL
+}
+
+enum PaymentStatus {
+  INITIATED
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+enum NotificationChannel {
+  EMAIL
+}
+
+enum NotificationStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+model User {
+  id                String     @id @default(cuid())
+  email             String     @unique
+  passwordHash      String?
+  googleId          String?    @unique
+  fullName          String
+  phone             String?
+  dateOfBirth       DateTime?
+  gender            String?
+  finEncrypted      String?
+  preferredLanguage Locale     @default(az)
+  roles             Role[]
+  profileComplete   Boolean    @default(false)
+  isDisabled        Boolean    @default(false)
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  sessions          Session[]
+  businesses        Business[]
+  bookings          Booking[]
+}
+
+model OtpCode {
+  id           String     @id @default(cuid())
+  email        String
+  codeHash     String
+  purpose      OtpPurpose
+  expiresAt    DateTime
+  attemptCount Int        @default(0)
+  consumedAt   DateTime?
+  createdAt    DateTime   @default(now())
+
+  @@index([email, purpose])
+}
+
+model Session {
+  id                    String   @id @default(cuid())
+  tokenHash             String   @unique
+  userId                String
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  impersonatedByAdminId String?
+  expiresAt             DateTime
+  createdAt             DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Business {
+  id                      String           @id @default(cuid())
+  ownerId                 String           @unique
+  owner                   User             @relation(fields: [ownerId], references: [id])
+  slug                    String           @unique
+  publicName              String
+  legalName               String
+  voen                    String
+  legalForm               LegalForm
+  category                BusinessCategory
+  contactFullName         String
+  phone                   String
+  email                   String
+  city                    String
+  street                  String
+  lat                     Float?
+  lng                     Float?
+  logoPath                String?
+  descriptionAz           String?
+  descriptionRu           String?
+  descriptionEn           String?
+  requireCustomerFin      Boolean          @default(false)
+  autoConfirmBookings     Boolean          @default(true)
+  cancellationPolicyHours Int              @default(2)
+  status                  BusinessStatus   @default(ACTIVE)
+  isTestAccount           Boolean          @default(false)
+  createdAt               DateTime         @default(now())
+  updatedAt               DateTime         @updatedAt
+  services                Service[]
+  staff                   StaffMember[]
+  workingHours            WorkingHours[]
+  bookings                Booking[]
+  subscription            Subscription?
+}
+
+model Service {
+  id          String         @id @default(cuid())
+  businessId  String
+  business    Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  nameAz      String
+  nameRu      String?
+  nameEn      String?
+  durationMin Int
+  priceAzn    Decimal        @db.Decimal(10, 2)
+  bufferMin   Int            @default(0)
+  isActive    Boolean        @default(true)
+  staff       StaffService[]
+  bookings    Booking[]
+}
+
+model StaffMember {
+  id           String         @id @default(cuid())
+  businessId   String
+  business     Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name         String
+  isActive     Boolean        @default(true)
+  services     StaffService[]
+  workingHours WorkingHours[]
+  bookings     Booking[]
+}
+
+model StaffService {
+  staffId   String
+  serviceId String
+  staff     StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  service   Service     @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([staffId, serviceId])
+}
+
+model WorkingHours {
+  id            String       @id @default(cuid())
+  businessId    String
+  business      Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  staffId       String?
+  staff         StaffMember? @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  weekday       Int // 0=Monday .. 6=Sunday
+  startMin      Int // minutes from midnight Asia/Baku, e.g. 540 = 09:00
+  endMin        Int
+  breakStartMin Int?
+  breakEndMin   Int?
+
+  @@index([businessId, weekday])
+}
+
+model Booking {
+  id            String        @id @default(cuid())
+  businessId    String
+  business      Business      @relation(fields: [businessId], references: [id])
+  serviceId     String
+  service       Service       @relation(fields: [serviceId], references: [id])
+  staffId       String?
+  staffMember   StaffMember?  @relation(fields: [staffId], references: [id])
+  customerId    String?
+  customer      User?         @relation(fields: [customerId], references: [id])
+  walkInName    String?
+  walkInPhone   String?
+  startsAt      DateTime
+  endsAt        DateTime // includes buffer
+  status        BookingStatus @default(PENDING)
+  priceAzn      Decimal       @db.Decimal(10, 2)
+  finProvidedAt DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([businessId, startsAt])
+  @@index([staffId, startsAt])
+  @@index([customerId, startsAt])
+}
+
+model Subscription {
+  id               String             @id @default(cuid())
+  businessId       String             @unique
+  business         Business           @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  plan             Plan
+  pendingPlan      Plan?
+  trialEndsAt      DateTime
+  billingAnchorDay Int // 1..31
+  status           SubscriptionStatus @default(TRIAL)
+  discountPercent  Int                @default(0)
+  currentPeriodEnd DateTime
+  createdAt        DateTime           @default(now())
+  // Added for Task 5.3's admin stats: churn (subscriptions that "entered
+  // LOCKED" within a given month) has no dedicated status-history table,
+  // so it's approximated as `status = LOCKED AND updatedAt IN [monthStart,
+  // monthEnd)` -- this column is what makes that possible.
+  updatedAt        DateTime           @updatedAt
+  invoices         Invoice[]
+}
+
+model Invoice {
+  id                  String        @id @default(cuid())
+  number              String        @unique // INV-2026-000123
+  subscriptionId      String
+  subscription        Subscription  @relation(fields: [subscriptionId], references: [id])
+  periodStart         DateTime
+  periodEnd           DateTime
+  plan                Plan
+  amountAzn           Decimal       @db.Decimal(10, 2)
+  vatPercent          Int           @default(0)
+  status              InvoiceStatus
+  pdfPath             String?
+  issuedAt            DateTime      @default(now())
+  dueAt               DateTime?
+  paidAt              DateTime?
+  markedPaidByAdminId String?
+  payments            Payment[]
+
+  @@unique([subscriptionId, periodStart])
+}
+
+model Payment {
+  id          String              @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice             @relation(fields: [invoiceId], references: [id])
+  provider    PaymentProviderKind
+  externalRef String?
+  status      PaymentStatus
+  rawPayload  Json?
+  createdAt   DateTime            @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String // e.g. "auth.login", "admin.invoice.mark_paid"
+  targetType String?
+  targetId   String?
+  metadata   Json?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId, createdAt])
+}
+
+model Notification {
+  id               String              @id @default(cuid())
+  recipientEmail   String
+  type             String // "booking_confirmed" | "booking_reminder" | ...
+  language         Locale
+  channel          NotificationChannel @default(EMAIL)
+  status           NotificationStatus  @default(QUEUED)
+  relatedBookingId String?
+  relatedInvoiceId String?
+  createdAt        DateTime            @default(now())
+
+  @@index([relatedBookingId, type])
+}

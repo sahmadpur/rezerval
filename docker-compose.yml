@@ -1,0 +1,96 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: rezerval
+    ports:
+      - "5432:5432"
+    volumes:
+      - rezerval_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d rezerval"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  # NestJS API. BullMQ workers run IN-PROCESS inside this same container --
+  # there is no separate worker service to run.
+  #
+  # Seeding is NOT run automatically on start (only `prisma migrate deploy`
+  # is, via apps/api/docker-entrypoint.sh). To seed demo data once the stack
+  # is up: `docker compose exec api npx prisma db seed`.
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      # Fixed to the compose network topology -- not configurable via
+      # `.env` (see the note at the top of `.env.example`).
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/rezerval
+      REDIS_URL: redis://redis:6379
+
+      API_PORT: ${API_PORT:-3001}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      API_ORIGIN: ${API_ORIGIN:-http://localhost:3001}
+
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+
+      VAT_PERCENT: ${VAT_PERCENT:-0}
+      AZBANK_API_KEY: ${AZBANK_API_KEY:-}
+
+      STORAGE_DIR: ${STORAGE_DIR:-/app/storage}
+      FIN_ENCRYPTION_KEY: ${FIN_ENCRYPTION_KEY:?Set FIN_ENCRYPTION_KEY in .env -- see .env.example}
+    ports:
+      - "${API_PORT:-3001}:${API_PORT:-3001}"
+    volumes:
+      - rezerval_storage:/app/storage
+
+  # Next.js web app (standalone server). NEXT_PUBLIC_API_ORIGIN is a
+  # BUILD-time arg (inlined into the client bundle) -- changing it in `.env`
+  # alone does nothing for an already-built image; rebuild with
+  # `docker compose up -d --build web`.
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_ORIGIN: ${NEXT_PUBLIC_API_ORIGIN:-http://localhost:3001}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+
+volumes:
+  rezerval_db_data:
+  rezerval_storage:

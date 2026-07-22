@@ -26,10 +26,77 @@
     "dashboard": "Dashboard",
     "switchLanguage": "Change language"
   },
-  "landing": {
-    "title": "Booking made easy with {brand}",
-    "subtitle": "An online scheduling system for businesses. Fast sign-up for customers.",
-    "cta": "Get started"
+  "public": {
+    "directory": {
+      "title": "Discover businesses",
+      "subtitle": "Search by category, city, or name and complete a booking in a few taps.",
+      "searchLabel": "Search",
+      "searchPlaceholder": "Business name",
+      "cityLabel": "City",
+      "cityPlaceholder": "e.g. Baku",
+      "categoryLabel": "Category",
+      "categoryAll": "All",
+      "categoryBarber": "Barbershop",
+      "categoryDoctor": "Doctor",
+      "categoryPsychologist": "Psychologist",
+      "categoryDentist": "Dentist",
+      "categoryTutor": "Tutor",
+      "categoryCoach": "Coach",
+      "categoryBeauty": "Beauty salon",
+      "categoryOther": "Other",
+      "noResults": "No businesses match your search.",
+      "loadError": "Something went wrong loading businesses.",
+      "loadMore": "Load more",
+      "viewCta": "View"
+    },
+    "businessPage": {
+      "servicesTitle": "Services",
+      "staffTitle": "Team",
+      "bookCta": "Book",
+      "notAcceptingBanner": "This business isn't accepting new bookings right now.",
+      "durationValue": "{minutes} min",
+      "notFoundTitle": "Business not found",
+      "notFoundDescription": "This link is invalid or the business no longer exists.",
+      "backToDirectory": "Back to directory",
+      "noServices": "No active services right now."
+    },
+    "booking": {
+      "pageTitle": "Booking",
+      "stepServiceTitle": "Choose a service",
+      "stepStaffTitle": "Choose a staff member",
+      "stepDateTitle": "Choose a date and time",
+      "stepConfirmTitle": "Confirm your booking",
+      "anyStaff": "Any staff member",
+      "dateLabel": "Date",
+      "noSlots": "No availability on this date. Try another date.",
+      "loadingSlots": "Loading available times…",
+      "slotsLoadError": "Something went wrong loading available times.",
+      "summaryTitle": "Booking details",
+      "summaryService": "Service",
+      "summaryStaff": "Staff",
+      "summaryDate": "Date",
+      "summaryTime": "Time",
+      "summaryPrice": "Price",
+      "finLabel": "FIN",
+      "finPlaceholder": "1234567",
+      "finHint": "This business requires your FIN to book.",
+      "invalidFin": "FIN must be exactly 7 uppercase letters/digits.",
+      "confirmCta": "Confirm booking",
+      "changeSlotCta": "Change time",
+      "signInTitle": "Sign in to continue",
+      "signInDescription": "Sign in to your account to confirm this booking. Your selection will be kept.",
+      "slotTakenError": "Sorry, that time was just taken. Pick another:",
+      "alternativesTitle": "Other available times",
+      "notAcceptingError": "This business isn't accepting bookings right now.",
+      "successTitle": "Booking confirmed!",
+      "successDescription": "Details have been sent to your email.",
+      "viewAppointmentsCta": "View my appointments",
+      "backToBusinessCta": "Back to business"
+    },
+    "authModal": {
+      "title": "Sign in",
+      "description": "Sign in to confirm this booking. Your selection will be kept."
+    }
   },
   "auth": {
     "register": {

@@ -26,10 +26,77 @@
     "dashboard": "Кабинет",
     "switchLanguage": "Сменить язык"
   },
-  "landing": {
-    "title": "Бронирование стало проще с {brand}",
-    "subtitle": "Онлайн-система записи для бизнеса. Быстрая регистрация для клиентов.",
-    "cta": "Начать сейчас"
+  "public": {
+    "directory": {
+      "title": "Найдите бизнес",
+      "subtitle": "Ищите по категории, городу или названию и завершите запись в пару кликов.",
+      "searchLabel": "Поиск",
+      "searchPlaceholder": "Название бизнеса",
+      "cityLabel": "Город",
+      "cityPlaceholder": "Напр. Баку",
+      "categoryLabel": "Категория",
+      "categoryAll": "Все",
+      "categoryBarber": "Барбершоп",
+      "categoryDoctor": "Врач",
+      "categoryPsychologist": "Психолог",
+      "categoryDentist": "Стоматолог",
+      "categoryTutor": "Репетитор",
+      "categoryCoach": "Тренер",
+      "categoryBeauty": "Салон красоты",
+      "categoryOther": "Другое",
+      "noResults": "По вашему запросу ничего не найдено.",
+      "loadError": "Ошибка при загрузке списка бизнесов.",
+      "loadMore": "Показать ещё",
+      "viewCta": "Открыть"
+    },
+    "businessPage": {
+      "servicesTitle": "Услуги",
+      "staffTitle": "Команда",
+      "bookCta": "Записаться",
+      "notAcceptingBanner": "Этот бизнес сейчас не принимает новые записи.",
+      "durationValue": "{minutes} мин",
+      "notFoundTitle": "Бизнес не найден",
+      "notFoundDescription": "Ссылка недействительна или бизнес больше не существует.",
+      "backToDirectory": "Вернуться к каталогу",
+      "noServices": "Сейчас нет активных услуг."
+    },
+    "booking": {
+      "pageTitle": "Запись",
+      "stepServiceTitle": "Выберите услугу",
+      "stepStaffTitle": "Выберите специалиста",
+      "stepDateTitle": "Выберите дату и время",
+      "stepConfirmTitle": "Подтвердите запись",
+      "anyStaff": "Любой специалист",
+      "dateLabel": "Дата",
+      "noSlots": "На эту дату нет свободного времени. Выберите другую дату.",
+      "loadingSlots": "Загрузка свободного времени…",
+      "slotsLoadError": "Ошибка при загрузке свободного времени.",
+      "summaryTitle": "Детали записи",
+      "summaryService": "Услуга",
+      "summaryStaff": "Специалист",
+      "summaryDate": "Дата",
+      "summaryTime": "Время",
+      "summaryPrice": "Цена",
+      "finLabel": "ФИН",
+      "finPlaceholder": "1234567",
+      "finHint": "Этот бизнес требует ваш ФИН-код для записи.",
+      "invalidFin": "ФИН должен состоять из 7 заглавных букв/цифр.",
+      "confirmCta": "Подтвердить запись",
+      "changeSlotCta": "Изменить время",
+      "signInTitle": "Войдите, чтобы продолжить",
+      "signInDescription": "Войдите в аккаунт, чтобы подтвердить запись. Ваш выбор будет сохранён.",
+      "slotTakenError": "К сожалению, это время уже занято. Выберите другое:",
+      "alternativesTitle": "Другое доступное время",
+      "notAcceptingError": "Этот бизнес сейчас не принимает записи.",
+      "successTitle": "Запись подтверждена!",
+      "successDescription": "Детали будут отправлены на ваш e-mail.",
+      "viewAppointmentsCta": "Мои записи",
+      "backToBusinessCta": "Вернуться к бизнесу"
+    },
+    "authModal": {
+      "title": "Вход",
+      "description": "Войдите, чтобы подтвердить запись. Ваш выбор будет сохранён."
+    }
   },
   "auth": {
     "register": {

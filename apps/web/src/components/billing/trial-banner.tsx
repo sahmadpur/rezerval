@@ -17,8 +17,8 @@ export interface TrialBannerProps {
 
 /**
  * Reusable subscription-status banner: renders nothing for `ACTIVE` (the
- * happy path), a brass-tinted informational trial countdown for `TRIAL`, a
- * brass-tinted warning for `GRACE`, and a prominent lockout notice for `LOCKED`.
+ * happy path), a saffron-tinted informational trial countdown for `TRIAL`, a
+ * saffron-tinted warning for `GRACE`, and a prominent lockout notice for `LOCKED`.
  * Mounted on both `/business/billing` (no `billingHref` -- already there)
  * and the business dashboard section (`billingHref="/business/billing"`).
  */
@@ -35,7 +35,7 @@ export function TrialBanner({ subscription, billingHref }: TrialBannerProps) {
     return (
       <div
         role="status"
-        className="rounded-lg border border-brass/40 bg-brass/10 px-4 py-3 text-sm text-foreground"
+        className="rounded-lg border border-saffron/40 bg-saffron/10 px-4 py-3 text-sm text-foreground"
       >
         <p>
           {t("trial", {
@@ -52,7 +52,7 @@ export function TrialBanner({ subscription, billingHref }: TrialBannerProps) {
     return (
       <div
         role="alert"
-        className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brass/40 bg-brass/10 px-4 py-3 text-sm text-foreground"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-saffron/40 bg-saffron/10 px-4 py-3 text-sm text-foreground"
       >
         <p>{t("grace")}</p>
         {billingHref && (

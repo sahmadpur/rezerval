@@ -29,7 +29,12 @@
     "toggleTheme": "Toggle theme"
   },
   "footer": {
-    "tagline": "Online appointment booking"
+    "tagline": "Online appointment booking",
+    "productTitle": "Product",
+    "directory": "Business directory",
+    "registerBusiness": "Register your business",
+    "login": "Log in",
+    "legal": "© {year} RezervAl. All rights reserved."
   },
   "public": {
     "directory": {
@@ -189,6 +194,9 @@
       "emailNotVerified": "Email address is not verified.",
       "otpInvalid": "The code is invalid or has expired.",
       "tooManyRequests": "Too many attempts. Please try again later."
+    },
+    "shell": {
+      "tagline": "The next open slot is one click away."
     }
   },
   "dashboard": {
@@ -777,5 +785,15 @@
     "save": "Save",
     "savedToast": "Profile updated.",
     "changePasswordCta": "Change password"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "calendar": "Calendar",
+    "settings": "Settings",
+    "billing": "Billing",
+    "overview": "Overview",
+    "users": "Users",
+    "audit": "Audit log",
+    "openMenu": "Open menu"
   }
 }

@@ -29,7 +29,12 @@
     "toggleTheme": "Temanı dəyiş"
   },
   "footer": {
-    "tagline": "Onlayn rezervasiya platforması"
+    "tagline": "Onlayn rezervasiya platforması",
+    "productTitle": "Məhsul",
+    "directory": "Biznes kataloqu",
+    "registerBusiness": "Biznesinizi qeydiyyatdan keçirin",
+    "login": "Daxil ol",
+    "legal": "© {year} RezervAl. Bütün hüquqlar qorunur."
   },
   "public": {
     "directory": {
@@ -189,6 +194,9 @@
       "emailNotVerified": "E-poçt ünvanı təsdiqlənməyib.",
       "otpInvalid": "Kod yanlış və ya vaxtı bitib.",
       "tooManyRequests": "Həddindən çox cəhd. Bir az sonra yenidən cəhd edin."
+    },
+    "shell": {
+      "tagline": "Növbəti boş vaxt bir klik uzaqlıqdadır."
     }
   },
   "dashboard": {
@@ -777,5 +785,15 @@
     "save": "Yadda saxla",
     "savedToast": "Profil yeniləndi.",
     "changePasswordCta": "Şifrəni dəyiş"
+  },
+  "nav": {
+    "dashboard": "İdarə paneli",
+    "calendar": "Təqvim",
+    "settings": "Tənzimləmələr",
+    "billing": "Ödənişlər",
+    "overview": "Ümumi baxış",
+    "users": "İstifadəçilər",
+    "audit": "Audit jurnalı",
+    "openMenu": "Menyunu aç"
   }
 }

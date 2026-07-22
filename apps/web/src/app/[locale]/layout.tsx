@@ -1,7 +1,7 @@
 import { BRAND_NAME } from "@rezerval/shared";
 import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { Geist_Mono, Inter, Literata } from "next/font/google";
+import { Geist_Mono, Inter, Inter_Tight } from "next/font/google";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
@@ -18,9 +18,17 @@ const inter = Inter({
   subsets: ["latin", "latin-ext", "cyrillic"],
 });
 
-const literata = Literata({
-  variable: "--font-literata",
+/*
+ * Display face. The Caspian spec asks for Onest, but its Google Fonts files
+ * do not ship the Azerbaijani schwa (ə U+0259 / Ə U+018F — verified against
+ * the served woff2 cmaps), which fails the §2 coverage gate. Inter Tight is
+ * the spec's sanctioned substitute and covers latin-ext + cyrillic fully.
+ */
+const interTight = Inter_Tight({
+  variable: "--font-inter-tight",
   subsets: ["latin", "latin-ext", "cyrillic"],
+  weight: "variable",
+  fallback: ["Inter", "system-ui", "sans-serif"],
 });
 
 const geistMono = Geist_Mono({
@@ -55,7 +63,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${literata.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${interTight.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">

@@ -29,7 +29,12 @@
     "toggleTheme": "Сменить тему"
   },
   "footer": {
-    "tagline": "Онлайн-запись на приём"
+    "tagline": "Онлайн-запись на приём",
+    "productTitle": "Продукт",
+    "directory": "Каталог бизнесов",
+    "registerBusiness": "Зарегистрировать свой бизнес",
+    "login": "Войти",
+    "legal": "© {year} RezervAl. Все права защищены."
   },
   "public": {
     "directory": {
@@ -189,6 +194,9 @@
       "emailNotVerified": "Email не подтверждён.",
       "otpInvalid": "Код неверен или истёк.",
       "tooManyRequests": "Слишком много попыток. Повторите попытку позже."
+    },
+    "shell": {
+      "tagline": "Следующее свободное окно — в одном клике."
     }
   },
   "dashboard": {
@@ -777,5 +785,15 @@
     "save": "Сохранить",
     "savedToast": "Профиль обновлён.",
     "changePasswordCta": "Изменить пароль"
+  },
+  "nav": {
+    "dashboard": "Панель управления",
+    "calendar": "Календарь",
+    "settings": "Настройки",
+    "billing": "Платежи",
+    "overview": "Обзор",
+    "users": "Пользователи",
+    "audit": "Журнал аудита",
+    "openMenu": "Открыть меню"
   }
 }

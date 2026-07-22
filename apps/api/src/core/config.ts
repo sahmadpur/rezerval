@@ -25,6 +25,15 @@ const optionalNonNegativeNumber = () =>
     z.coerce.number().int().nonnegative().optional(),
   );
 
+/** Same blank-string-to-undefined treatment as {@link optionalNumber}, for a
+ * string field that -- when present at all -- must match `pattern`. */
+const optionalPatternString = (pattern: RegExp, message: string) =>
+  z.preprocess(
+    (value) =>
+      typeof value === 'string' && value.trim() === '' ? undefined : value,
+    z.string().regex(pattern, message).optional(),
+  );
+
 /**
  * Zod-validated environment schema for the API process. Validated once at
  * boot (see `bootstrap()` in `main.ts` and `ConfigModule` below) so that a
@@ -63,6 +72,18 @@ export const envSchema = z.object({
   // are written under. Defaults to `./storage` so a bare checkout works with
   // no configuration.
   STORAGE_DIR: z.string().optional().default('./storage'),
+
+  // AES-256-GCM key (32-byte hex = 64 hex chars) used to encrypt
+  // `User.finEncrypted` at rest (Global Constraints). Optional at boot --
+  // most businesses never set `requireCustomerFin`, so most deployments
+  // never touch this -- but `core/crypto.util.ts` throws the moment an
+  // actual encrypt/decrypt is attempted without it, so a misconfigured prod
+  // deployment fails on first real use rather than silently, and dev/test
+  // just needs the fixed key documented in `.env.example`.
+  FIN_ENCRYPTION_KEY: optionalPatternString(
+    /^[0-9a-fA-F]{64}$/,
+    'FIN_ENCRYPTION_KEY must be a 32-byte hex string (64 hex chars)',
+  ),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

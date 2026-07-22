@@ -3,6 +3,7 @@ import { AdminModule } from './admin/admin.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { BillingModule } from './billing/billing.module';
+import { BookingsModule } from './bookings/bookings.module';
 import { BusinessesModule } from './businesses/businesses.module';
 import { ConfigModule } from './core/config';
 import { PrismaModule } from './core/prisma.service';
@@ -27,6 +28,7 @@ import { UsersModule } from './users/users.module';
     BusinessesModule,
     ServicesModule,
     StaffModule,
+    BookingsModule,
   ],
   controllers: [HealthController],
   providers: [],

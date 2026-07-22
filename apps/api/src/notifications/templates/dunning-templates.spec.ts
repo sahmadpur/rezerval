@@ -61,13 +61,15 @@ describe('account_locked template', () => {
   const params: AccountLockedParams = {
     invoiceNumber: 'INV-2026-000042',
     amount: '30.00 AZN',
+    dueDate: '22.07.2026',
   };
 
-  it('renders for all three locales', () => {
+  it('renders for all three locales, including the due date', () => {
     for (const locale of LOCALES) {
       const rendered = render('account_locked', locale, params);
       expect(rendered.html).toContain('INV-2026-000042');
       expect(rendered.html).toContain('30.00 AZN');
+      expect(rendered.html).toContain('22.07.2026');
       expect(rendered.html).toContain(BRAND_NAME);
     }
   });

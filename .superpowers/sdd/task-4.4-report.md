@@ -195,3 +195,84 @@ None blocking. Two things worth a second look:
    contention from a concurrent parallel-agent test run, not a regression
    from this task's changes (that file is untouched by this task, and a
    direct DB check found no leftover rows from my own test fixtures).
+
+## Fix round (post-review)
+
+Reviewer found two Important issues and one Minor. Addressed in commit
+`fix(api): never gate dunning transitions on email delivery`.
+
+### 1. Mail failure could block the lockout transition (Important)
+
+`DunningService.processInvoice` runs its age>=1 / age>=4 / age>=7 blocks
+sequentially inside one `try/catch` in `runDaily` that's scoped *per
+invoice*, not per step. `sendOnce`'s call to `mailer.send` had no try/catch
+of its own, so a throw at the day-1 or day-4 warning step propagated out of
+`processInvoice` and skipped every later block in that same pass — on the
+very call where an invoice first reaches age 7 (which satisfies all three
+thresholds at once), a persistently-failing owner email would mean the
+account never actually locked.
+
+Fix: `sendOnce` now wraps `mailer.send` in its own try/catch (log, don't
+rethrow), mirroring `BillingReactivationService.sendReactivatedEmailOnce`'s
+existing pattern. State transitions are now provably independent of email
+delivery succeeding.
+
+Test added: `dunning.service.spec.ts` — *"a mailer failure on the day-1
+warning does not block the same-pass day-7 lockout transition"*. Spies on
+the real `MailerService.send`, makes it throw only for `payment_warning_1`
+(delegating to the real implementation otherwise), calls `runDaily` once at
+age 7, and asserts: `payment_warning_1`'s Notification row was never
+written (proves the failure was real, not swallowed silently by dedupe),
+`payment_warning_4` and `account_locked` still sent, and the invoice/
+subscription/business all still transitioned to OVERDUE/LOCKED/READ_ONLY.
+
+### 2. Multi-invoice scenario was untested (Important)
+
+Now that GRACE/LOCKED subscriptions keep being billed (the 4.1-carried
+requirement), a subscription can hold two UNPAID invoices aging
+independently. Added one comprehensive test in `dunning.service.spec.ts` —
+*"two UNPAID invoices on the same subscription run independent clocks:
+paying one never resolves the other"*:
+
+- Seeds invoice A already OVERDUE (subscription LOCKED, business READ_ONLY,
+  with its own pre-existing `account_locked` Notification row) and invoice
+  B fresh UNPAID on the *same* subscription.
+- Runs dunning at B's age 1: B gets its own `payment_warning_1`; the
+  already-LOCKED subscription is left alone (the existing TRIAL/ACTIVE
+  status guard on the GRACE transition — no new code needed, just proven
+  in this multi-invoice context).
+- Pays A, calls `reactivation.onInvoicePaid(A)`: subscription → ACTIVE,
+  business → ACTIVE, `account_reactivated` sent for A — and B, still
+  UNPAID, is completely untouched by this.
+- Continues B's clock against the now-ACTIVE subscription: day 4 →
+  `payment_warning_4` for B; day 7 → B's own OVERDUE/LOCKED/READ_ONLY +
+  its own `account_locked` Notification, independent of A's (A's row,
+  asserted unchanged at exactly 1, proves the dedupe key is scoped per
+  invoice, not per subscription).
+- Confirms A stays `PAID` throughout, untouched by B's later runs.
+
+This documents (via a passing test, not just prose) the semantics already
+described in `BillingReactivationService`'s doc comment: paying one invoice
+reactivates the whole subscription (unchanged Task 4.3 behavior), but does
+not retroactively resolve any other UNPAID invoice, which keeps running its
+own clock.
+
+### 3. Minor: due date on the lockout email
+
+`account_locked` (`account-locked.ts` + `AccountLockedParams`) now includes
+`dueDate` (the invoice's original due date, `dd.MM.yyyy` Baku) alongside
+`invoiceNumber`/`amount`, in all three locales. `DunningService` already had
+`dueDate` computed for the warning emails; the age>=7 block's `sendOnce`
+call now passes it through too.
+
+### Verification
+
+- Unit: `npx jest --runInBand` → **21 suites / 178 tests passing** (+2 from
+  the fix round: the mailer-failure-doesn't-block-lockout test and the
+  multi-invoice independent-clocks test).
+- E2E: `npx jest --config ./test/jest-e2e.json --runInBand` → **13 suites /
+  143 tests passing**, run three times after the fix to confirm stability
+  (one run in between showed the same transient `businesses-registration.e2e-spec.ts`
+  collision noted above — a shared-dev-DB race from a concurrent parallel
+  agent, unrelated to this task; two immediate reruns were both fully
+  green with no code changes in between).

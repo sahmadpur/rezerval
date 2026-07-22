@@ -162,6 +162,7 @@ export class DunningService {
       await this.sendOnce(invoice.id, 'account_locked', owner, {
         invoiceNumber: invoice.number,
         amount,
+        dueDate,
       });
     }
   }
@@ -180,6 +181,18 @@ export class DunningService {
    * backing this the way `InvoicingService` backs invoice creation with
    * `(subscriptionId, periodStart)`. A genuine concurrent-runDaily race
    * could in theory double-send; out of scope for this task.
+   *
+   * Swallows (logs, doesn't rethrow) any `mailer.send` failure -- mirrors
+   * `BillingReactivationService.sendReactivatedEmailOnce`'s pattern. This
+   * is load-bearing, not just tidiness: `processInvoice` calls this from
+   * *inside* the age>=1 and age>=4 blocks, before the age>=7 block runs.
+   * If a bad address or SMTP outage made `mailer.send` throw here
+   * uncaught, that throw would propagate out of `processInvoice` (the
+   * try/catch around it in `runDaily` is per-*invoice*, not per-step) and
+   * skip the OVERDUE/LOCKED/READ_ONLY transition entirely for that pass --
+   * an account whose owner email has been failing since day 1 would never
+   * actually lock. State transitions must never be gated behind email
+   * delivery succeeding.
    */
   private async sendOnce(
     invoiceId: string,
@@ -192,8 +205,21 @@ export class DunningService {
     });
     if (existing) return;
 
-    await this.mailer.send(owner.email, type, owner.preferredLanguage, params, {
-      invoiceId,
-    });
+    try {
+      await this.mailer.send(
+        owner.email,
+        type,
+        owner.preferredLanguage,
+        params,
+        { invoiceId },
+      );
+    } catch (error) {
+      this.logger.error(
+        `${type} email failed for invoice ${invoiceId}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+        error instanceof Error ? error.stack : undefined,
+      );
+    }
   }
 }

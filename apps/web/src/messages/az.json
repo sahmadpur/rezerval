@@ -129,11 +129,14 @@
     },
     "businessSection": {
       "title": "Biznes",
-      "description": "Biznes idarəetmə paneli tezliklə əlavə olunacaq."
+      "description": "Biznes idarəetmə paneli tezliklə əlavə olunacaq.",
+      "settingsCta": "Tənzimləmələr",
+      "billingCta": "Ödənişlər"
     },
     "adminSection": {
       "title": "Administrasiya",
-      "description": "Platforma idarəetmə alətləri tezliklə əlavə olunacaq."
+      "description": "Platforma idarəetmə alətləri tezliklə əlavə olunacaq.",
+      "billingCta": "Ödəniş idarəetməsi"
     },
     "completeProfileBanner": "Profilinizi tamamlamaq üçün əlavə məlumat lazımdır.",
     "completeProfileCta": "Profili tamamla"
@@ -378,6 +381,126 @@
       "requireFinDescription": "Rezervasiya zamanı müştərinin FİN kodunu tələb edir.",
       "save": "Yadda saxla",
       "savedToast": "Qaydalar yeniləndi."
+    }
+  },
+  "billing": {
+    "pageTitle": "Ödənişlər",
+    "planCard": {
+      "title": "Cari tarif",
+      "priceStandard": "30.00 AZN / ay",
+      "pricePremium": "50.00 AZN / ay",
+      "pendingPlanNote": "{date} tarixindən {plan} tarifinə keçiriləcək.",
+      "changePlanCta": "Tarifi dəyiş"
+    },
+    "changePlanDialog": {
+      "title": "Tarifi dəyiş",
+      "description": "Yeni tarif növbəti hesablaşma dövründən qüvvəyə minəcək.",
+      "planStandardName": "STANDARD",
+      "planStandardPrice": "30.00 AZN / ay",
+      "planPremiumName": "PREMIUM",
+      "planPremiumPrice": "50.00 AZN / ay",
+      "submit": "Təsdiqlə",
+      "successToast": "Tarif dəyişikliyi planlaşdırıldı: {plan} tarifinə keçiriləcək.",
+      "comingSoonToast": "Tarif dəyişikliyi hələ mövcud deyil — tezliklə əlavə olunacaq."
+    },
+    "trialBanner": {
+      "trial": "Sınaq müddətindən {months} ay pulsuz qalıb. İlk ödəniş: {amount}, {date} tarixində.",
+      "grace": "Ödənilməmiş hesab-faktura səbəbindən hesabınız güzəşt müddətindədir. Bloklanmanın qarşısını almaq üçün indi ödəyin.",
+      "graceCta": "İndi ödə",
+      "locked": "Ödənilməmiş hesab-fakturalar səbəbindən hesabınız bloklanıb. Ödəniş edilənə qədər rezervasiya və təqvim idarəetməsi mövcud deyil.",
+      "lockedCta": "Hesabı aktivləşdir"
+    },
+    "status": {
+      "subscription": {
+        "TRIAL": "Sınaq müddəti",
+        "ACTIVE": "Aktiv",
+        "GRACE": "Güzəşt müddəti",
+        "LOCKED": "Bloklanıb"
+      },
+      "invoice": {
+        "PAID": "Ödənilib",
+        "FREE_PERIOD": "Pulsuz dövr",
+        "UNPAID": "Ödənilməyib",
+        "OVERDUE": "Gecikmiş",
+        "VOID": "Ləğv edilib"
+      }
+    },
+    "invoices": {
+      "title": "Hesab-fakturalar",
+      "empty": "Hələ hesab-faktura yoxdur.",
+      "number": "Nömrə",
+      "period": "Dövr",
+      "plan": "Tarif",
+      "amount": "Məbləğ",
+      "vat": "ƏDV",
+      "status": "Status",
+      "actions": "Əməliyyatlar",
+      "downloadPdf": "PDF endir",
+      "pay": "Ödə",
+      "payDialog": {
+        "title": "Onlayn ödəniş hələ mövcud deyil",
+        "message": "Onlayn ödəniş funksiyası hələ əlçatan deyil. Zəhmət olmasa bizimlə əlaqə saxlayın və ya bank köçürməsi ilə ödəyin."
+      }
+    }
+  },
+  "admin": {
+    "billing": {
+      "pageTitle": "Ödəniş idarəetməsi",
+      "tabs": {
+        "invoices": "Hesab-fakturalar",
+        "subscriptionTools": "Abunəlik alətləri",
+        "createBusiness": "Biznes yarat"
+      },
+      "invoices": {
+        "filterLabel": "Status",
+        "filterAll": "Hamısı",
+        "columnBusiness": "Biznes",
+        "columnNumber": "Nömrə",
+        "columnAmount": "Məbləğ",
+        "columnStatus": "Status",
+        "columnIssuedAt": "Tarix",
+        "columnActions": "Əməliyyatlar",
+        "markPaid": "Ödənilmiş kimi işarələ",
+        "void": "Ləğv et",
+        "markPaidConfirmTitle": "Hesab-fakturanı ödənilmiş kimi işarələ?",
+        "markPaidConfirmDescription": "Bu əməliyyat geri qaytarıla bilməz. Ödənişin platformadan kənar (bank köçürməsi və s.) alındığını təsdiq edirsiniz.",
+        "voidConfirmTitle": "Hesab-fakturanı ləğv et?",
+        "voidConfirmDescription": "Ləğv edilmiş hesab-faktura bir daha ödənilə bilməz.",
+        "confirm": "Təsdiqlə",
+        "markPaidSuccessToast": "Hesab-faktura ödənilmiş kimi işarələndi.",
+        "voidSuccessToast": "Hesab-faktura ləğv edildi.",
+        "empty": "Heç bir hesab-faktura tapılmadı.",
+        "prevPage": "Əvvəlki",
+        "nextPage": "Növbəti",
+        "pageIndicator": "Səhifə {page}"
+      },
+      "subscriptionTools": {
+        "extendTrialTitle": "Sınaq müddətini uzat",
+        "discountTitle": "Endirim təyin et",
+        "subscriptionIdLabel": "Abunəlik ID",
+        "monthsLabel": "Ay sayı",
+        "percentLabel": "Endirim (%)",
+        "extendSubmit": "Uzat",
+        "discountSubmit": "Təyin et",
+        "extendSuccessToast": "Sınaq müddəti uzadıldı.",
+        "discountSuccessToast": "Endirim təyin edildi."
+      },
+      "createBusiness": {
+        "title": "Biznes yarat",
+        "description": "Satış komandası tərəfindən yaradılan test və ya əl ilə əlavə olunan hesablar üçün.",
+        "ownerEmailLabel": "Sahibinin e-poçtu",
+        "publicNameLabel": "İctimai ad",
+        "legalNameLabel": "Hüquqi ad",
+        "voenLabel": "VÖEN",
+        "categoryLabel": "Kateqoriya",
+        "legalFormLabel": "Hüquqi forma",
+        "planLabel": "Tarif",
+        "withTrialLabel": "Sınaq müddəti ilə",
+        "isTestAccountLabel": "Test hesabı",
+        "submit": "Yarat",
+        "successToast": "Biznes uğurla yaradıldı.",
+        "conflictError": "Bu istifadəçinin artıq biznesi var."
+      }
     }
   }
 }

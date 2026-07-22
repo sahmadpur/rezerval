@@ -129,11 +129,14 @@
     },
     "businessSection": {
       "title": "Бизнес",
-      "description": "Панель управления бизнесом будет добавлена позже."
+      "description": "Панель управления бизнесом будет добавлена позже.",
+      "settingsCta": "Настройки",
+      "billingCta": "Платежи"
     },
     "adminSection": {
       "title": "Администрирование",
-      "description": "Инструменты управления платформой будут добавлены позже."
+      "description": "Инструменты управления платформой будут добавлены позже.",
+      "billingCta": "Управление платежами"
     },
     "completeProfileBanner": "Для продолжения необходимо заполнить профиль.",
     "completeProfileCta": "Заполнить профиль"
@@ -378,6 +381,126 @@
       "requireFinDescription": "Требует код ФИН клиента при бронировании.",
       "save": "Сохранить",
       "savedToast": "Правила обновлены."
+    }
+  },
+  "billing": {
+    "pageTitle": "Платежи",
+    "planCard": {
+      "title": "Текущий тариф",
+      "priceStandard": "30.00 AZN / мес.",
+      "pricePremium": "50.00 AZN / мес.",
+      "pendingPlanNote": "С {date} будет действовать тариф {plan}.",
+      "changePlanCta": "Изменить тариф"
+    },
+    "changePlanDialog": {
+      "title": "Изменить тариф",
+      "description": "Новый тариф вступит в силу со следующего расчётного периода.",
+      "planStandardName": "STANDARD",
+      "planStandardPrice": "30.00 AZN / мес.",
+      "planPremiumName": "PREMIUM",
+      "planPremiumPrice": "50.00 AZN / мес.",
+      "submit": "Подтвердить",
+      "successToast": "Смена тарифа запланирована: будет применён тариф {plan}.",
+      "comingSoonToast": "Смена тарифа пока недоступна — появится в ближайшее время."
+    },
+    "trialBanner": {
+      "trial": "Осталось {months} бесплатных месяцев пробного периода. Первый платёж: {amount}, {date}.",
+      "grace": "Ваш аккаунт находится в льготном периоде из-за неоплаченного счёта. Оплатите сейчас, чтобы избежать блокировки.",
+      "graceCta": "Оплатить сейчас",
+      "locked": "Ваш аккаунт заблокирован из-за неоплаченных счетов. Бронирование и управление календарём недоступны до оплаты.",
+      "lockedCta": "Восстановить аккаунт"
+    },
+    "status": {
+      "subscription": {
+        "TRIAL": "Пробный период",
+        "ACTIVE": "Активна",
+        "GRACE": "Льготный период",
+        "LOCKED": "Заблокирована"
+      },
+      "invoice": {
+        "PAID": "Оплачено",
+        "FREE_PERIOD": "Бесплатный период",
+        "UNPAID": "Не оплачено",
+        "OVERDUE": "Просрочено",
+        "VOID": "Аннулировано"
+      }
+    },
+    "invoices": {
+      "title": "Счета",
+      "empty": "Счетов пока нет.",
+      "number": "Номер",
+      "period": "Период",
+      "plan": "Тариф",
+      "amount": "Сумма",
+      "vat": "НДС",
+      "status": "Статус",
+      "actions": "Действия",
+      "downloadPdf": "Скачать PDF",
+      "pay": "Оплатить",
+      "payDialog": {
+        "title": "Онлайн-оплата пока недоступна",
+        "message": "Функция онлайн-оплаты пока недоступна. Пожалуйста, свяжитесь с нами или оплатите банковским переводом."
+      }
+    }
+  },
+  "admin": {
+    "billing": {
+      "pageTitle": "Управление платежами",
+      "tabs": {
+        "invoices": "Счета",
+        "subscriptionTools": "Инструменты подписки",
+        "createBusiness": "Создать бизнес"
+      },
+      "invoices": {
+        "filterLabel": "Статус",
+        "filterAll": "Все",
+        "columnBusiness": "Бизнес",
+        "columnNumber": "Номер",
+        "columnAmount": "Сумма",
+        "columnStatus": "Статус",
+        "columnIssuedAt": "Дата",
+        "columnActions": "Действия",
+        "markPaid": "Отметить оплаченным",
+        "void": "Аннулировать",
+        "markPaidConfirmTitle": "Отметить счёт оплаченным?",
+        "markPaidConfirmDescription": "Это действие нельзя отменить. Вы подтверждаете, что оплата получена вне платформы (банковский перевод и т.п.).",
+        "voidConfirmTitle": "Аннулировать счёт?",
+        "voidConfirmDescription": "Аннулированный счёт больше нельзя оплатить.",
+        "confirm": "Подтвердить",
+        "markPaidSuccessToast": "Счёт отмечен оплаченным.",
+        "voidSuccessToast": "Счёт аннулирован.",
+        "empty": "Счета не найдены.",
+        "prevPage": "Назад",
+        "nextPage": "Далее",
+        "pageIndicator": "Страница {page}"
+      },
+      "subscriptionTools": {
+        "extendTrialTitle": "Продлить пробный период",
+        "discountTitle": "Установить скидку",
+        "subscriptionIdLabel": "ID подписки",
+        "monthsLabel": "Количество месяцев",
+        "percentLabel": "Скидка (%)",
+        "extendSubmit": "Продлить",
+        "discountSubmit": "Установить",
+        "extendSuccessToast": "Пробный период продлён.",
+        "discountSuccessToast": "Скидка установлена."
+      },
+      "createBusiness": {
+        "title": "Создать бизнес",
+        "description": "Для тестовых или созданных вручную аккаунтов отделом продаж.",
+        "ownerEmailLabel": "Эл. почта владельца",
+        "publicNameLabel": "Публичное название",
+        "legalNameLabel": "Юридическое название",
+        "voenLabel": "ИНН (VÖEN)",
+        "categoryLabel": "Категория",
+        "legalFormLabel": "Юридическая форма",
+        "planLabel": "Тариф",
+        "withTrialLabel": "С пробным периодом",
+        "isTestAccountLabel": "Тестовый аккаунт",
+        "submit": "Создать",
+        "successToast": "Бизнес успешно создан.",
+        "conflictError": "У этого пользователя уже есть бизнес."
+      }
     }
   }
 }

@@ -129,11 +129,14 @@
     },
     "businessSection": {
       "title": "Business",
-      "description": "The business management panel will be added later."
+      "description": "The business management panel will be added later.",
+      "settingsCta": "Settings",
+      "billingCta": "Billing"
     },
     "adminSection": {
       "title": "Administration",
-      "description": "Platform management tools will be added later."
+      "description": "Platform management tools will be added later.",
+      "billingCta": "Billing management"
     },
     "completeProfileBanner": "We need a bit more information to complete your profile.",
     "completeProfileCta": "Complete profile"
@@ -378,6 +381,126 @@
       "requireFinDescription": "Requires the customer's FIN code when booking.",
       "save": "Save",
       "savedToast": "Policies updated."
+    }
+  },
+  "billing": {
+    "pageTitle": "Billing",
+    "planCard": {
+      "title": "Current plan",
+      "priceStandard": "30.00 AZN / month",
+      "pricePremium": "50.00 AZN / month",
+      "pendingPlanNote": "Switches to {plan} on {date}.",
+      "changePlanCta": "Change plan"
+    },
+    "changePlanDialog": {
+      "title": "Change plan",
+      "description": "Your new plan takes effect at the start of the next billing cycle.",
+      "planStandardName": "STANDARD",
+      "planStandardPrice": "30.00 AZN / month",
+      "planPremiumName": "PREMIUM",
+      "planPremiumPrice": "50.00 AZN / month",
+      "submit": "Confirm",
+      "successToast": "Plan change scheduled: switches to {plan}.",
+      "comingSoonToast": "Plan changes aren't available yet — coming soon."
+    },
+    "trialBanner": {
+      "trial": "{months} free months left. First payment: {amount} on {date}.",
+      "grace": "Your account is in a grace period due to an unpaid invoice. Pay now to avoid lockout.",
+      "graceCta": "Pay now",
+      "locked": "Your account has been locked due to unpaid invoices. Booking and calendar management are unavailable until payment is made.",
+      "lockedCta": "Reactivate account"
+    },
+    "status": {
+      "subscription": {
+        "TRIAL": "Trial",
+        "ACTIVE": "Active",
+        "GRACE": "Grace period",
+        "LOCKED": "Locked"
+      },
+      "invoice": {
+        "PAID": "Paid",
+        "FREE_PERIOD": "Free period",
+        "UNPAID": "Unpaid",
+        "OVERDUE": "Overdue",
+        "VOID": "Void"
+      }
+    },
+    "invoices": {
+      "title": "Invoices",
+      "empty": "No invoices yet.",
+      "number": "Number",
+      "period": "Period",
+      "plan": "Plan",
+      "amount": "Amount",
+      "vat": "VAT",
+      "status": "Status",
+      "actions": "Actions",
+      "downloadPdf": "Download PDF",
+      "pay": "Pay",
+      "payDialog": {
+        "title": "Online payment isn't available yet",
+        "message": "Online payment isn't available yet. Please contact us or pay by bank transfer."
+      }
+    }
+  },
+  "admin": {
+    "billing": {
+      "pageTitle": "Billing management",
+      "tabs": {
+        "invoices": "Invoices",
+        "subscriptionTools": "Subscription tools",
+        "createBusiness": "Create business"
+      },
+      "invoices": {
+        "filterLabel": "Status",
+        "filterAll": "All",
+        "columnBusiness": "Business",
+        "columnNumber": "Number",
+        "columnAmount": "Amount",
+        "columnStatus": "Status",
+        "columnIssuedAt": "Date",
+        "columnActions": "Actions",
+        "markPaid": "Mark paid",
+        "void": "Void",
+        "markPaidConfirmTitle": "Mark this invoice as paid?",
+        "markPaidConfirmDescription": "This cannot be undone. Confirm that payment was received off-platform (bank transfer, etc.).",
+        "voidConfirmTitle": "Void this invoice?",
+        "voidConfirmDescription": "A voided invoice can no longer be paid.",
+        "confirm": "Confirm",
+        "markPaidSuccessToast": "Invoice marked as paid.",
+        "voidSuccessToast": "Invoice voided.",
+        "empty": "No invoices found.",
+        "prevPage": "Previous",
+        "nextPage": "Next",
+        "pageIndicator": "Page {page}"
+      },
+      "subscriptionTools": {
+        "extendTrialTitle": "Extend trial",
+        "discountTitle": "Set discount",
+        "subscriptionIdLabel": "Subscription ID",
+        "monthsLabel": "Number of months",
+        "percentLabel": "Discount (%)",
+        "extendSubmit": "Extend",
+        "discountSubmit": "Set",
+        "extendSuccessToast": "Trial extended.",
+        "discountSuccessToast": "Discount set."
+      },
+      "createBusiness": {
+        "title": "Create business",
+        "description": "For test or manually created accounts set up by the sales team.",
+        "ownerEmailLabel": "Owner email",
+        "publicNameLabel": "Public name",
+        "legalNameLabel": "Legal name",
+        "voenLabel": "VÖEN",
+        "categoryLabel": "Category",
+        "legalFormLabel": "Legal form",
+        "planLabel": "Plan",
+        "withTrialLabel": "With trial",
+        "isTestAccountLabel": "Test account",
+        "submit": "Create",
+        "successToast": "Business created successfully.",
+        "conflictError": "This user already owns a business."
+      }
     }
   }
 }

@@ -10,6 +10,7 @@ import { PrismaModule } from './core/prisma.service';
 import { RedisModule } from './core/redis.module';
 import { HealthController } from './health/health.controller';
 import { NotificationsModule } from './notifications/notifications.module';
+import { ReportsModule } from './reports/reports.module';
 import { ServicesModule } from './services/services.module';
 import { StaffModule } from './staff/staff.module';
 import { PaymentsModule } from './payments/payments.module';
@@ -31,6 +32,7 @@ import { UsersModule } from './users/users.module';
     StaffModule,
     PaymentsModule,
     BookingsModule,
+    ReportsModule,
   ],
   controllers: [HealthController],
   providers: [],

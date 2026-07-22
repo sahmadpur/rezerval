@@ -1,9 +1,13 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import nodemailer, { type Transporter } from 'nodemailer';
 import { Locale, NotificationStatus } from '@prisma/client';
 import { APP_CONFIG, type EnvConfig } from '../core/config';
 import { PrismaService } from '../core/prisma.service';
 import { render } from './templates';
+import {
+  TEST_MAIL_RECORDER,
+  type TestMailRecorder,
+} from './test-mail-recorder.token';
 
 export type MailRelated = {
   bookingId?: string;
@@ -25,6 +29,11 @@ export class MailerService {
   constructor(
     private readonly prisma: PrismaService,
     @Inject(APP_CONFIG) private readonly config: EnvConfig,
+    // Provided only by `TestSupportModule` (see test-mail-recorder.token.ts's
+    // doc comment); `undefined` in every real deployment.
+    @Optional()
+    @Inject(TEST_MAIL_RECORDER)
+    private readonly testMailRecorder?: TestMailRecorder,
   ) {}
 
   async send(
@@ -37,6 +46,26 @@ export class MailerService {
     // Render first: an unknown template type throws before anything is
     // persisted, so no orphan Notification row is created for a typo'd type.
     const rendered = render(type, locale, params);
+
+    if (this.testMailRecorder) {
+      try {
+        await this.testMailRecorder.record(to, {
+          type,
+          locale,
+          subject: rendered.subject,
+          params,
+          recordedAt: new Date().toISOString(),
+        });
+      } catch (error) {
+        // Never let test-inspection plumbing break real mail delivery, even
+        // when it's enabled (e.g. Redis hiccup during an e2e run).
+        this.logger.warn(
+          `Failed to record test mail for ${to}: ${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        );
+      }
+    }
 
     const notification = await this.prisma.notification.create({
       data: {

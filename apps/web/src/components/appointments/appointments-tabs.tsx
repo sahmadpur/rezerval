@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import type { Locale } from "@rezerval/shared";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { AppointmentCard } from "@/components/appointments/appointment-card";
@@ -29,6 +30,7 @@ type Scope = "upcoming" | "past";
 export function AppointmentsTabs({ initialUpcoming }: AppointmentsTabsProps) {
   const t = useTranslations("appointments");
   const tCommon = useTranslations("common");
+  const locale = useLocale() as Locale;
 
   const [upcoming, setUpcoming] = useState(initialUpcoming);
   const [past, setPast] = useState<DisplayBooking[] | null>(null);
@@ -41,7 +43,7 @@ export function AppointmentsTabs({ initialUpcoming }: AppointmentsTabsProps) {
     setPastLoading(true);
     setPastError(false);
     apiFetch<unknown>("/bookings/mine?scope=past")
-      .then((res) => setPast(adaptBookings(res)))
+      .then((res) => setPast(adaptBookings(res, locale)))
       .catch((err) => {
         setPastError(true);
         if (!(err instanceof ApiError)) throw err;

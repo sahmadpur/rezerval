@@ -1,3 +1,7 @@
+import type { Locale } from "@rezerval/shared";
+
+import { pickLocalized } from "@/lib/locale-fallback";
+
 import type { DisplayBooking } from "./types";
 
 function str(value: unknown): string | null {
@@ -9,31 +13,44 @@ function num(value: unknown): number | null {
 }
 
 /**
+ * `serviceNameAz`/`serviceNameRu`/`serviceNameEn` (the real
+ * `CustomerBookingDto` shape) if present, localized az -> ru -> en (Global
+ * Constraints); otherwise the older flat `serviceName` guess, for back
+ * compat with `adapter.test.ts`'s fixtures and any caller still on the
+ * pre-enrichment shape.
+ */
+function pickServiceName(raw: Record<string, unknown>, locale: Locale): string | null {
+  const az = str(raw.serviceNameAz);
+  if (az) {
+    return pickLocalized({ az, ru: str(raw.serviceNameRu), en: str(raw.serviceNameEn) }, locale);
+  }
+  return str(raw.serviceName);
+}
+
+/**
  * Adapts a raw `GET /bookings/mine` row into `DisplayBooking`.
  *
- * **API gap (see task-3.6-report.md):** as of this task, `BookingResponseDto`
- * (`apps/api/src/bookings/bookings.service.ts`) only returns
- * `{ id, businessId, serviceId, staffId, startsAtIso, endsAtIso, status,
- * priceAzn, createdAtIso, ... }` -- it does NOT include a business
- * name/slug, service/staff name, or `cancellationPolicyHours`, even though
- * this task's brief assumed those fields. There is also no customer-facing
- * "look up a business by id" endpoint to backfill them (the public surface
- * only supports lookup by slug, and slug isn't in the booking row either).
- *
- * This adapter reads those richer fields defensively -- by several
- * plausible names -- so the UI upgrades automatically the day the API adds
- * them, without ever fabricating data: everything not present comes back
- * `null` and callers render an explicit fallback (translated placeholder
- * text, or "don't gate the cancel window" for `cancellationPolicyHours`).
+ * `CustomerBookingDto` (`apps/api/src/bookings/bookings.service.ts`)
+ * returns the business name under `businessPublicName` and the service
+ * name split per-locale as `serviceNameAz`/`serviceNameRu`/`serviceNameEn`
+ * -- both read here first. The `businessName`/`publicName`/`serviceName`
+ * fallbacks below predate that enrichment landing (see
+ * task-3.6-report.md's documented API gap) and are kept only for back
+ * compat with existing fixtures/tests and as a defensive guess if a caller
+ * ever passes a differently-shaped row; everything still comes back
+ * `null` if truly absent, never fabricated.
  */
-export function adaptBooking(raw: Record<string, unknown>): DisplayBooking {
+export function adaptBooking(
+  raw: Record<string, unknown>,
+  locale: Locale = "az",
+): DisplayBooking {
   return {
     id: raw.id as string,
     businessId: raw.businessId as string,
-    businessName: str(raw.businessName) ?? str(raw.publicName),
+    businessName: str(raw.businessPublicName) ?? str(raw.businessName) ?? str(raw.publicName),
     businessSlug: str(raw.businessSlug) ?? str(raw.slug),
     serviceId: raw.serviceId as string,
-    serviceName: str(raw.serviceName),
+    serviceName: pickServiceName(raw, locale),
     staffId: str(raw.staffId),
     staffName: str(raw.staffName),
     startsAtIso: raw.startsAtIso as string,
@@ -44,9 +61,9 @@ export function adaptBooking(raw: Record<string, unknown>): DisplayBooking {
   };
 }
 
-export function adaptBookings(raw: unknown): DisplayBooking[] {
+export function adaptBookings(raw: unknown, locale: Locale = "az"): DisplayBooking[] {
   if (!Array.isArray(raw)) return [];
   return raw
     .filter((row): row is Record<string, unknown> => !!row && typeof row === "object")
-    .map(adaptBooking);
+    .map((row) => adaptBooking(row, locale));
 }

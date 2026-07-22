@@ -15,6 +15,8 @@ import { ServicesModule } from './services/services.module';
 import { StaffModule } from './staff/staff.module';
 import { PaymentsModule } from './payments/payments.module';
 import { UsersModule } from './users/users.module';
+import { isTestSupportEnabled } from './test-support/is-test-support-enabled.util';
+import { TestSupportModule } from './test-support/test-support.module';
 
 @Module({
   imports: [
@@ -33,6 +35,11 @@ import { UsersModule } from './users/users.module';
     PaymentsModule,
     BookingsModule,
     ReportsModule,
+    // Test-only `/api/v1/test/*` surface (OTP/mail inspection, billing
+    // time-travel) -- mounted only under NODE_ENV=test or
+    // ENABLE_TEST_SUPPORT=1, absent (routes 404) otherwise. See
+    // `test-support/is-test-support-enabled.util.ts`.
+    ...(isTestSupportEnabled() ? [TestSupportModule] : []),
   ],
   controllers: [HealthController],
   providers: [],

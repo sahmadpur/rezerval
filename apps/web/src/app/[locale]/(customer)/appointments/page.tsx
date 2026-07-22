@@ -1,3 +1,4 @@
+import type { Locale } from "@rezerval/shared";
 import { getTranslations } from "next-intl/server";
 
 import { adaptBookings } from "@/components/appointments/adapter";
@@ -23,7 +24,7 @@ export default async function AppointmentsPage({
   let initialUpcoming: ReturnType<typeof adaptBookings> = [];
   try {
     const raw = await apiFetchServer<unknown>("/bookings/mine?scope=upcoming");
-    initialUpcoming = adaptBookings(raw);
+    initialUpcoming = adaptBookings(raw, locale as Locale);
   } catch {
     // Best-effort: the client-side tabs component still renders (empty
     // upcoming list); the user can retry by reloading.

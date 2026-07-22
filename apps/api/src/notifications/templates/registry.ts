@@ -28,7 +28,7 @@ import type {
  * apart, per `DunningService`'s dedupe contract.
  */
 
-const templates: Record<string, LocalizedTemplate<any>> = {
+export const templates: Record<string, LocalizedTemplate<any>> = {
   otp_code: otpCodeTemplate,
   invoice_issued: invoiceIssuedTemplate,
   payment_warning_1: paymentWarningTemplate,

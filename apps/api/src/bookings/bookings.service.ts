@@ -294,6 +294,39 @@ export class BookingsService {
    * (READ COMMITTED) transaction here is sufficient; the recompute is a
    * courtesy fast-path, not the source of correctness.
    */
+  /**
+   * Courtesy re-check, inside the same transaction as the slot reservation,
+   * that the business is still ACTIVE and the service still active --
+   * closes the (narrow) race where either flips between the pre-transaction
+   * read in `create`/`reschedule` and the transaction actually committing.
+   * Deliberately NOT called from `createWalkIn`: an owner recording a
+   * walk-in operates their own business regardless of its public booking
+   * status (READ_ONLY just means *customers* can't self-serve book; the
+   * owner's calendar/walk-in flow stays usable -- see `createWalkIn`).
+   */
+  private async assertBookableInsideTx(
+    tx: Tx,
+    businessId: string,
+    serviceId: string,
+  ): Promise<void> {
+    const business = await tx.business.findUniqueOrThrow({
+      where: { id: businessId },
+    });
+    if (business.status !== 'ACTIVE') {
+      throw new ConflictException({
+        statusCode: 409,
+        error: 'NOT_ACCEPTING',
+        message: 'This business is not currently accepting bookings',
+      });
+    }
+    const service = await tx.service.findUniqueOrThrow({
+      where: { id: serviceId },
+    });
+    if (!service.isActive) {
+      throw notFound('Service not found');
+    }
+  }
+
   private async reserveSlot(
     tx: Tx,
     ctx: SlotContext,
@@ -422,6 +455,8 @@ export class BookingsService {
     let created: Booking;
     try {
       created = await this.prisma.$transaction(async (tx) => {
+        await this.assertBookableInsideTx(tx, business.id, service.id);
+
         let finProvidedAt: Date | null = null;
         if (dto.fin) {
           const encrypted = encryptAesGcm(dto.fin, this.finKey());
@@ -507,10 +542,25 @@ export class BookingsService {
       newStatus = 'CANCELLED_BY_CUSTOMER';
     }
 
-    const updated = await this.prisma.booking.update({
-      where: { id: booking.id },
+    // Compare-and-swap: the in-memory `booking.status` check above can be
+    // stale by the time we write (another request -- a concurrent cancel,
+    // confirm, complete, or reschedule -- may have already moved this
+    // booking out of an active status). Guarding the write itself with the
+    // same status predicate makes this atomic: at most one of two
+    // concurrent cancels (or a cancel racing a status transition) can ever
+    // match, so exactly one succeeds and the other gets a 409 here instead
+    // of both "succeeding" and silently overwriting a terminal state.
+    const result = await this.prisma.booking.updateMany({
+      where: { id: booking.id, status: { in: ACTIVE_STATUSES } },
       data: { status: newStatus },
     });
+    if (result.count === 0) {
+      throw illegalTransition('Booking is not in a cancellable state');
+    }
+    const updated = await this.prisma.booking.findUniqueOrThrow({
+      where: { id: booking.id },
+    });
+
     await this.audit.log({
       actorId,
       action: 'booking.cancel',
@@ -592,6 +642,8 @@ export class BookingsService {
           );
         }
 
+        await this.assertBookableInsideTx(tx, old.businessId, old.serviceId);
+
         const startsAt = new Date(dto.startsAtIso);
         const date = formatInTimeZone(startsAt, TIME_ZONE, 'yyyy-MM-dd');
         const ctx: SlotContext = {
@@ -606,10 +658,21 @@ export class BookingsService {
           reference: startsAt,
         };
 
-        await tx.booking.update({
-          where: { id: old.id },
+        // Compare-and-swap: only flips `old` to cancelled if it's still in
+        // an active status at write time. Guards the same race the DB
+        // exclusion constraint guards for creation -- two concurrent
+        // reschedules (or a reschedule racing a cancel/confirm/complete) on
+        // this same booking must not both succeed. The loser's `count`
+        // comes back 0, aborting this whole transaction (see the check
+        // below) so the old booking is left completely untouched and no
+        // orphaned new booking is created.
+        const cancelResult = await tx.booking.updateMany({
+          where: { id: old.id, status: { in: ACTIVE_STATUSES } },
           data: { status: cancelStatus },
         });
+        if (cancelResult.count === 0) {
+          throw illegalTransition('Booking is not in a reschedulable state');
+        }
 
         const created = await this.reserveSlot(tx, ctx, (matched) => ({
           businessId: old.businessId,
@@ -707,6 +770,18 @@ export class BookingsService {
     }));
   }
 
+  /**
+   * Deliberately does NOT check `business.status` (unlike `create`, which
+   * 409s `NOT_ACCEPTING` for a non-ACTIVE business): a walk-in is the owner
+   * operating their own calendar directly, not a customer self-service
+   * booking. READ_ONLY means "customers can't book themselves" -- the
+   * owner's calendar stays visible/operable regardless (matches the
+   * businesses-module contract: READ_ONLY businesses are still visible,
+   * just not customer-bookable). A DISABLED business's owner can still walk
+   * this in too; nothing in this task's contract says otherwise, and
+   * DISABLED enforcement (if any is wanted for the owner surface) belongs
+   * to `businesses`/`admin`, not here.
+   */
   async createWalkIn(
     businessId: string,
     actorId: string,
@@ -804,7 +879,13 @@ export class BookingsService {
     if (booking.status !== 'PENDING') {
       throw illegalTransition();
     }
-    return this.applyStatusChange(booking, 'CONFIRMED', actorId, ip);
+    return this.applyStatusChange(
+      booking,
+      ['PENDING'],
+      'CONFIRMED',
+      actorId,
+      ip,
+    );
   }
 
   async complete(
@@ -822,7 +903,13 @@ export class BookingsService {
         'Cannot complete a booking before its start time',
       );
     }
-    return this.applyStatusChange(booking, 'COMPLETED', actorId, ip);
+    return this.applyStatusChange(
+      booking,
+      ['CONFIRMED'],
+      'COMPLETED',
+      actorId,
+      ip,
+    );
   }
 
   async noShow(
@@ -840,28 +927,55 @@ export class BookingsService {
         'Cannot mark a booking no-show before its start time',
       );
     }
-    return this.applyStatusChange(booking, 'NO_SHOW', actorId, ip);
+    return this.applyStatusChange(
+      booking,
+      ['CONFIRMED'],
+      'NO_SHOW',
+      actorId,
+      ip,
+    );
   }
 
+  /**
+   * Compare-and-swap status transition: `legalFrom` is always a singleton
+   * in this service's current callers (confirm/complete/no-show each have
+   * exactly one legal predecessor status), which lets us know the "from"
+   * status for audit/notification purposes without trusting the earlier
+   * (possibly stale, race-prone) in-memory read -- the `updateMany`'s
+   * `count` is the actual source of truth for whether the transition
+   * happened at all. `count === 0` means another request (a concurrent
+   * cancel, or a duplicate confirm/complete/no-show) already moved this
+   * booking out of `legalFrom` first; that request wins, this one 409s
+   * rather than silently overwriting whatever the winner set.
+   */
   private async applyStatusChange(
     booking: Booking,
+    legalFrom: BookingStatus[],
     next: BookingStatus,
     actorId: string,
     ip: string,
   ): Promise<BookingResponseDto> {
-    const updated = await this.prisma.booking.update({
-      where: { id: booking.id },
+    const result = await this.prisma.booking.updateMany({
+      where: { id: booking.id, status: { in: legalFrom } },
       data: { status: next },
     });
+    if (result.count === 0) {
+      throw illegalTransition();
+    }
+    const updated = await this.prisma.booking.findUniqueOrThrow({
+      where: { id: booking.id },
+    });
+
+    const from = legalFrom.length === 1 ? legalFrom[0] : booking.status;
     await this.audit.log({
       actorId,
       action: 'booking.status_change',
       targetType: 'Booking',
       targetId: booking.id,
-      metadata: { from: booking.status, to: next },
+      metadata: { from, to: next },
       ip,
     });
-    await this.notifications.onStatusChange(booking.id, booking.status, next);
+    await this.notifications.onStatusChange(booking.id, from, next);
     return toBookingDto(updated);
   }
 }

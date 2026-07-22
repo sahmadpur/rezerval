@@ -11,6 +11,10 @@ import { REDIS_CLIENT } from '../core/redis.module';
 import { decryptAesGcm } from '../core/crypto.util';
 import { PrismaService } from '../core/prisma.service';
 import { MailerService } from '../notifications/mailer.service';
+import {
+  BOOKING_NOTIFICATIONS,
+  type BookingNotifications,
+} from '../notifications/booking-notifications.service';
 import { computeSlots } from '../scheduling/slot-engine';
 
 const TEST_EMAIL_DOMAIN = 'bookings-e2e-test.rezerval.az';
@@ -105,6 +109,16 @@ describe('Bookings (e2e)', () => {
   let redis: Redis;
   let mailerSend: MailerSendMock;
   let fixedClock: { current: Date };
+  let bookingNotifications: {
+    onCreated: jest.Mock<
+      ReturnType<BookingNotifications['onCreated']>,
+      Parameters<BookingNotifications['onCreated']>
+    >;
+    onStatusChange: jest.Mock<
+      ReturnType<BookingNotifications['onStatusChange']>,
+      Parameters<BookingNotifications['onStatusChange']>
+    >;
+  };
 
   beforeAll(async () => {
     if (!FIN_KEY) {
@@ -115,6 +129,20 @@ describe('Bookings (e2e)', () => {
     const send = jest.fn().mockResolvedValue(undefined) as MailerSendMock;
     fixedClock = { current: bakuTime(8, 0) };
     const clock: Clock = { now: () => fixedClock.current };
+    bookingNotifications = {
+      onCreated: jest
+        .fn<
+          ReturnType<BookingNotifications['onCreated']>,
+          Parameters<BookingNotifications['onCreated']>
+        >()
+        .mockResolvedValue(undefined),
+      onStatusChange: jest
+        .fn<
+          ReturnType<BookingNotifications['onStatusChange']>,
+          Parameters<BookingNotifications['onStatusChange']>
+        >()
+        .mockResolvedValue(undefined),
+    };
 
     const moduleRef: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
@@ -123,6 +151,8 @@ describe('Bookings (e2e)', () => {
       .useValue({ send })
       .overrideProvider(CLOCK)
       .useValue(clock)
+      .overrideProvider(BOOKING_NOTIFICATIONS)
+      .useValue(bookingNotifications)
       .compile();
 
     app = moduleRef.createNestApplication();
@@ -145,6 +175,8 @@ describe('Bookings (e2e)', () => {
   beforeEach(async () => {
     await redis.flushall();
     mailerSend.mockClear();
+    bookingNotifications.onCreated.mockClear();
+    bookingNotifications.onStatusChange.mockClear();
     fixedClock.current = bakuTime(8, 0);
   });
 
@@ -442,6 +474,167 @@ describe('Bookings (e2e)', () => {
       });
       expect(rows.length).toBe(1);
       expect(['PENDING', 'CONFIRMED']).toContain(rows[0].status);
+    });
+
+    it('lets a cancelled slot be rebooked (the exclusion constraint ignores non-active statuses)', async () => {
+      const { businessId, slug } = await ownerWithBusiness('rebook');
+      const serviceId = await defaultServiceId(businessId);
+      const { agent: customerA } = await newAuthenticatedAgent('rebook-a');
+      const { agent: customerB } = await newAuthenticatedAgent('rebook-b');
+
+      // startsAt must be >= 2h (default cancellationPolicyHours) after
+      // fixedClock's 08:00 "now" for the customer cancel below to be within
+      // the policy window.
+      const startsAtIso = bakuTime(12, 0).toISOString();
+      const first = (
+        await customerA
+          .post('/api/v1/bookings')
+          .send({ businessSlug: slug, serviceId, startsAtIso })
+          .expect(201)
+      ).body as BookingBody;
+      await customerA.post(`/api/v1/bookings/${first.id}/cancel`).expect(201);
+
+      const second = (
+        await customerB
+          .post('/api/v1/bookings')
+          .send({ businessSlug: slug, serviceId, startsAtIso })
+          .expect(201)
+      ).body as BookingBody;
+      expect(second.startsAtIso).toBe(startsAtIso);
+      expect(['PENDING', 'CONFIRMED']).toContain(second.status);
+
+      const rows = await prisma.booking.findMany({
+        where: { businessId, startsAt: new Date(startsAtIso) },
+      });
+      expect(rows.length).toBe(2);
+    });
+  });
+
+  describe('POST /bookings (staffId validation)', () => {
+    it("400s when staffId doesn't perform the requested service", async () => {
+      const {
+        agent: owner,
+        businessId,
+        slug,
+      } = await ownerWithBusiness('staff-mismatch');
+      const serviceId = await defaultServiceId(businessId);
+      const otherStaff = (
+        await owner
+          .post('/api/v1/staff')
+          .send({ name: 'Not This Service', serviceIds: [] })
+          .expect(201)
+      ).body as { id: string };
+      const { agent: customer } = await newAuthenticatedAgent(
+        'staff-mismatch-cust',
+      );
+
+      const res = await customer
+        .post('/api/v1/bookings')
+        .send({
+          businessSlug: slug,
+          serviceId,
+          staffId: otherStaff.id,
+          startsAtIso: bakuTime(9, 0).toISOString(),
+        })
+        .expect(400);
+      expect((res.body as ApiErrorBody).statusCode).toBe(400);
+    });
+  });
+
+  describe('Status-transition races (compare-and-swap)', () => {
+    it('double-cancel: exactly one succeeds, exactly one audit row + one notification call', async () => {
+      const {
+        agent: owner,
+        businessId,
+        slug,
+      } = await ownerWithBusiness('double-cancel');
+      const serviceId = await defaultServiceId(businessId);
+
+      const booking = (
+        await owner
+          .post('/api/v1/business/bookings')
+          .send({
+            serviceId,
+            startsAtIso: bakuTime(9, 0).toISOString(),
+            walkInName: 'Race Walk-in',
+            walkInPhone: '+994501112233',
+          })
+          .expect(201)
+      ).body as BookingBody;
+      void slug;
+
+      const [resA, resB] = await Promise.all([
+        owner.post(`/api/v1/bookings/${booking.id}/cancel`),
+        owner.post(`/api/v1/bookings/${booking.id}/cancel`),
+      ]);
+      const statuses = [resA.status, resB.status].sort();
+      expect(statuses).toEqual([201, 409]);
+
+      const row = await prisma.booking.findUniqueOrThrow({
+        where: { id: booking.id },
+      });
+      expect(row.status).toBe('CANCELLED_BY_BUSINESS');
+
+      const auditCount = await prisma.auditLog.count({
+        where: { action: 'booking.cancel', targetId: booking.id },
+      });
+      expect(auditCount).toBe(1);
+      expect(bookingNotifications.onStatusChange).toHaveBeenCalledTimes(1);
+    });
+
+    it('concurrent complete-vs-cancel: exactly one wins, terminal state is never overwritten', async () => {
+      const {
+        agent: owner,
+        businessId,
+        slug,
+      } = await ownerWithBusiness('complete-vs-cancel');
+      const serviceId = await defaultServiceId(businessId);
+      const { agent: customer } = await newAuthenticatedAgent(
+        'complete-vs-cancel-cust',
+      );
+
+      const booking = (
+        await customer
+          .post('/api/v1/bookings')
+          .send({
+            businessSlug: slug,
+            serviceId,
+            startsAtIso: bakuTime(9, 0).toISOString(),
+          })
+          .expect(201)
+      ).body as BookingBody;
+      expect(booking.status).toBe('CONFIRMED');
+
+      // Move "now" past startsAt so `complete` is legal-by-time too.
+      fixedClock.current = bakuTime(9, 30);
+
+      const [completeRes, cancelRes] = await Promise.all([
+        owner.post(`/api/v1/bookings/${booking.id}/complete`),
+        owner.post(`/api/v1/bookings/${booking.id}/cancel`),
+      ]);
+      const statuses = [completeRes.status, cancelRes.status].sort();
+      expect(statuses).toEqual([201, 409]);
+
+      const row = await prisma.booking.findUniqueOrThrow({
+        where: { id: booking.id },
+      });
+      // Whichever won, the DB must hold exactly that terminal value -- not
+      // some corrupted/overwritten mix, and not both effects applied.
+      expect(['COMPLETED', 'CANCELLED_BY_BUSINESS']).toContain(row.status);
+      if (completeRes.status === 201) {
+        expect(row.status).toBe('COMPLETED');
+      } else {
+        expect(row.status).toBe('CANCELLED_BY_BUSINESS');
+      }
+
+      const statusChangeAuditCount = await prisma.auditLog.count({
+        where: {
+          targetId: booking.id,
+          action: { in: ['booking.cancel', 'booking.status_change'] },
+        },
+      });
+      expect(statusChangeAuditCount).toBe(1);
+      expect(bookingNotifications.onStatusChange).toHaveBeenCalledTimes(1);
     });
   });
 

@@ -2,6 +2,95 @@
 
 ## Status: DONE
 
+## Review fix: compare-and-swap status transitions
+
+Reviewer found: `cancel`, `applyStatusChange` (confirm/complete/no-show),
+and the old-booking cancel inside `reschedule` were all read-check-then-
+write -- unconditional `booking.update` after an in-memory status check.
+Concurrency bugs: double-cancel both "succeed"; concurrent complete-vs-
+cancel is last-writer-wins on a terminal state; concurrent reschedules to
+different slots could both cancel the old booking and create two active
+ones.
+
+**Fix** (`apps/api/src/bookings/bookings.service.ts`): every status
+transition is now a status-guarded `updateMany({ where: { id, status: {
+in: <legal predecessors> } }, data: { status: next } })`. `count === 0`
+means another request already moved the booking out of the expected
+status first -- that request wins, this one throws the existing 409
+`illegalTransition()` (no new error code; "illegal transition" and "someone
+else already changed it first" collapse to the same case, per the
+reviewer's own framing). Applied to:
+- `cancel`: guarded by `status IN (PENDING, CONFIRMED)`.
+- `confirm`/`complete`/`noShow` (via a refactored `applyStatusChange` that
+  now takes an explicit `legalFrom: BookingStatus[]`, always a singleton
+  for these three -- confirm: `[PENDING]`; complete/no-show: `[CONFIRMED]`).
+  The "from" status used for audit/notification is the literal `legalFrom`
+  value, not the earlier (possibly-stale) in-memory read, since the CAS
+  guarantees that's what it actually transitioned from.
+- `reschedule`'s old-booking cancel: now `tx.booking.updateMany(...)`
+  inside the existing transaction; `count === 0` throws inside the
+  transaction, aborting it -- the old booking is left completely untouched
+  (no partial cancel) and no new booking is created. This is the same
+  transaction-abort mechanism already used for the `SlotUnavailableSignal`
+  path, just triggered by a different guard.
+
+No `$transaction` wrapper was needed for the standalone `cancel`/`confirm`/
+`complete`/`noShow` CAS updates -- each compiles to a single Postgres
+`UPDATE ... WHERE id = $1 AND status IN (...)` statement, which is already
+atomic: a second concurrent `UPDATE` on the same row blocks on Postgres's
+row lock until the first commits, then re-evaluates its `WHERE` against the
+now-committed value (documented Postgres READ COMMITTED behavior) -- the
+exact same "SQL as compare-and-swap" mechanism the exclusion constraint
+already relies on for creation races.
+
+**Optional minors also applied:**
+- `assertBookableInsideTx`: a courtesy re-check (business ACTIVE + service
+  active) added inside `create`'s and `reschedule`'s transactions, closing
+  the narrow window between the pre-transaction read and the transaction
+  committing. Deliberately *not* called from `createWalkIn`.
+- `createWalkIn` now has an explicit doc comment: owner walk-ins are
+  allowed regardless of business status (including READ_ONLY, and even
+  DISABLED) -- a walk-in is the owner operating their own calendar
+  directly, not customer self-service; READ_ONLY only blocks the customer-
+  facing `create` path. Matches the "calendar visible, owner operates"
+  reading the reviewer suggested.
+
+**New tests** (`bookings.e2e-spec.ts`, all passing):
+- `POST /bookings/:id/cancel` -> `lets a cancelled slot be rebooked (the
+  exclusion constraint ignores non-active statuses)`: book, cancel, rebook
+  the identical slot with a different customer succeeds; asserts 2 rows
+  exist for that `(businessId, startsAt)` (one cancelled, one active).
+- `POST /bookings (staffId validation)` -> `400s when staffId doesn't
+  perform the requested service`: closes the gap flagged in the original
+  report.
+- `Status-transition races (compare-and-swap)` (new describe block):
+  - `double-cancel: exactly one succeeds, exactly one audit row + one
+    notification call` -- `Promise.all` of two identical owner-cancel
+    requests on the same walk-in booking; asserts `[201, 409]`, exactly one
+    `AuditLog` row (`action: 'booking.cancel'`), and
+    `bookingNotifications.onStatusChange` called exactly once (mocked via
+    `overrideProvider(BOOKING_NOTIFICATIONS, ...)`, added to the test
+    module setup alongside the existing `MailerService`/`CLOCK` overrides).
+  - `concurrent complete-vs-cancel: exactly one wins, terminal state is
+    never overwritten` -- `Promise.all` of owner `complete` + owner
+    `cancel` on the same CONFIRMED booking (clock moved past `startsAt`
+    first so `complete` is time-legal too); asserts `[201, 409]`, the DB
+    row holds *exactly* the winner's terminal status (not a mix), and
+    exactly one status-change-family audit row (`booking.cancel` OR
+    `booking.status_change`) + one `onStatusChange` call total.
+
+## Test summary (after fix)
+
+Full suite green, `--runInBand`, run three times consecutively: **144/144
+unit tests** (18 suites), **134/134 e2e tests** (11 suites; +5 from this
+fix: 4 new + `bookings.e2e-spec.ts` total now 31 tests, was 27). One
+one-off unit-test blip observed during the verification runs (not
+reproducible on immediate rerun, not in `src/bookings/`) -- consistent with
+the pre-existing async-mock-timing flakiness already noted elsewhere in
+this codebase's history (e.g. `billing/invoicing-delivery.service.spec.ts`'s
+simulated-failure tests); not investigated further as out of this task's
+scope.
+
 Worktree: `.claude/worktrees/agent-task32-bookings`, branch `task-3.2-bookings-api`
 (created fresh off `feature/platform-build` @ `fd87117` -- the original
 worktree from an earlier session of this task was lost when that session was

@@ -168,13 +168,29 @@ export class AuthController {
   @Get('me')
   @UseGuards(SessionGuard)
   me(@Req() req: Request) {
-    if (!req.user) {
+    if (!req.user || !req.session) {
       // Unreachable in practice -- SessionGuard throws first -- but keeps
       // this handler well-typed without a non-null assertion.
       throw new UnauthorizedException();
     }
+    // `SessionUser` (from `@rezerval/shared`) is frozen to this task, so it
+    // can't gain `phone`/`dateOfBirth`/`gender` fields yet -- the shared-type
+    // update is deferred to a later pass. In the meantime these extra
+    // fields are appended additively onto the plain response object (not
+    // onto a `SessionUser`-typed value), which is non-breaking JSON for any
+    // client reading the frozen shape. `req.session.user` is the full
+    // Prisma `User` row (see `SessionWithUser`), already loaded by
+    // `SessionGuard` -- no extra query needed here.
+    const fullUser = req.session.user;
     return {
-      user: req.user,
+      user: {
+        ...req.user,
+        phone: fullUser.phone,
+        dateOfBirth: fullUser.dateOfBirth
+          ? fullUser.dateOfBirth.toISOString().slice(0, 10)
+          : null,
+        gender: fullUser.gender,
+      },
       impersonatedBy: req.session?.impersonatedByAdminId ?? undefined,
     };
   }

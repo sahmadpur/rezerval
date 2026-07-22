@@ -75,6 +75,22 @@ export interface OwnerBookingDto extends BookingResponseDto {
   customerPhone: string | null;
 }
 
+/**
+ * `GET /bookings/mine` item shape -- adds the joined business/service/staff
+ * display fields the customer dashboard needs (business identity + policy,
+ * all three service name locales so the client can localize, staff name).
+ * Deliberately excludes FIN and any other sensitive user field.
+ */
+export interface CustomerBookingDto extends BookingResponseDto {
+  businessPublicName: string;
+  businessSlug: string;
+  cancellationPolicyHours: number;
+  serviceNameAz: string;
+  serviceNameRu: string | null;
+  serviceNameEn: string | null;
+  staffName: string | null;
+}
+
 function toBookingDto(booking: Booking): BookingResponseDto {
   return {
     id: booking.id,
@@ -89,6 +105,29 @@ function toBookingDto(booking: Booking): BookingResponseDto {
     status: booking.status,
     priceAzn: booking.priceAzn.toNumber(),
     createdAtIso: booking.createdAt.toISOString(),
+  };
+}
+
+function toCustomerBookingDto(
+  booking: Booking & {
+    business: {
+      publicName: string;
+      slug: string;
+      cancellationPolicyHours: number;
+    };
+    service: { nameAz: string; nameRu: string | null; nameEn: string | null };
+    staffMember: { name: string } | null;
+  },
+): CustomerBookingDto {
+  return {
+    ...toBookingDto(booking),
+    businessPublicName: booking.business.publicName,
+    businessSlug: booking.business.slug,
+    cancellationPolicyHours: booking.business.cancellationPolicyHours,
+    serviceNameAz: booking.service.nameAz,
+    serviceNameRu: booking.service.nameRu,
+    serviceNameEn: booking.service.nameEn,
+    staffName: booking.staffMember?.name ?? null,
   };
 }
 
@@ -724,7 +763,7 @@ export class BookingsService {
   async getMine(
     userId: string,
     scope: BookingsMineQuery['scope'],
-  ): Promise<BookingResponseDto[]> {
+  ): Promise<CustomerBookingDto[]> {
     const now = this.clock.now();
     const where: Prisma.BookingWhereInput =
       scope === 'upcoming'
@@ -740,11 +779,25 @@ export class BookingsService {
               { status: { notIn: ACTIVE_STATUSES } },
             ],
           };
+    // Single query with joins (no N+1): business/service/staff display
+    // fields are `select`ed narrowly so no FIN or other sensitive user
+    // field can leak onto this customer-facing list.
     const rows = await this.prisma.booking.findMany({
       where,
+      include: {
+        business: {
+          select: {
+            publicName: true,
+            slug: true,
+            cancellationPolicyHours: true,
+          },
+        },
+        service: { select: { nameAz: true, nameRu: true, nameEn: true } },
+        staffMember: { select: { name: true } },
+      },
       orderBy: { startsAt: scope === 'upcoming' ? 'asc' : 'desc' },
     });
-    return rows.map(toBookingDto);
+    return rows.map(toCustomerBookingDto);
   }
 
   // --- Owner: calendar + walk-ins + status transitions -----------------------

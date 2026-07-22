@@ -1287,6 +1287,101 @@ describe('Bookings (e2e)', () => {
       expect(pastIds).toContain(toCancel.id);
       expect(pastIds).not.toContain(upcoming.id);
     });
+
+    it('joins business/service/staff details onto each item in a single query (no N+1)', async () => {
+      const {
+        agent: owner,
+        businessId,
+        slug,
+      } = await ownerWithBusiness('mine-joins', {
+        cancellationPolicyHours: 5,
+      });
+      const serviceId = await defaultServiceId(businessId);
+      const staffRes = await owner
+        .post('/api/v1/staff')
+        .send({ name: 'Vusal', serviceIds: [serviceId] })
+        .expect(201);
+      const staffId = (staffRes.body as { id: string }).id;
+      const { agent: customer } = await newAuthenticatedAgent('mine-joins-cust');
+
+      const created = (
+        await customer
+          .post('/api/v1/bookings')
+          .send({
+            businessSlug: slug,
+            serviceId,
+            staffId,
+            startsAtIso: bakuTime(16, 0).toISOString(),
+          })
+          .expect(201)
+      ).body as BookingBody;
+
+      const businessRow = await prisma.business.findUniqueOrThrow({
+        where: { id: businessId },
+      });
+      const serviceRow = await prisma.service.findUniqueOrThrow({
+        where: { id: serviceId },
+      });
+
+      const res = await customer
+        .get('/api/v1/bookings/mine')
+        .query({ scope: 'upcoming' })
+        .expect(200);
+      const item = (
+        res.body as Array<{
+          id: string;
+          serviceId: string;
+          businessPublicName: string;
+          businessSlug: string;
+          cancellationPolicyHours: number;
+          serviceNameAz: string;
+          serviceNameRu: string | null;
+          serviceNameEn: string | null;
+          staffName: string | null;
+        }>
+      ).find((b) => b.id === created.id);
+      expect(item).toBeDefined();
+      expect(item!.serviceId).toBe(serviceId);
+      expect(item!.businessPublicName).toBe(businessRow.publicName);
+      expect(item!.businessSlug).toBe(slug);
+      expect(item!.cancellationPolicyHours).toBe(5);
+      expect(item!.serviceNameAz).toBe(serviceRow.nameAz);
+      expect(item!.serviceNameRu).toBe(serviceRow.nameRu);
+      expect(item!.serviceNameEn).toBe(serviceRow.nameEn);
+      expect(item!.staffName).toBe('Vusal');
+      // No FIN or other sensitive user fields leak onto the item.
+      expect(item).not.toHaveProperty('fin');
+      expect(item).not.toHaveProperty('finEncrypted');
+    });
+
+    it('leaves the walk-in-less customer booking path unaffected (staffName null when no staff assigned)', async () => {
+      const { businessId, slug } = await ownerWithBusiness('mine-no-staff');
+      const serviceId = await defaultServiceId(businessId);
+      const { agent: customer } = await newAuthenticatedAgent(
+        'mine-no-staff-cust',
+      );
+
+      const created = (
+        await customer
+          .post('/api/v1/bookings')
+          .send({
+            businessSlug: slug,
+            serviceId,
+            startsAtIso: bakuTime(17, 0).toISOString(),
+          })
+          .expect(201)
+      ).body as BookingBody;
+
+      const res = await customer
+        .get('/api/v1/bookings/mine')
+        .query({ scope: 'upcoming' })
+        .expect(200);
+      const item = (
+        res.body as Array<{ id: string; staffName: string | null }>
+      ).find((b) => b.id === created.id);
+      expect(item).toBeDefined();
+      expect(item!.staffName).toBeNull();
+    });
   });
 
   // --- Owner calendar feed -------------------------------------------------------

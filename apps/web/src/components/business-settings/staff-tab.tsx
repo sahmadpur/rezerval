@@ -23,7 +23,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ApiError, apiFetch } from "@/lib/api";
-import { cn } from "@/lib/utils";
 
 import { StaffForm, type StaffFormValues } from "./staff-form";
 import type { BusinessOwnerServiceDto, BusinessOwnerStaffDto } from "./types";
@@ -44,6 +43,13 @@ export function StaffTab({ staff, services, onStaffChange }: StaffTabProps) {
   const [deleteTarget, setDeleteTarget] = useState<BusinessOwnerStaffDto | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  // The staff PATCH contract only accepts `{ name?, serviceIds? }` — there is
+  // no `isActive` field to reactivate a soft-deleted staff member (unlike
+  // services, which do support `PATCH { isActive: true }`). Since there's no
+  // reactivate path, showing inactive staff dimmed with live Edit/Delete
+  // buttons would be a dead end; hide them from this list entirely instead.
+  const visibleStaff = staff.filter((member) => member.isActive);
 
   function serviceNames(member: BusinessOwnerStaffDto): string {
     const names = services
@@ -110,20 +116,13 @@ export function StaffTab({ staff, services, onStaffChange }: StaffTabProps) {
         <Button onClick={() => setDialogState({ mode: "create" })}>{t("addStaff")}</Button>
       </div>
 
-      {staff.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
+      {visibleStaff.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {staff.map((member) => (
-          <Card key={member.id} className={cn(!member.isActive && "opacity-50")}>
+        {visibleStaff.map((member) => (
+          <Card key={member.id}>
             <CardHeader>
-              <CardTitle className="flex items-center justify-between gap-2">
-                <span>{member.name}</span>
-                {!member.isActive && (
-                  <span className="text-xs font-normal text-muted-foreground">
-                    {t("inactiveBadge")}
-                  </span>
-                )}
-              </CardTitle>
+              <CardTitle>{member.name}</CardTitle>
               <p className="text-sm text-muted-foreground">{serviceNames(member)}</p>
             </CardHeader>
             <CardContent className="flex gap-2">

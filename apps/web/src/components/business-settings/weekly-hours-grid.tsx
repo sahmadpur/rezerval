@@ -36,6 +36,26 @@ function buildInitialState(days: WorkingHoursDay[]): Record<number, DayState> {
   return state;
 }
 
+/**
+ * Keeps a day's break inside `[startMin, endMin]` after the start/end times
+ * change. Shrinking the working window can otherwise strand the break
+ * outside it (or invert it) since the break selects only validate against
+ * each other, not against a *new* start/end. If the break no longer fits at
+ * all, it's dropped rather than emitted as an invalid range.
+ */
+function clampBreak(day: DayState): DayState {
+  if (day.breakStartMin === undefined || day.breakEndMin === undefined) return day;
+
+  const breakStartMin = Math.max(day.breakStartMin, day.startMin);
+  const breakEndMin = Math.min(day.breakEndMin, day.endMin);
+
+  if (breakStartMin >= breakEndMin) {
+    return { startMin: day.startMin, endMin: day.endMin };
+  }
+
+  return { ...day, breakStartMin, breakEndMin };
+}
+
 /** Derives the `WorkingHoursDay[]` payload (open days only) from the internal state map. */
 function toDays(state: Record<number, DayState>): WorkingHoursDay[] {
   return WEEKDAY_DISPLAY_ORDER.filter((weekday) => state[weekday] !== undefined).map((weekday) => {
@@ -84,7 +104,7 @@ export function WeeklyHoursGrid({ defaultValue = [], onChange, idPrefix }: Weekl
   function updateDay(weekday: number, patch: Partial<DayState>) {
     const current = days[weekday];
     if (!current) return;
-    commit({ ...days, [weekday]: { ...current, ...patch } });
+    commit({ ...days, [weekday]: clampBreak({ ...current, ...patch }) });
   }
 
   function toggleBreak(weekday: number, hasBreak: boolean) {

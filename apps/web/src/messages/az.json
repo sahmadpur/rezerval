@@ -205,8 +205,6 @@
       "newStaff": "Yeni işçi",
       "servicesLabel": "Xidmətlər",
       "noServices": "Xidmət seçilməyib",
-      "inactiveBadge": "Deaktiv",
-      "reactivate": "Aktivləşdir",
       "delete": "Sil",
       "edit": "Redaktə et",
       "deleteConfirmTitle": "İşçini silmək istəyirsiniz?",
@@ -233,7 +231,6 @@
       "breakStartLabel": "Fasilənin başlanğıcı",
       "breakEndLabel": "Fasilənin sonu",
       "addBreak": "Fasilə əlavə et",
-      "removeBreak": "Fasiləni sil",
       "save": "İş saatlarını yadda saxla",
       "savedToast": "İş saatları yadda saxlanıldı.",
       "closed": "Bağlıdır",
@@ -257,10 +254,6 @@
       "requireFinDescription": "Rezervasiya zamanı müştərinin FİN kodunu tələb edir.",
       "save": "Yadda saxla",
       "savedToast": "Qaydalar yeniləndi."
-    },
-    "errors": {
-      "loadFailed": "Biznes məlumatları yüklənə bilmədi.",
-      "saveFailed": "Yadda saxlanıla bilmədi. Zəhmət olmasa yenidən cəhd edin."
     }
   }
 }

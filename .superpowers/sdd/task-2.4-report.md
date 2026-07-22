@@ -141,3 +141,65 @@ already used in `service-form.tsx`/`policies-form.tsx`).
   could be swapped for shared ones in a follow-up.
 - Task 2.3 (registration wizard components) is on a parallel branch and not
   present in this worktree; no code was shared with or assumed from it.
+
+## Fix round (reviewer follow-up)
+
+Two Important bugs + minors flagged by review, addressed in commit
+`fix(web): reconcile hours overrides with staff list, staff inactive
+handling`:
+
+1. **Stale staff-hours overrides survived staff deletion.**
+   `hours-tab.tsx`'s `overridesMap`/`selectedStaffId` were seeded once from
+   props and never reconciled against a later `staff` prop update, so
+   deleting a staff member with a custom schedule left their `staffId` in the
+   next full-replace `PUT /working-hours` payload. Fixed by reconciling
+   whenever the `staff` prop reference changes: stale ids are dropped from
+   `overridesMap`, and `selectedStaffId` resets to a valid id (or `""`) if it
+   pointed at the deleted member.
+   - Used React's documented "adjust state during render" pattern (compare
+     `staff` against a `prevStaff` state slice, call `setState` directly in
+     the render body when it differs) rather than `useEffect` — the repo's
+     `react-hooks/set-state-in-effect` ESLint rule rejects calling `setState`
+     synchronously inside an effect body, and the render-time pattern avoids
+     an extra committed frame with stale data anyway.
+   - New test `hours-tab.test.tsx`: (a) deleting a staff member with an
+     override drops it from the saved `staffOverrides` payload; (b) deleting
+     one member leaves an unrelated member's override intact. Verified RED
+     first by temporarily disabling the reconciliation logic and confirming
+     both assertions failed with the stale `staffId` present, then restored
+     the fix and confirmed GREEN.
+
+2. **Inactive-staff UI was a dead end.** `staff-tab.tsx` dimmed inactive staff
+   but still showed live Edit/Delete buttons with no way to reactivate.
+   Checked the API contract in the brief: `PATCH /staff/:id` only accepts
+   `{ name?, serviceIds? }` — no `isActive` field, unlike services (which do
+   support `PATCH { isActive: true }`). Since there is no reactivate
+   endpoint for staff, **chose to hide inactive staff from the list
+   entirely** (`staff.filter((m) => m.isActive)`) rather than show a
+   dead-end dimmed card — documented inline in `staff-tab.tsx`. Removed the
+   now-dead `businessSettings.staff.inactiveBadge`/`reactivate` message keys
+   (services keeps its own, still-used `inactiveBadge`/`reactivate` keys —
+   unaffected).
+
+Minors:
+- Removed dead translation keys `businessSettings.hours.removeBreak` (the
+  break is added/removed via the same "add break" checkbox, so a separate
+  "remove" label was never wired up) and the whole
+  `businessSettings.errors` namespace (`loadFailed`/`saveFailed` were never
+  referenced — error toasts everywhere use `ApiError.message` or
+  `common.genericError`). Re-verified az/ru/en key parity after removal:
+  98 keys, 0 missing/extra across all three locales (was 103 before this
+  round; net −5).
+- `weekly-hours-grid.tsx`: added a `clampBreak()` step run on every
+  `updateDay()` call so shrinking a day's start/end time clamps (or drops,
+  if it no longer fits) an existing break instead of silently leaving it
+  outside the new `[startMin, endMin]` window.
+
+## Fix-round verification
+
+`pnpm --filter @rezerval/web test`: **8 files / 20 tests, all passing**
+(was 7/18; +1 file / +2 tests from `hours-tab.test.tsx`).
+`pnpm --filter @rezerval/web lint`: clean (had to swap the first attempt's
+`useEffect` for the render-time adjustment pattern to satisfy
+`react-hooks/set-state-in-effect`).
+`pnpm --filter @rezerval/web build`: succeeds, typechecks clean.

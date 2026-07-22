@@ -205,8 +205,6 @@
       "newStaff": "New staff",
       "servicesLabel": "Services",
       "noServices": "No services selected",
-      "inactiveBadge": "Inactive",
-      "reactivate": "Reactivate",
       "delete": "Delete",
       "edit": "Edit",
       "deleteConfirmTitle": "Delete this staff member?",
@@ -233,7 +231,6 @@
       "breakStartLabel": "Break start",
       "breakEndLabel": "Break end",
       "addBreak": "Add break",
-      "removeBreak": "Remove break",
       "save": "Save working hours",
       "savedToast": "Working hours saved.",
       "closed": "Closed",
@@ -257,10 +254,6 @@
       "requireFinDescription": "Requires the customer's FIN code when booking.",
       "save": "Save",
       "savedToast": "Policies updated."
-    },
-    "errors": {
-      "loadFailed": "Could not load business data.",
-      "saveFailed": "Could not save. Please try again."
     }
   }
 }

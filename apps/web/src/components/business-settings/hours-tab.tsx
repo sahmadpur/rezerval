@@ -40,6 +40,28 @@ export function HoursTab({ workingHours, staff, onSaved }: HoursTabProps) {
   const [selectedStaffId, setSelectedStaffId] = useState<string>(staff[0]?.id ?? "");
   const [submitting, setSubmitting] = useState(false);
 
+  // Reconcile with the live staff list: a staff member deleted elsewhere
+  // (e.g. the Staff tab) must not leave a stale override behind, either in
+  // the save payload or as a dangling selection in the picker below. This
+  // follows React's documented "adjust state during render" pattern rather
+  // than a useEffect, so the stale state never actually commits/paints
+  // (see https://react.dev/reference/react/useState#storing-information-from-previous-renders).
+  const [prevStaff, setPrevStaff] = useState(staff);
+  if (staff !== prevStaff) {
+    setPrevStaff(staff);
+    const staffIds = new Set(staff.map((member) => member.id));
+
+    setOverridesMap((prev) => {
+      const staleIds = Object.keys(prev).filter((staffId) => !staffIds.has(staffId));
+      if (staleIds.length === 0) return prev;
+      const next = { ...prev };
+      for (const staffId of staleIds) delete next[staffId];
+      return next;
+    });
+
+    setSelectedStaffId((prev) => (prev && staffIds.has(prev) ? prev : (staff[0]?.id ?? "")));
+  }
+
   const customEnabled = Object.prototype.hasOwnProperty.call(overridesMap, selectedStaffId);
 
   function toggleCustom(enabled: boolean) {

@@ -1,0 +1,52 @@
+# Root .dockerignore -- applies to the build context sent to the Docker
+# daemon for any `docker build` run from the repo root (see docker-compose.yml,
+# which sets `context: .` for both the api and web images).
+#
+# Keeps the build context small and avoids leaking local/dev-only state into
+# the image build (multi-stage Dockerfiles COPY source in explicitly, then
+# `pnpm install` inside the image -- host node_modules/dist/.next are never
+# useful there and only slow down the context upload).
+
+.git
+.gitignore
+.github
+
+# dependencies (reinstalled inside the image)
+**/node_modules
+**/.pnpm-store
+
+# build outputs (rebuilt inside the image)
+**/dist
+**/.next
+**/.turbo
+**/build
+**/out
+**/*.tsbuildinfo
+
+# generated runtime data -- must never end up baked into an image
+**/storage
+**/coverage
+
+# env / secrets -- passed at runtime via `--env-file`/compose, never baked in
+.env
+.env.local
+.env.*.local
+**/.env
+**/.env.local
+**/.env.*.local
+
+# editors / OS cruft
+.vscode
+.idea
+**/.DS_Store
+*.log
+
+# docs and non-build-relevant project files (not needed inside the image)
+doc
+docs
+DEPLOYMENT.md
+README.md
+**/README.md
+
+# this agent's working files
+.superpowers

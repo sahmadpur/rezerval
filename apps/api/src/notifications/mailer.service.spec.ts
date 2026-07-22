@@ -22,6 +22,7 @@ const baseConfig: EnvConfig = {
   GOOGLE_CLIENT_SECRET: '',
   VAT_PERCENT: 0,
   STORAGE_DIR: './storage',
+  AZBANK_API_KEY: '',
 };
 
 describe('MailerService (log-only transport, SMTP_HOST empty)', () => {

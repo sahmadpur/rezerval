@@ -63,6 +63,13 @@ export const envSchema = z.object({
   // are written under. Defaults to `./storage` so a bare checkout works with
   // no configuration.
   STORAGE_DIR: z.string().optional().default('./storage'),
+  // AzBank payment gateway credential (Task 4.3). Empty/unset ->
+  // `PlaceholderAzBankProvider` throws `PaymentProviderNotConfiguredError`
+  // on every call, and `POST /billing/invoices/:id/pay` answers `503
+  // PAYMENT_NOT_AVAILABLE`. There is no real AzBank integration yet -- see
+  // the header comment on `placeholder-azbank.provider.ts` for what this
+  // key will need to become once one exists.
+  AZBANK_API_KEY: z.string().optional().default(''),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

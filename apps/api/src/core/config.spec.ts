@@ -103,4 +103,14 @@ describe('loadConfig', () => {
       /VAT_PERCENT/,
     );
   });
+
+  it('defaults AZBANK_API_KEY to empty when unset', () => {
+    const config = loadConfig(validEnv);
+    expect(config.AZBANK_API_KEY).toBe('');
+  });
+
+  it('reads a configured AZBANK_API_KEY', () => {
+    const config = loadConfig({ ...validEnv, AZBANK_API_KEY: 'secret-key' });
+    expect(config.AZBANK_API_KEY).toBe('secret-key');
+  });
 });

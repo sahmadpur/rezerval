@@ -98,13 +98,16 @@ export function DirectoryPage() {
   }, [category, city, query, page]);
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
+    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-10">
+      <div className="flex flex-col gap-2">
+        <h1 className="font-heading text-3xl font-medium tracking-tight sm:text-4xl">
+          {t("title")}
+        </h1>
+        <p className="text-sm text-muted-foreground sm:text-base">{t("subtitle")}</p>
+        <div className="mt-2 h-px w-12 bg-primary" aria-hidden />
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 ring-1 ring-foreground/5 sm:flex-row sm:items-end sm:gap-6 sm:p-5">
         <div className="flex flex-1 flex-col gap-1.5">
           <Label htmlFor="directory-search">{t("searchLabel")}</Label>
           <Input
@@ -114,6 +117,10 @@ export function DirectoryPage() {
             placeholder={t("searchPlaceholder")}
           />
         </div>
+        <div
+          className="hidden self-stretch border-l sm:block"
+          aria-hidden
+        />
         <div className="flex flex-1 flex-col gap-1.5">
           <Label htmlFor="directory-city">{t("cityLabel")}</Label>
           <Input
@@ -129,6 +136,7 @@ export function DirectoryPage() {
         <Button
           type="button"
           size="sm"
+          className="rounded-full"
           variant={category === "" ? "default" : "outline"}
           onClick={() => updateFilters({ category: "" })}
         >
@@ -139,6 +147,7 @@ export function DirectoryPage() {
             key={c}
             type="button"
             size="sm"
+            className="rounded-full"
             variant={category === c ? "default" : "outline"}
             onClick={() => updateFilters({ category: c })}
           >

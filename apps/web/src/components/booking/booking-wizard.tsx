@@ -191,7 +191,7 @@ export function BookingWizard({ slug, business, initialServiceId }: BookingWizar
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 px-4 py-10">
         <Card>
           <CardContent className="flex flex-col gap-3 py-6">
-            <h1 className="text-lg font-semibold">{t("successTitle")}</h1>
+            <h1 className="font-heading text-xl font-medium">{t("successTitle")}</h1>
             <p className="text-sm text-muted-foreground">{t("successDescription")}</p>
             <dl className="flex flex-col gap-1 text-sm">
               <div className="flex justify-between">
@@ -200,15 +200,15 @@ export function BookingWizard({ slug, business, initialServiceId }: BookingWizar
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">{t("summaryDate")}</dt>
-                <dd>{formatDdMmYyyy(bookingResult.startsAtIso)}</dd>
+                <dd className="font-ledger">{formatDdMmYyyy(bookingResult.startsAtIso)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">{t("summaryTime")}</dt>
-                <dd>{formatTimeHHmm(bookingResult.startsAtIso)}</dd>
+                <dd className="font-ledger">{formatTimeHHmm(bookingResult.startsAtIso)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">{t("summaryPrice")}</dt>
-                <dd>{formatAzn(bookingResult.priceAzn)}</dd>
+                <dd className="font-ledger">{formatAzn(bookingResult.priceAzn)}</dd>
               </div>
             </dl>
             <div className="mt-2 flex flex-col gap-2">
@@ -235,7 +235,7 @@ export function BookingWizard({ slug, business, initialServiceId }: BookingWizar
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-8">
-      <h1 className="text-xl font-semibold tracking-tight">{business.publicName}</h1>
+      <h1 className="font-heading text-2xl font-medium tracking-tight">{business.publicName}</h1>
 
       {step === "service" && (
         <div className="flex flex-col gap-3">
@@ -244,10 +244,10 @@ export function BookingWizard({ slug, business, initialServiceId }: BookingWizar
             <Card key={s.id}>
               <CardContent className="flex items-center justify-between gap-3 py-4">
                 <div>
-                  <p className="font-medium">{s.name}</p>
+                  <p className="font-heading font-medium">{s.name}</p>
                   <p className="text-sm text-muted-foreground">
                     {tBusinessPage("durationValue", { minutes: s.durationMin })} &middot;{" "}
-                    {formatAzn(s.priceAzn)}
+                    <span className="font-ledger">{formatAzn(s.priceAzn)}</span>
                   </p>
                 </div>
                 <Button type="button" size="sm" onClick={() => selectService(s.id)}>
@@ -316,15 +316,15 @@ export function BookingWizard({ slug, business, initialServiceId }: BookingWizar
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">{t("summaryDate")}</span>
-                  <span>{formatDdMmYyyy(selection.startsAtIso)}</span>
+                  <span className="font-ledger">{formatDdMmYyyy(selection.startsAtIso)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">{t("summaryTime")}</span>
-                  <span>{formatTimeHHmm(selection.startsAtIso)}</span>
+                  <span className="font-ledger">{formatTimeHHmm(selection.startsAtIso)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">{t("summaryPrice")}</span>
-                  <span>{formatAzn(service.priceAzn)}</span>
+                  <span className="font-ledger">{formatAzn(service.priceAzn)}</span>
                 </div>
               </CardContent>
             </Card>

@@ -46,9 +46,11 @@ export default async function BusinessPage({
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-8">
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="text-xl font-semibold tracking-tight">{business.publicName}</h1>
-          <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
+        <div className="flex items-baseline justify-between gap-2">
+          <h1 className="font-heading text-2xl font-medium tracking-tight sm:text-3xl">
+            {business.publicName}
+          </h1>
+          <span className="shrink-0 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
             {categoryLabel(tDirectory, business.category)}
           </span>
         </div>
@@ -56,6 +58,7 @@ export default async function BusinessPage({
           {business.city}, {business.street}
         </p>
         {business.description && <p className="text-sm">{business.description}</p>}
+        <div className="mt-2 h-px w-12 bg-primary" aria-hidden />
       </div>
 
       {!business.acceptingBookings && (
@@ -69,27 +72,34 @@ export default async function BusinessPage({
         {business.services.length === 0 && (
           <p className="text-sm text-muted-foreground">{t("noServices")}</p>
         )}
-        {business.services.map((service) => (
-          <Card key={service.id}>
-            <CardContent className="flex items-center justify-between gap-3 py-4">
-              <div>
-                <p className="font-medium">{service.name}</p>
-                <p className="text-sm text-muted-foreground">
-                  {t("durationValue", { minutes: service.durationMin })} &middot;{" "}
-                  {formatAzn(service.priceAzn)}
-                </p>
-              </div>
-              {business.acceptingBookings && (
-                <Link
-                  href={`/b/${slug}/book?serviceId=${service.id}`}
-                  className="text-sm font-medium text-foreground hover:underline"
+        {business.services.length > 0 && (
+          <Card className="py-0">
+            <CardContent className="divide-y px-0">
+              {business.services.map((service) => (
+                <div
+                  key={service.id}
+                  className="flex items-center justify-between gap-3 px-5 py-4"
                 >
-                  {t("bookCta")}
-                </Link>
-              )}
+                  <div>
+                    <p className="font-heading font-medium">{service.name}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {t("durationValue", { minutes: service.durationMin })} &middot;{" "}
+                      <span className="font-ledger">{formatAzn(service.priceAzn)}</span>
+                    </p>
+                  </div>
+                  {business.acceptingBookings && (
+                    <Link
+                      href={`/b/${slug}/book?serviceId=${service.id}`}
+                      className="text-sm font-medium text-primary hover:underline"
+                    >
+                      {t("bookCta")}
+                    </Link>
+                  )}
+                </div>
+              ))}
             </CardContent>
           </Card>
-        ))}
+        )}
       </div>
 
       {business.staff.length > 0 && (
@@ -111,7 +121,7 @@ export default async function BusinessPage({
       {business.acceptingBookings && business.services.length > 0 && (
         <Link
           href={`/b/${slug}/book`}
-          className="text-center text-sm font-medium text-foreground hover:underline"
+          className="text-center text-sm font-medium text-primary hover:underline"
         >
           {t("bookCta")}
         </Link>

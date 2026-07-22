@@ -26,7 +26,7 @@ export function SlotButton({ slot, selected = false, onSelect }: SlotButtonProps
       type="button"
       variant={selected ? "default" : "outline"}
       size="sm"
-      className="h-9 w-full"
+      className="font-ledger h-9 w-full text-sm"
       onClick={() => onSelect(slot)}
     >
       {formatTimeHHmm(slot.startsAtIso)}

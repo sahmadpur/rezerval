@@ -39,7 +39,7 @@ export function DateStrip({ selected, onSelect, className }: DateStripProps) {
             type="button"
             variant={date === selected ? "default" : "outline"}
             size="sm"
-            className="h-10 shrink-0 px-3"
+            className="font-ledger h-10 shrink-0 px-3 text-sm"
             onClick={() => onSelect(date)}
           >
             {label}

@@ -371,12 +371,18 @@ export class AdminBillingService {
           });
         }
 
-        // Explicit pre-check (rather than relying solely on a DB unique
-        // constraint, which doesn't exist on `Business.ownerId` in this
-        // branch -- Task 2.1's own fix for that is unmerged here): one
-        // business per owner. Without this, a double-submit or a
-        // deliberately-reused `ownerEmail` would silently create a second
-        // business for the same owner.
+        // Explicit pre-check for one-business-per-owner, not just reliance
+        // on the DB-level unique constraint on `Business.ownerId`: the
+        // shared dev DB already has it (applied by Task 2.1's fix, via the
+        // shared Postgres instance), but this worktree's own
+        // `schema.prisma`/Prisma Client (Task 2.1 is unmerged in source
+        // here) doesn't know about it -- so the P2002 catch below is real
+        // defense-in-depth, not merely theoretical, and this pre-check is
+        // what gives a clean intentional 409 either way. Without it, a
+        // double-submit or a deliberately-reused `ownerEmail` would either
+        // 500 (P2002 uncaught) or silently create a second business for the
+        // same owner, depending on whether the constraint happens to be
+        // present.
         const existingBusiness = await tx.business.findFirst({
           where: { ownerId: owner.id },
         });
@@ -428,9 +434,10 @@ export class AdminBillingService {
       if (error instanceof ConflictException) {
         throw error;
       }
-      // Defense-in-depth: a concurrent request racing the pre-check above,
-      // or a future DB-level unique constraint on `Business.ownerId`
-      // (Task 2.1), would surface here as P2002 rather than a 500.
+      // Defense-in-depth: a concurrent request racing the pre-check above
+      // would surface here as P2002 rather than a 500 -- the shared dev DB
+      // already enforces this at the DB level (Task 2.1's migration), even
+      // though this worktree's own `schema.prisma` doesn't declare it.
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'

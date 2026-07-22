@@ -196,34 +196,49 @@ export class PaymentsService {
       return { received: true };
     }
 
-    // SUCCEEDED: atomically claim the payment first (status-filtered --
-    // this is the only place a concurrent/duplicate delivery can be shut out).
-    const claimed = await this.prisma.payment.updateMany({
-      where: { id: payment.id, status: PaymentStatus.INITIATED },
-      data: { status: PaymentStatus.SUCCEEDED, rawPayload },
+    // SUCCEEDED: claim the payment and (if still payable) flip the invoice
+    // as one interactive transaction -- a crash/error between the two
+    // writes must never be observable as "Payment SUCCEEDED, invoice still
+    // UNPAID" with nothing to self-heal it on retry. Guard semantics and
+    // zero-count handling are unchanged from the non-transactional version;
+    // only the atomicity boundary moved.
+    const outcome = await this.prisma.$transaction(async (tx) => {
+      const claimed = await tx.payment.updateMany({
+        where: { id: payment.id, status: PaymentStatus.INITIATED },
+        data: { status: PaymentStatus.SUCCEEDED, rawPayload },
+      });
+      if (claimed.count === 0) {
+        return 'duplicate' as const;
+      }
+
+      // Only flip the invoice if it's still payable -- an admin void (or a
+      // prior callback, impossible here since we just won the claim above)
+      // may have moved it on already.
+      const invoiceUpdate = await tx.invoice.updateMany({
+        where: { id: payment.invoiceId, status: { in: PAYABLE_STATUSES } },
+        data: { status: InvoiceStatus.PAID, paidAt: new Date() },
+      });
+      if (invoiceUpdate.count === 0) {
+        // The payment "succeeded" at the provider, but the invoice it was
+        // for is no longer payable (voided, or already paid another way) --
+        // correct the tentative SUCCEEDED back to FAILED, atomically with
+        // the check above, so this Payment row never misrepresents "this
+        // invoice is paid", and skip reactivation.
+        await tx.payment.update({
+          where: { id: payment.id },
+          data: { status: PaymentStatus.FAILED },
+        });
+        return 'not_payable' as const;
+      }
+
+      return 'applied' as const;
     });
-    if (claimed.count === 0) {
+
+    if (outcome === 'duplicate') {
       return { received: true }; // Already resolved -- idempotent no-op.
     }
 
-    // Only flip the invoice if it's still payable -- an admin void (or a
-    // prior callback, impossible here since we just won the claim above)
-    // may have moved it on already.
-    const invoiceUpdate = await this.prisma.invoice.updateMany({
-      where: { id: payment.invoiceId, status: { in: PAYABLE_STATUSES } },
-      data: { status: InvoiceStatus.PAID, paidAt: new Date() },
-    });
-
-    if (invoiceUpdate.count === 0) {
-      // The payment "succeeded" at the provider, but the invoice it was for
-      // is no longer payable (voided, or already paid another way) --
-      // correct the tentative SUCCEEDED back to FAILED so this Payment row
-      // never misrepresents "this invoice is paid", and skip reactivation.
-      await this.prisma.payment.update({
-        where: { id: payment.id },
-        data: { status: PaymentStatus.FAILED },
-      });
-
+    if (outcome === 'not_payable') {
       await this.audit.log({
         action: 'payment.callback',
         targetType: 'Payment',

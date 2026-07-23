@@ -79,16 +79,27 @@ WORKDIR /app
 COPY --from=builder /repo/package.json /repo/pnpm-lock.yaml /repo/pnpm-workspace.yaml /repo/tsconfig.base.json ./
 COPY --from=builder /repo/node_modules ./node_modules
 COPY --from=builder /repo/packages/shared ./packages/shared
+
+# pnpm keeps the `playwright` CLI bin inside apps/api's OWN node_modules
+# (not hoisted to the repo-root one above), so that's the one dependency
+# from `apps/api` this needs -- copied on its own, deliberately BEFORE the
+# full `apps/api` source copy below. That keeps this layer's cache key tied
+# to `apps/api/node_modules` (i.e. the Playwright version pinned in
+# apps/api/package.json), not application source, so ordinary code-only
+# rebuilds reuse the cached Chromium download instead of re-fetching
+# ~100+MB every deploy; only an actual dependency bump invalidates it.
+#
+# Fixed, known path so it survives independently of any future node_modules
+# changes; matches whatever Chromium build `playwright-core@1.61.1` (pinned
+# via apps/api/package.json's `playwright` dependency) expects.
+COPY --from=builder /repo/apps/api/node_modules ./apps/api/node_modules
+ENV PLAYWRIGHT_BROWSERS_PATH=/app/.ms-playwright
+RUN cd apps/api && npx playwright install chromium
+
 COPY --from=builder /repo/apps/api ./apps/api
 
 WORKDIR /app/apps/api
 RUN chmod +x ./docker-entrypoint.sh
-
-# Fixed, known path so it survives independently of any future node_modules
-# changes; matches whatever Chromium build `playwright-core@1.61.1` (pinned
-# via apps/api/package.json's `playwright` dependency) expects.
-ENV PLAYWRIGHT_BROWSERS_PATH=/app/.ms-playwright
-RUN npx playwright install chromium
 
 ENV STORAGE_DIR=/app/storage
 RUN mkdir -p /app/storage

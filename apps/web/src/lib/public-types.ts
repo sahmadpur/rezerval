@@ -83,6 +83,24 @@ export function isNotAcceptingSlotsResponse(
   return !Array.isArray(res);
 }
 
+/** `GET /public/businesses/:slug/slots/availability-summary` -- one date's
+ * has-any-open-slot flag (the booking wizard date-strip's availability dots). */
+export interface AvailabilityDaySummary {
+  date: string;
+  hasSlots: boolean;
+}
+
+/** Same `{ acceptingBookings: false }` marker convention as `SlotsResponse`. */
+export type AvailabilitySummaryResponse =
+  | AvailabilityDaySummary[]
+  | { acceptingBookings: false; days: [] };
+
+export function isNotAcceptingSummaryResponse(
+  res: AvailabilitySummaryResponse,
+): res is { acceptingBookings: false; days: [] } {
+  return !Array.isArray(res);
+}
+
 /** `POST /bookings` request body. */
 export interface BookingCreatePayload {
   businessSlug: string;
@@ -111,4 +129,11 @@ export interface BookingResponse {
 /** `details` payload of a 409 `SLOT_TAKEN` `ApiError`. */
 export interface SlotTakenDetails {
   alternatives: AvailabilitySlot[];
+}
+
+/** `GET /public/stats/today-availability` -- real, platform-wide open-slot
+ * count (the landing hero + auth panel's non-business-specific stand-in for
+ * the per-business "next available" line). */
+export interface OpenSlotsTodayResponse {
+  openSlots: number;
 }

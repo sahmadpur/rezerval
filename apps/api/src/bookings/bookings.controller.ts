@@ -18,6 +18,7 @@ import { clientIp } from '../auth/util/client-ip';
 import { OwnerGuard } from '../businesses/guards/owner.guard';
 import { ZodValidationPipe } from '../core/zod-validation.pipe';
 import type {
+  AvailabilitySummaryResponse,
   BookingResponseDto,
   CustomerBookingDto,
   OwnerBookingDto,
@@ -25,6 +26,11 @@ import type {
 } from './bookings.service';
 import { BookingsService } from './bookings.service';
 import {
+  PublicStatsService,
+  type OpenSlotsTodayDto,
+} from './public-stats.service';
+import {
+  availabilitySummaryQuerySchema,
   bookingRescheduleSchema,
   bookingsMineQuerySchema,
   ownerCalendarQuerySchema,
@@ -32,6 +38,7 @@ import {
   walkInCreateSchema,
 } from './bookings.schemas';
 import type {
+  AvailabilitySummaryQuery,
   BookingRescheduleRequest,
   BookingsMineQuery,
   OwnerCalendarQuery,
@@ -50,6 +57,30 @@ export class PublicSlotsController {
     @Query(new ZodValidationPipe(slotsQuerySchema)) query: SlotsQuery,
   ): Promise<SlotsResponse> {
     return this.bookings.getSlots(slug, query);
+  }
+
+  /** Per-day availability dots for the booking wizard's date strip. */
+  @Get(':slug/slots/availability-summary')
+  async availabilitySummary(
+    @Param('slug') slug: string,
+    @Query(new ZodValidationPipe(availabilitySummaryQuerySchema))
+    query: AvailabilitySummaryQuery,
+  ): Promise<AvailabilitySummaryResponse> {
+    return this.bookings.getAvailabilitySummary(slug, query);
+  }
+}
+
+/** `GET /public/stats/today-availability` -- unauthenticated. Powers the
+ * landing hero + auth panel's real "open slots today" line (see
+ * `PublicStatsService`'s doc comment for why this exists instead of a
+ * per-business "next available" line on those two surfaces). */
+@Controller('public/stats')
+export class PublicStatsController {
+  constructor(private readonly stats: PublicStatsService) {}
+
+  @Get('today-availability')
+  async todayAvailability(): Promise<OpenSlotsTodayDto> {
+    return { openSlots: await this.stats.getOpenSlotsToday() };
   }
 }
 

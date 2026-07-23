@@ -151,6 +151,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Native swipe/scroll strips (booking wizard date strip): hide the
+ * scrollbar so the edge-fade + chevron affordances read cleanly, without
+ * hiding the strip from assistive tech or breaking keyboard scroll. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /*
  * Legacy alias from the Nar & Ink pass (serif oldstyle ledger figures).
  * Now resolves to the display face with tabular figures; pages still using

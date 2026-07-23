@@ -6,7 +6,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { BusinessCard } from "@/components/directory/business-card";
-import { DayRail } from "@/components/layout/day-rail";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,7 +43,13 @@ function categoryLabel(
   return t(`category${category.charAt(0)}${category.slice(1).toLowerCase()}`);
 }
 
-export function DirectoryPage() {
+export interface DirectoryPageProps {
+  /** Real, platform-wide open-slot count for today (§3 signature, hero
+   * variant) -- `null` when unavailable; never faked with a placeholder. */
+  openSlotsToday: number | null;
+}
+
+export function DirectoryPage({ openSlotsToday }: DirectoryPageProps) {
   const t = useTranslations("public.directory");
   const tCommon = useTranslations("common");
   const locale = useLocale() as AppLocale;
@@ -109,9 +114,11 @@ export function DirectoryPage() {
       {/*
        * Hero: a full-bleed Caspian-night panel (`.dark` scope so tokens flip
        * regardless of the site theme), pulled up under the transparent
-       * overlay header (h-14) with the search control as the single object
-       * and the day rail as the signature visual beneath it. No gradients,
-       * no marketing sections -- the directory IS the product.
+       * overlay header (h-14) with the search control as the single object.
+       * The real "open slots today" line beneath it is the signature (§3) --
+       * a platform-wide truth, not a per-business claim, since the directory
+       * has no single business in context. No gradients, no invented
+       * marketing sections -- the directory IS the product.
        */}
       <section className="dark -mt-14 bg-background pt-14 text-foreground">
         <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-8 px-4 pt-14 pb-16 text-center sm:pt-20 sm:pb-20">
@@ -167,7 +174,17 @@ export function DirectoryPage() {
             </div>
           </form>
 
-          <DayRail ticks={16} activeIndex={5} className={`${REVEAL} delay-600`} />
+          {openSlotsToday !== null && (
+            <p className={`flex items-center gap-2 text-sm ${REVEAL} delay-600`}>
+              <span
+                className="size-1.5 shrink-0 animate-saffron-pulse rounded-full bg-saffron"
+                aria-hidden
+              />
+              <span className="text-muted-foreground">{t("openSlotsTodayLabel")}</span>
+              <span className="font-heading tnum font-medium">{openSlotsToday}</span>
+              <span className="text-muted-foreground">{t("openSlotsSuffix")}</span>
+            </p>
+          )}
         </div>
       </section>
 

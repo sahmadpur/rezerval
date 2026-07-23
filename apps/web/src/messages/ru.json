@@ -59,7 +59,9 @@
       "loadMore": "Показать ещё",
       "viewCta": "Открыть",
       "searchCta": "Найти",
-      "clearFilters": "Сбросить фильтры"
+      "clearFilters": "Сбросить фильтры",
+      "openSlotsTodayLabel": "Сегодня",
+      "openSlotsSuffix": "свободных мест"
     },
     "businessPage": {
       "servicesTitle": "Услуги",
@@ -83,6 +85,9 @@
       "anyStaff": "Любой специалист",
       "dateLabel": "Дата",
       "noSlots": "На эту дату нет свободного времени. Выберите другую дату.",
+  "goToNextAvailableCta": "Ближайшая свободная дата: {date}",
+  "dateScrollPrevLabel": "Предыдущие дни",
+  "dateScrollNextLabel": "Следующие дни",
       "loadingSlots": "Загрузка свободного времени…",
       "slotsLoadError": "Ошибка при загрузке свободного времени.",
       "summaryTitle": "Детали записи",
@@ -208,7 +213,9 @@
       "tooManyRequests": "Слишком много попыток. Повторите попытку позже."
     },
     "shell": {
-      "tagline": "Следующее свободное окно — в одном клике."
+      "tagline": "Следующее свободное окно — в одном клике.",
+      "openSlotsTodayLabel": "Сегодня",
+      "openSlotsSuffix": "свободных мест"
     }
   },
   "dashboard": {

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
-import { formatTimeHHmm } from "@/lib/format";
+import { formatDdMmFromDateString, formatTimeHHmm } from "@/lib/format";
 import {
   isNotAcceptingSlotsResponse,
   type AvailabilitySlot,
@@ -33,7 +33,7 @@ export function SlotButton({ slot, selected = false, nextAvailable = false, onSe
       variant={selected ? "default" : "outline"}
       size="sm"
       className={cn(
-        "font-heading tnum h-9 w-full text-sm font-medium",
+        "font-heading tnum h-11 w-full text-sm font-medium",
         marked && "border-saffron ring-1 ring-saffron/60 hover:border-saffron",
       )}
       onClick={() => onSelect(slot)}
@@ -55,6 +55,11 @@ export interface SlotGridProps {
   /** The currently-selected slot's `startsAtIso`, if any -- highlights the matching button. */
   selectedStartsAtIso?: string;
   onSelect: (slot: AvailabilitySlot) => void;
+  /** Earliest date (within the wizard's date-strip range) with at least one
+   * open slot -- powers the "jump to next available date" empty-state CTA
+   * below, so picking an empty date isn't a dead end. */
+  nextAvailableDate?: string;
+  onJumpToDate?: (date: string) => void;
   className?: string;
 }
 
@@ -94,6 +99,8 @@ export function SlotGrid({
   staffId,
   selectedStartsAtIso,
   onSelect,
+  nextAvailableDate,
+  onJumpToDate,
   className,
 }: SlotGridProps) {
   const t = useTranslations("public.booking");
@@ -138,7 +145,21 @@ export function SlotGrid({
     result?.key === requestKey ? result.state : { status: "loading" };
 
   if (state.status === "loading") {
-    return <p className="text-sm text-muted-foreground">{t("loadingSlots")}</p>;
+    return (
+      <div className={cn("flex flex-col gap-4", className)} role="status" aria-live="polite">
+        <span className="sr-only">{t("loadingSlots")}</span>
+        {[0, 1].map((group) => (
+          <div key={group} className="flex flex-col gap-2" aria-hidden>
+            <div className="h-3 w-16 animate-pulse rounded bg-muted" />
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="h-11 animate-pulse rounded-md bg-muted" />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
   }
 
   if (state.status === "error") {
@@ -150,7 +171,24 @@ export function SlotGrid({
   }
 
   if (state.slots.length === 0) {
-    return <p className="text-sm text-muted-foreground">{t("noSlots")}</p>;
+    const canJump = !!nextAvailableDate && nextAvailableDate !== date && !!onJumpToDate;
+    return (
+      <div className="flex flex-col gap-3">
+        <p className="text-sm text-muted-foreground">{t("noSlots")}</p>
+        {canJump && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="self-start border-saffron/60 hover:border-saffron"
+            onClick={() => onJumpToDate!(nextAvailableDate!)}
+          >
+            <span className="size-1.5 shrink-0 rounded-full bg-saffron" aria-hidden />
+            {t("goToNextAvailableCta", { date: formatDdMmFromDateString(nextAvailableDate!) })}
+          </Button>
+        )}
+      </div>
+    );
   }
 
   // Earliest open slot = the day's "next available" moment (§3). ISO

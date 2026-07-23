@@ -9,6 +9,29 @@ export const slotsQuerySchema = z.object({
 });
 export type SlotsQuery = z.infer<typeof slotsQuerySchema>;
 
+/** `GET /public/businesses/:slug/slots/availability-summary` query params
+ * -- range capped at 60 days so an unauthenticated caller can't force an
+ * unbounded in-memory slot-computation loop. */
+export const availabilitySummaryQuerySchema = z
+  .object({
+    serviceId: z.string().min(1),
+    from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'from must be YYYY-MM-DD'),
+    to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'to must be YYYY-MM-DD'),
+    staffId: z.string().min(1).optional(),
+  })
+  .refine(
+    (q) => {
+      const days =
+        (Date.parse(`${q.to}T00:00:00Z`) - Date.parse(`${q.from}T00:00:00Z`)) /
+        86_400_000;
+      return days >= 0 && days <= 59;
+    },
+    { message: 'to must be on or after from, within a 60-day range' },
+  );
+export type AvailabilitySummaryQuery = z.infer<
+  typeof availabilitySummaryQuerySchema
+>;
+
 /** `POST /bookings/:id/reschedule` body. */
 export const bookingRescheduleSchema = z.object({
   startsAtIso: z.string().datetime(),

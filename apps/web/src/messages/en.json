@@ -59,7 +59,9 @@
       "loadMore": "Load more",
       "viewCta": "View",
       "searchCta": "Search",
-      "clearFilters": "Clear filters"
+      "clearFilters": "Clear filters",
+      "openSlotsTodayLabel": "Today",
+      "openSlotsSuffix": "open slots"
     },
     "businessPage": {
       "servicesTitle": "Services",
@@ -83,6 +85,9 @@
       "anyStaff": "Any staff member",
       "dateLabel": "Date",
       "noSlots": "No availability on this date. Try another date.",
+  "goToNextAvailableCta": "Next available: {date}",
+  "dateScrollPrevLabel": "Previous days",
+  "dateScrollNextLabel": "Next days",
       "loadingSlots": "Loading available times…",
       "slotsLoadError": "Something went wrong loading available times.",
       "summaryTitle": "Booking details",
@@ -208,7 +213,9 @@
       "tooManyRequests": "Too many attempts. Please try again later."
     },
     "shell": {
-      "tagline": "The next open slot is one click away."
+      "tagline": "The next open slot is one click away.",
+      "openSlotsTodayLabel": "Today",
+      "openSlotsSuffix": "open slots"
     }
   },
   "dashboard": {

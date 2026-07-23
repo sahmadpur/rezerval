@@ -4,9 +4,11 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import messages from "@/messages/az.json";
+import { formatDdMmFromDateString } from "@/lib/format";
 import type { BusinessProfile } from "@/lib/public-types";
 
 import { BookingWizard } from "./booking-wizard";
+import { nextBakuDates } from "./date-strip";
 
 // next-intl's client-side `useRouter`/`Link` delegate to next/navigation,
 // which requires an app-router context that plain RTL rendering doesn't
@@ -109,6 +111,9 @@ describe("BookingWizard", () => {
     let bookingCalls = 0;
 
     mockApiFetch.mockImplementation(async (path: string, init?: RequestInit) => {
+      if (path.includes("/availability-summary")) {
+        return [];
+      }
       if (path.includes("/slots")) {
         return [{ startsAtIso: SLOT_STARTS_AT, endsAtIso: SLOT_ENDS_AT }];
       }
@@ -167,6 +172,9 @@ describe("BookingWizard", () => {
     const alternativeStartsAt = "2026-07-25T07:00:00.000Z"; // 11:00 Asia/Baku
 
     mockApiFetch.mockImplementation(async (path: string, init?: RequestInit) => {
+      if (path.includes("/availability-summary")) {
+        return [];
+      }
       if (path.includes("/slots")) {
         return [{ startsAtIso: SLOT_STARTS_AT, endsAtIso: SLOT_ENDS_AT }];
       }
@@ -201,5 +209,44 @@ describe("BookingWizard", () => {
     // selection (shown in both the summary rail and the confirm card).
     expect(screen.queryByText(messages.public.booking.alternativesTitle)).not.toBeInTheDocument();
     expect(screen.getAllByText("11:00").length).toBeGreaterThan(0);
+  });
+
+  it("offers a 'jump to next available date' CTA when the pre-selected date has no slots, and jumping loads that date's slots", async () => {
+    const { apiFetch } = await import("@/lib/api");
+    const mockApiFetch = vi.mocked(apiFetch);
+    const dates = nextBakuDates();
+    const nextAvailable = dates[2];
+
+    mockApiFetch.mockImplementation(async (path: string) => {
+      if (path.includes("/availability-summary")) {
+        return dates.map((date) => ({ date, hasSlots: date === nextAvailable }));
+      }
+      if (path.includes("/slots")) {
+        const requestedDate = new URL(path, "http://test.local").searchParams.get("date");
+        return requestedDate === nextAvailable
+          ? [{ startsAtIso: SLOT_STARTS_AT, endsAtIso: SLOT_ENDS_AT }]
+          : [];
+      }
+      throw new Error(`unexpected apiFetch call: ${path}`);
+    });
+
+    const user = userEvent.setup();
+    renderWizard();
+    await user.click(screen.getByRole("button", { name: messages.common.continue }));
+    await user.click(screen.getByRole("button", { name: messages.public.booking.anyStaff }));
+
+    // Lands on `today` (no slots, per the mock above) -- the empty state
+    // offers a saffron-marked jump straight to the next available date
+    // instead of leaving the customer to probe blindly.
+    await screen.findByText(messages.public.booking.noSlots);
+    const ctaName = messages.public.booking.goToNextAvailableCta.replace(
+      "{date}",
+      formatDdMmFromDateString(nextAvailable),
+    );
+    const cta = screen.getByRole("button", { name: ctaName });
+
+    await user.click(cta);
+
+    expect(await screen.findByRole("button", { name: "10:00" })).toBeInTheDocument();
   });
 });

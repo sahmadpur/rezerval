@@ -20,6 +20,7 @@ import {
   saveBookingSelection,
   type BookingSelection,
 } from "@/lib/booking-selection-storage";
+import { useAvailabilitySummary } from "@/lib/use-availability-summary";
 import { formatAzn, formatDdMmYyyy, formatTimeHHmm } from "@/lib/format";
 import type {
   AvailabilitySlot,
@@ -156,6 +157,18 @@ export function BookingWizard({ slug, business, initialServiceId }: BookingWizar
   const staff = selection.staffId ? business.staff.find((m) => m.id === selection.staffId) ?? null : null;
   const staffChosen = selection.anyStaff || !!selection.staffId;
   const date = selection.date ?? nextBakuDates(1)[0];
+
+  // Availability dots for the date strip + the slot grid's "jump to next
+  // available date" CTA (§ redesign) -- one fetch covering the whole
+  // 14-day range, shared by both siblings rather than each fetching its
+  // own copy. Only relevant on the "date" step itself (the hook no-ops
+  // without a `serviceId`), so other steps don't fire it needlessly.
+  const availability = useAvailabilitySummary(
+    slug,
+    step === "date" ? service?.id ?? "" : "",
+    nextBakuDates(),
+    selection.staffId,
+  );
 
   function selectService(serviceId: string) {
     setSelection({ serviceId });
@@ -313,13 +326,13 @@ export function BookingWizard({ slug, business, initialServiceId }: BookingWizar
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8">
       <StepProgress current={currentStepIndex} />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10">
+      <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10">
         {/*
          * Summary rail (§4.5): business name + selections accumulating as
          * chosen, running price in tabular figures. One DOM node -- a
          * compact top strip on mobile, a sticky left rail on desktop.
          */}
-        <aside className="flex flex-col gap-1.5 rounded-xl bg-card p-4 text-sm ring-1 ring-foreground/10 lg:sticky lg:top-20 lg:p-5">
+        <aside className="flex min-w-0 flex-col gap-1.5 rounded-xl bg-card p-4 text-sm ring-1 ring-foreground/10 lg:sticky lg:top-20 lg:p-5">
           <h1 className="font-heading text-base font-semibold tracking-tight lg:text-lg">
             {business.publicName}
           </h1>
@@ -363,7 +376,7 @@ export function BookingWizard({ slug, business, initialServiceId }: BookingWizar
           )}
         </aside>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           {step === "service" && (
             <div className="flex flex-col gap-3">
               <h2 className="font-heading text-lg font-semibold tracking-tight">
@@ -428,7 +441,12 @@ export function BookingWizard({ slug, business, initialServiceId }: BookingWizar
               <h2 className="font-heading text-lg font-semibold tracking-tight">
                 {t("stepDateTitle")}
               </h2>
-              <DateStrip selected={date} onSelect={selectDate} />
+              <DateStrip
+                selected={date}
+                onSelect={selectDate}
+                unavailableDates={availability.unavailableDates}
+                nextAvailableDate={availability.nextAvailableDate}
+              />
               <SlotGrid
                 slug={slug}
                 serviceId={service.id}
@@ -436,6 +454,8 @@ export function BookingWizard({ slug, business, initialServiceId }: BookingWizar
                 staffId={selection.staffId}
                 selectedStartsAtIso={selection.startsAtIso}
                 onSelect={selectSlot}
+                nextAvailableDate={availability.nextAvailableDate}
+                onJumpToDate={selectDate}
               />
               <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => setStep("staff")}>
                 {tCommon("back")}

@@ -25,6 +25,21 @@ export interface ComputeSlotsParams {
   now: Date;
 }
 
+export interface ComputeAvailabilitySummaryParams {
+  businessId: string;
+  serviceId: string;
+  service: { durationMin: number; bufferMin: number };
+  from: string; // "yyyy-MM-dd", inclusive
+  to: string; // "yyyy-MM-dd", inclusive
+  staffId?: string;
+  now: Date;
+}
+
+export interface AvailabilityDaySummary {
+  date: string; // "yyyy-MM-dd"
+  hasSlots: boolean;
+}
+
 /**
  * Loads the data `scheduling/slot-engine.ts`'s pure `computeSlots` needs
  * (working hours, incl. per-staff overrides, and same-day PENDING/CONFIRMED
@@ -157,6 +172,55 @@ export class AvailabilityService {
       now: params.now ?? this.clock.now(),
     });
   }
+
+  /**
+   * Per-day "is this date worth looking at" summary for a date range --
+   * powers the booking wizard's date-strip availability dots. Deliberately
+   * cheaper than calling `computeSlotsFor` once per date: `buildCandidates`
+   * (staff/working-hours) is date-independent so it runs once, and the
+   * existing-bookings lookup is a single range query sliced in memory per
+   * day, instead of one DB round trip per date. `computeSlots` itself is
+   * pure/I/O-free, so looping it locally over every date in range is cheap.
+   */
+  async computeAvailabilitySummary(
+    params: ComputeAvailabilitySummaryParams,
+    db: Db = this.prisma,
+  ): Promise<AvailabilityDaySummary[]> {
+    const staffCandidates = await this.buildCandidates(
+      db,
+      params.businessId,
+      params.serviceId,
+      params.staffId,
+    );
+    const dates = dateRange(params.from, params.to);
+
+    const rangeStart = bakuMidnightUtc(params.from);
+    const rangeEnd = bakuMidnightUtc(nextDateString(params.to));
+    const bookingsInRange = await db.booking.findMany({
+      where: {
+        businessId: params.businessId,
+        status: { in: ['PENDING', 'CONFIRMED'] },
+        startsAt: { gte: rangeStart, lt: rangeEnd },
+      },
+      select: { staffId: true, startsAt: true, endsAt: true },
+    });
+
+    return dates.map((date) => {
+      const dayStart = bakuMidnightUtc(date);
+      const dayEnd = bakuMidnightUtc(nextDateString(date));
+      const existingBookings = bookingsInRange.filter(
+        (booking) => booking.startsAt >= dayStart && booking.startsAt < dayEnd,
+      );
+      const slots = computeSlots({
+        date,
+        service: params.service,
+        staffCandidates,
+        existingBookings,
+        now: params.now,
+      });
+      return { date, hasSlots: slots.length > 0 };
+    });
+  }
 }
 
 function toRow(row: {
@@ -187,4 +251,13 @@ export function nextDateString(dateStr: string): string {
   const d = new Date(`${dateStr}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
+}
+
+/** Every calendar date string ("yyyy-MM-dd") from `from` to `to`, inclusive. */
+export function dateRange(from: string, to: string): string[] {
+  const dates: string[] = [];
+  for (let date = from; date <= to; date = nextDateString(date)) {
+    dates.push(date);
+  }
+  return dates;
 }

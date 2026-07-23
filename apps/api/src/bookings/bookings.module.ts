@@ -11,8 +11,10 @@ import {
   BusinessBookingsController,
   OwnerBookingStatusController,
   PublicSlotsController,
+  PublicStatsController,
 } from './bookings.controller';
 import { BookingsService } from './bookings.service';
+import { PublicStatsService } from './public-stats.service';
 
 /**
  * Owns `/bookings`, `/business/bookings`, and the public slots endpoint
@@ -25,12 +27,14 @@ import { BookingsService } from './bookings.service';
   imports: [PrismaModule, AuthModule, AuditModule, NotificationsModule],
   controllers: [
     PublicSlotsController,
+    PublicStatsController,
     BookingsController,
     OwnerBookingStatusController,
     BusinessBookingsController,
   ],
   providers: [
     BookingsService,
+    PublicStatsService,
     AvailabilityService,
     OwnerGuard,
     { provide: CLOCK, useClass: SystemClock },

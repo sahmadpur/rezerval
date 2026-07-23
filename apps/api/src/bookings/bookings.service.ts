@@ -26,6 +26,7 @@ import {
 } from '../scheduling/availability.service';
 import type { Slot } from '../scheduling/slot-engine';
 import type {
+  AvailabilitySummaryQuery,
   BookingRescheduleRequest,
   BookingsMineQuery,
   OwnerCalendarQuery,
@@ -52,6 +53,14 @@ export interface AvailabilitySlotDto {
 
 export type SlotsResponse =
   AvailabilitySlotDto[] | { acceptingBookings: false; slots: [] };
+
+export interface AvailabilityDaySummaryDto {
+  date: string; // "yyyy-MM-dd"
+  hasSlots: boolean;
+}
+
+export type AvailabilitySummaryResponse =
+  AvailabilityDaySummaryDto[] | { acceptingBookings: false; days: [] };
 
 export interface BookingResponseDto {
   id: string;
@@ -276,6 +285,49 @@ export class BookingsService {
       now: this.clock.now(),
     });
     return slots.map(toAvailabilitySlotDto);
+  }
+
+  /** Per-day availability dots for the booking wizard's date strip (§ getSlots
+   * above, but for a `from`/`to` range instead of one date). */
+  async getAvailabilitySummary(
+    slug: string,
+    query: AvailabilitySummaryQuery,
+  ): Promise<AvailabilitySummaryResponse> {
+    const business = await this.prisma.business.findUnique({ where: { slug } });
+    if (!business || business.status === 'DISABLED') {
+      throw notFound('Business not found');
+    }
+    if (business.status !== 'ACTIVE') {
+      return { acceptingBookings: false, days: [] };
+    }
+
+    const service = await this.prisma.service.findUnique({
+      where: { id: query.serviceId },
+    });
+    if (!service || service.businessId !== business.id || !service.isActive) {
+      throw notFound('Service not found');
+    }
+    if (query.staffId) {
+      await this.assertStaffPerformsService(
+        this.prisma,
+        business.id,
+        query.staffId,
+        service.id,
+      );
+    }
+
+    return this.availability.computeAvailabilitySummary({
+      businessId: business.id,
+      serviceId: service.id,
+      service: {
+        durationMin: service.durationMin,
+        bufferMin: service.bufferMin,
+      },
+      from: query.from,
+      to: query.to,
+      staffId: query.staffId,
+      now: this.clock.now(),
+    });
   }
 
   // --- Shared helpers -------------------------------------------------------

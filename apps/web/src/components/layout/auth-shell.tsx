@@ -1,20 +1,24 @@
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 
-import { DayRail } from "@/components/layout/day-rail";
 import { Wordmark } from "@/components/wordmark";
 import { Link } from "@/i18n/navigation";
+import { getOpenSlotsToday } from "@/lib/open-slots";
 
 /*
  * Caspian auth shell (§4.6): split layout for the (auth) pages.
  * Left (hidden < 1024px): flat deep "Caspian night" brand panel — scoped via
  * the `.dark` class so tokens resolve to the dark palette regardless of the
- * visitor's theme — with wordmark, localized tagline, and the day-rail motif
- * (subtle radial vignette only; no gradients elsewhere per §1).
- * Right: centered form area, max-w-sm. Pages render their existing forms as
- * children — behaviors, tabs, roles, and testids untouched.
+ * visitor's theme — with wordmark, localized tagline, and the real
+ * "open slots today" line (§3 signature, hero variant -- no single business
+ * in context here either, subtle radial vignette only; no gradients
+ * elsewhere per §1). Right: centered form area, max-w-sm. Pages render their
+ * existing forms as children — behaviors, tabs, roles, and testids untouched.
  */
-export function AuthShell({ children }: { children: React.ReactNode }) {
-  const t = useTranslations("auth.shell");
+export async function AuthShell({ children }: { children: React.ReactNode }) {
+  const [t, openSlotsToday] = await Promise.all([
+    getTranslations("auth.shell"),
+    getOpenSlotsToday(),
+  ]);
 
   return (
     <div className="flex flex-1">
@@ -30,7 +34,17 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
           <p className="max-w-sm font-heading text-2xl font-semibold tracking-tight text-balance">
             {t("tagline")}
           </p>
-          <DayRail />
+          {openSlotsToday !== null && (
+            <p className="flex items-center gap-2 text-sm">
+              <span
+                className="size-1.5 shrink-0 animate-saffron-pulse rounded-full bg-saffron"
+                aria-hidden
+              />
+              <span className="text-muted-foreground">{t("openSlotsTodayLabel")}</span>
+              <span className="font-heading tnum font-medium">{openSlotsToday}</span>
+              <span className="text-muted-foreground">{t("openSlotsSuffix")}</span>
+            </p>
+          )}
         </div>
       </div>
       <div className="flex flex-1 items-center justify-center px-4 py-10">

@@ -24,6 +24,16 @@ export function formatDdMmYyyyHm(iso: string): string {
 }
 
 /**
+ * `dd.MM` in Asia/Baku -- short day/month, no year (the booking wizard's
+ * "jump to next available date" CTA, where the year is always the current
+ * one). Accepts a `yyyy-MM-dd` calendar-date string; noon avoids any UTC
+ * offset rounding to the wrong calendar day.
+ */
+export function formatDdMmFromDateString(date: string): string {
+  return format(toZonedTime(`${date}T12:00:00+04:00`, BAKU_TZ), "dd.MM");
+}
+
+/**
  * `HH:mm` in Asia/Baku -- the booking flow's slot/time display format
  * (Global Constraints: all customer-facing times are Baku wall-clock time).
  * Accepts an ISO timestamp string (as returned by every `*Iso` DTO field).

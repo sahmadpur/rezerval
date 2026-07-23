@@ -1,14 +1,17 @@
-# Production port-binding override. Docker Compose's default port mappings
-# in docker-compose.yml (e.g. "5432:5432") bind to ALL interfaces (0.0.0.0)
-# -- fine on a laptop, but on a VPS with a public IP it means Postgres and
-# Redis (default `postgres`/`postgres` credentials) are reachable from the
-# open internet, and web/api are reachable directly, bypassing your
-# Cloudflare Tunnel entirely.
+# Production port-binding override -- only for the "cloudflared routes
+# directly to this app's ports, no Traefik" deployment path (see
+# DEPLOYMENT.md, option A). If a Traefik + Cloudflare Tunnel setup already
+# fronts other apps on this server, use docker-compose.prod.yml instead
+# (option B) -- it's a complete standalone file, not merged with this one.
+#
+# Docker Compose's default port mappings in docker-compose.yml (e.g.
+# "5432:5432") bind to ALL interfaces (0.0.0.0) -- fine on a laptop, but on
+# a VPS with a public IP it means Postgres/Redis (default
+# `postgres`/`postgres` credentials) are reachable from the open internet,
+# and web/api are reachable directly, bypassing the tunnel entirely.
 #
 # Copy this to `docker-compose.override.yml` on the VPS (Compose loads it
-# automatically alongside docker-compose.yml, no extra flag needed) to
-# rebind every published port to localhost only -- cloudflared still reaches
-# them fine since it also runs on the same host and talks to `localhost`.
+# automatically alongside docker-compose.yml, no extra flag needed):
 #
 #   cp docker-compose.override.example.yml docker-compose.override.yml
 #   docker compose up -d --build

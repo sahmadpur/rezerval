@@ -97,14 +97,23 @@ docker compose up -d --build web
 
 This assumes you already have a VPS with Docker + Docker Compose, and a
 Cloudflare Tunnel (`cloudflared`) running on it for other services on your
-domain. The approach below routes everything through **one hostname**
+domain. Both paths below route everything through **one hostname**
 (`rezerval.ahmadpur.org`) by path -- `/api/*` to the api container,
 everything else to the web container -- so the whole app is same-origin
 from the browser's perspective. No CORS setup, no separate API subdomain,
 and cookies work without any extra configuration.
 
-1. **Clone and configure on the VPS**, same as the Quickstart above, but
-   point every origin var at the real domain instead of `localhost`:
+First, figure out which path applies -- they use different Compose files:
+
+- **Option A:** `cloudflared` routes directly to each app's port, no
+  reverse proxy in front.
+- **Option B:** Traefik sits between the tunnel and every app on the
+  server (Cloudflare → tunnel → Traefik → `Host()`-routed containers) --
+  the same pattern as any other app stack already on the box.
+
+### Option A -- direct from `cloudflared`
+
+1. **Clone and configure on the VPS:**
 
    ```sh
    git clone <repo> rezerval && cd rezerval
@@ -122,23 +131,21 @@ and cookies work without any extra configuration.
 
    All three origin vars are the *same* URL on purpose -- the API is
    reachable at that same hostname under `/api/v1/...` (path-routed, see
-   below), not on a separate hostname. If you want real outgoing email
+   step 4), not on a separate hostname. If you want real outgoing email
    (password resets, booking confirmations), also fill in `SMTP_*`.
 
-2. **Bind published ports to localhost.** Docker Compose's default port
-   mappings (`"5432:5432"`, `"3000:3000"`, ...) bind to *all* interfaces --
-   fine on a laptop, but on a VPS with a public IP it means Postgres and
-   Redis (default `postgres`/`postgres` credentials) are reachable from the
-   open internet, and web/api are reachable directly, bypassing your
-   Cloudflare Tunnel entirely. Don't skip this:
+2. **Rebind published ports to localhost** -- Docker Compose's default
+   mappings in `docker-compose.yml` (e.g. `"5432:5432"`) bind to *all*
+   interfaces, which on a VPS with a public IP means Postgres/Redis
+   (default `postgres`/`postgres` credentials) are reachable from the open
+   internet:
 
    ```sh
    cp docker-compose.override.example.yml docker-compose.override.yml
    ```
 
    Compose loads `docker-compose.override.yml` automatically -- no extra
-   flag needed -- and cloudflared still reaches everything fine since it
-   runs on the same host and talks to `localhost` either way.
+   flag needed.
 
 3. **Build and start the stack:**
 
@@ -147,10 +154,7 @@ and cookies work without any extra configuration.
    docker compose exec api npx prisma db seed   # optional demo data
    ```
 
-   `NEXT_PUBLIC_API_ORIGIN` is baked into the web app at *build* time --
-   if you ever change it, `docker compose up -d --build web` again.
-
-4. **Route the hostname to both containers in your tunnel.** See
+4. **Route the hostname in your tunnel.** See
    `deploy/cloudflared-ingress.example.yml` for the exact ingress rules
    (path-based: `/api/*` → `localhost:3001`, everything else →
    `localhost:3000`). If your tunnel is managed via the Cloudflare Zero
@@ -159,16 +163,61 @@ and cookies work without any extra configuration.
    `http://localhost:3001`, one with an empty path pointing at
    `http://localhost:3000` -- with the `api/*` entry evaluated first.
 
-5. **Verify:**
+### Option B -- behind an existing Traefik
+
+Uses `docker-compose.prod.yml`, a complete standalone file (not merged with
+`docker-compose.yml` -- run it *instead of*, not alongside). It already has
+the port-to-localhost rebinding baked in, plus `web`/`api` joined to
+Traefik's shared network with `Host()`/`PathPrefix()` routing labels.
+
+1. **Clone and configure on the VPS:**
 
    ```sh
-   curl https://rezerval.ahmadpur.org/api/v1/health
+   git clone <repo> rezerval && cd rezerval
+   cp .env.example .env
    ```
 
-   then open `https://rezerval.ahmadpur.org` in a browser. Session cookies
-   are marked `Secure` automatically in this setup (`NODE_ENV=production`
-   is already baked into both Dockerfiles), which requires HTTPS -- true
-   here since Cloudflare terminates TLS in front of the tunnel.
+   Edit `.env` -- same three origin vars as option A, plus `APP_HOST` (the
+   *bare* hostname, no scheme, used by the Traefik `Host()` rule):
+
+   ```sh
+   WEB_ORIGIN=https://rezerval.ahmadpur.org
+   API_ORIGIN=https://rezerval.ahmadpur.org
+   NEXT_PUBLIC_API_ORIGIN=https://rezerval.ahmadpur.org
+   APP_HOST=rezerval.ahmadpur.org
+   FIN_ENCRYPTION_KEY=<openssl rand -hex 32>
+   ```
+
+2. **Check `docker-compose.prod.yml` matches your Traefik setup** -- it
+   assumes the shared network is named `proxy` and the HTTP entrypoint is
+   named `web` (TLS terminated by Cloudflare, not Traefik). Adjust both in
+   the file if your setup names them differently; copy the exact labels
+   from one of your other app stacks if unsure.
+
+3. **Build and start the stack** (note the explicit `-f`, every time --
+   there's no `docker-compose.override.yml` involved in this path):
+
+   ```sh
+   docker compose -f docker-compose.prod.yml up -d --build
+   docker compose -f docker-compose.prod.yml exec api npx prisma db seed   # optional
+   ```
+
+4. **Add the hostname to your tunnel.** No path-splitting needed in
+   `cloudflared` itself here -- Traefik does that. Just add
+   `rezerval.ahmadpur.org` as a new Public Hostname pointing at the *same*
+   target your other apps' hostnames already point at (i.e. wherever your
+   tunnel already sends traffic for Traefik to dispatch).
+
+### Verify (either option)
+
+```sh
+curl https://rezerval.ahmadpur.org/api/v1/health
+```
+
+then open `https://rezerval.ahmadpur.org` in a browser. Session cookies are
+marked `Secure` automatically in this setup (`NODE_ENV=production` is
+already baked into both Dockerfiles), which requires HTTPS -- true here
+since Cloudflare terminates TLS in front of the tunnel.
 
 ## Local (non-Docker) development
 

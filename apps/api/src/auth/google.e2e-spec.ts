@@ -142,7 +142,7 @@ describe('Google OAuth (e2e)', () => {
       const res = await callback('fake-code', state).expect(302);
 
       expect(res.headers.location).toBe(
-        'http://localhost:3000/az/auth/complete-profile',
+        'http://localhost:3000/az/complete-profile',
       );
       const cookie = sessionCookie(res);
       expect(cookie).toMatch(/HttpOnly/);

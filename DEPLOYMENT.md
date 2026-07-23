@@ -12,7 +12,7 @@ cp .env.example .env
 # Edit .env if you want -- the defaults (including the dev-only
 # FIN_ENCRYPTION_KEY) work out of the box for a local/demo stack.
 
-docker compose up -d --build
+docker compose -f docker-compose.prod.yml up -d --build
 # api runs `prisma migrate deploy` on startup; the schema is applied
 # automatically. Nothing is seeded.
 

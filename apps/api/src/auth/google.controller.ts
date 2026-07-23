@@ -96,7 +96,7 @@ export class GoogleController {
 
     const path = user.profileComplete
       ? '/az/dashboard'
-      : '/az/auth/complete-profile';
+      : '/az/complete-profile';
     res.redirect(HttpStatus.FOUND, `${this.config.WEB_ORIGIN}${path}`);
   }
 

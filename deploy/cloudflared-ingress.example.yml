@@ -1,0 +1,27 @@
+# Example `cloudflared` ingress rules for serving RezervAl at a single
+# hostname (e.g. rezerval.ahmadpur.org) through an existing Cloudflare
+# Tunnel, path-routing `/api/*` to the NestJS API and everything else to the
+# Next.js web app. This keeps the whole app same-origin from the browser's
+# point of view -- no CORS, no separate API subdomain, cookies just work.
+#
+# Only relevant if your tunnel is *self-managed* (you run `cloudflared` with
+# a config file, e.g. via systemd or `cloudflared tunnel run`). If you
+# manage the tunnel through the Cloudflare Zero Trust dashboard instead
+# ("Public Hostname" UI), add two entries for the same hostname there:
+#   1. Path: api/*        -> Service: http://localhost:3001
+#   2. Path: (leave blank) -> Service: http://localhost:3000
+# Order matters in the dashboard too -- the more specific (`api/*`) rule
+# must be listed first / evaluated before the catch-all.
+#
+# Merge the `ingress` block below into your tunnel's existing config.yml
+# (alongside whatever other hostnames/services it already routes) and run
+# `cloudflared tunnel ingress validate` before reloading.
+
+ingress:
+  - hostname: rezerval.ahmadpur.org
+    path: ^/api/.*
+    service: http://localhost:3001
+  - hostname: rezerval.ahmadpur.org
+    service: http://localhost:3000
+  # ... your tunnel's other existing hostname rules stay below this ...
+  - service: http_status:404

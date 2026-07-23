@@ -1,0 +1,31 @@
+# Production port-binding override. Docker Compose's default port mappings
+# in docker-compose.yml (e.g. "5432:5432") bind to ALL interfaces (0.0.0.0)
+# -- fine on a laptop, but on a VPS with a public IP it means Postgres and
+# Redis (default `postgres`/`postgres` credentials) are reachable from the
+# open internet, and web/api are reachable directly, bypassing your
+# Cloudflare Tunnel entirely.
+#
+# Copy this to `docker-compose.override.yml` on the VPS (Compose loads it
+# automatically alongside docker-compose.yml, no extra flag needed) to
+# rebind every published port to localhost only -- cloudflared still reaches
+# them fine since it also runs on the same host and talks to `localhost`.
+#
+#   cp docker-compose.override.example.yml docker-compose.override.yml
+#   docker compose up -d --build
+#
+# Do NOT commit the real docker-compose.override.yml if you customize it
+# further with secrets -- this example file has none.
+
+services:
+  db:
+    ports:
+      - "127.0.0.1:5432:5432"
+  redis:
+    ports:
+      - "127.0.0.1:6379:6379"
+  api:
+    ports:
+      - "127.0.0.1:${API_PORT:-3001}:${API_PORT:-3001}"
+  web:
+    ports:
+      - "127.0.0.1:3000:3000"

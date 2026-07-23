@@ -93,6 +93,83 @@ Rebuild a single service (e.g. after only touching the web app):
 docker compose up -d --build web
 ```
 
+## Deploying to a custom domain behind an existing Cloudflare Tunnel
+
+This assumes you already have a VPS with Docker + Docker Compose, and a
+Cloudflare Tunnel (`cloudflared`) running on it for other services on your
+domain. The approach below routes everything through **one hostname**
+(`rezerval.ahmadpur.org`) by path -- `/api/*` to the api container,
+everything else to the web container -- so the whole app is same-origin
+from the browser's perspective. No CORS setup, no separate API subdomain,
+and cookies work without any extra configuration.
+
+1. **Clone and configure on the VPS**, same as the Quickstart above, but
+   point every origin var at the real domain instead of `localhost`:
+
+   ```sh
+   git clone <repo> rezerval && cd rezerval
+   cp .env.example .env
+   ```
+
+   Edit `.env`:
+
+   ```sh
+   WEB_ORIGIN=https://rezerval.ahmadpur.org
+   API_ORIGIN=https://rezerval.ahmadpur.org
+   NEXT_PUBLIC_API_ORIGIN=https://rezerval.ahmadpur.org
+   FIN_ENCRYPTION_KEY=<openssl rand -hex 32>   # never reuse the dev/test key
+   ```
+
+   All three origin vars are the *same* URL on purpose -- the API is
+   reachable at that same hostname under `/api/v1/...` (path-routed, see
+   below), not on a separate hostname. If you want real outgoing email
+   (password resets, booking confirmations), also fill in `SMTP_*`.
+
+2. **Bind published ports to localhost.** Docker Compose's default port
+   mappings (`"5432:5432"`, `"3000:3000"`, ...) bind to *all* interfaces --
+   fine on a laptop, but on a VPS with a public IP it means Postgres and
+   Redis (default `postgres`/`postgres` credentials) are reachable from the
+   open internet, and web/api are reachable directly, bypassing your
+   Cloudflare Tunnel entirely. Don't skip this:
+
+   ```sh
+   cp docker-compose.override.example.yml docker-compose.override.yml
+   ```
+
+   Compose loads `docker-compose.override.yml` automatically -- no extra
+   flag needed -- and cloudflared still reaches everything fine since it
+   runs on the same host and talks to `localhost` either way.
+
+3. **Build and start the stack:**
+
+   ```sh
+   docker compose up -d --build
+   docker compose exec api npx prisma db seed   # optional demo data
+   ```
+
+   `NEXT_PUBLIC_API_ORIGIN` is baked into the web app at *build* time --
+   if you ever change it, `docker compose up -d --build web` again.
+
+4. **Route the hostname to both containers in your tunnel.** See
+   `deploy/cloudflared-ingress.example.yml` for the exact ingress rules
+   (path-based: `/api/*` → `localhost:3001`, everything else →
+   `localhost:3000`). If your tunnel is managed via the Cloudflare Zero
+   Trust dashboard rather than a `config.yml`, add two "Public Hostname"
+   entries for `rezerval.ahmadpur.org` -- one with path `api/*` pointing at
+   `http://localhost:3001`, one with an empty path pointing at
+   `http://localhost:3000` -- with the `api/*` entry evaluated first.
+
+5. **Verify:**
+
+   ```sh
+   curl https://rezerval.ahmadpur.org/api/v1/health
+   ```
+
+   then open `https://rezerval.ahmadpur.org` in a browser. Session cookies
+   are marked `Secure` automatically in this setup (`NODE_ENV=production`
+   is already baked into both Dockerfiles), which requires HTTPS -- true
+   here since Cloudflare terminates TLS in front of the tunnel.
+
 ## Local (non-Docker) development
 
 Unchanged: `db`/`redis` still run via `docker compose up db redis` (ports
